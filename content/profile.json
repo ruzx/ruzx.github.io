@@ -543,5 +543,8 @@
       }
     ],
     "image": "/assets/career-scheme.png"
+  },
+  "analytics": {
+    "goatcounter": ""
   }
 }

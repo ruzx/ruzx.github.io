@@ -1,0 +1,65 @@
+{
+  "languageName": "Svenska",
+  "pageTitle": "Kemist – elektrosyntes och hållbar katalys",
+  "note": "Den här sidan finns på svenska. Övriga sidor (forskning, undervisning, CV och blogg) är för närvarande på engelska.",
+  "title": "Syntetisk kemist – elektrokatalys, hållbar katalys och uppskalning",
+  "location": "Stockholm, Sverige",
+  "summary": "Disputerad kemist med mer än tio års forskning inom hållbar katalys, elektroorganisk syntes och reaktionsoptimering. Jag utvecklar metoder för C–H-funktionalisering och sen funktionalisering (late-stage functionalisation) av komplexa molekyler, studerar deras mekanismer och skalar upp dem. Jag gör också fria verktyg för kemiundervisning.",
+  "interests": [
+    "Elektroorganisk syntes",
+    "C–H-funktionalisering",
+    "Sen funktionalisering",
+    "Isotopmärkning",
+    "Uppskalning",
+    "Kemiundervisning"
+  ],
+  "vision": "Jag utvecklar redoxmetoder som gör syntes renare och mer selektiv. Genom att kombinera katalys, elektrokemi och elektroanalys arbetar jag med reaktioner som funktionaliserar C–H-bindningar, modifierar läkemedelslika molekyler i ett sent skede och inför isotopmärkning.",
+  "themes": [
+    "Elektrosyntes med katalys",
+    "Metallelektrokatalytisk C–H-funktionalisering",
+    "Elektrokemisk isotopmärkning",
+    "Elektroanalys, redoxmediatorer och sensorer",
+    "Supramolekylär kemi och kolhydratkemi"
+  ],
+  "nav": {
+    "Home": "Hem",
+    "Research": "Forskning",
+    "Teaching & tools": "Undervisning",
+    "CV": "CV",
+    "Blog": "Blogg"
+  },
+  "ui": {
+    "about": "Om mig",
+    "cv": "Fullständigt CV (på engelska) →",
+    "research": "Forskning",
+    "researchMore": "Forskningsöversikt (på engelska) →",
+    "apps": "Undervisningsappar",
+    "appsIntro": "Fria verktyg, främst för undervisning och lärande i kemi – för studenter, lärare och alla nyfikna. De körs i webbläsaren och kan installeras som offlineappar på Windows, macOS, Android och iOS (välj <em>Installera</em> eller <em>Lägg till på hemskärmen</em> i webbläsaren).",
+    "open": "Öppna i webbläsaren →",
+    "pubs": "Utvalda publikationer",
+    "allPubs": "Alla {n} publikationer →",
+    "blog": "Senaste blogginläggen",
+    "allPosts": "Alla inlägg →"
+  },
+  "apps": {
+    "ChemEdit": {
+      "tagline": "Strukturritare och labbjournal för undervisning",
+      "text": "Ett fritt undervisningsverktyg för studenter och lärare: rita strukturer och dubbelklicka för att redigera dem igen, spara dem som vanliga filer (SVG, Molfile, SDF, CDXML …) och öva på att föra labbjournal med stökiometri, reaktionsscheman och labbok. Fungerar offline – inget lämnar din enhet."
+    },
+    "ChemGame": {
+      "tagline": "Lärspel i organisk kemi",
+      "text": "Fyra korta lärspel för kurser i organisk kemi: koppla ihop omvandlingar, lägg syntesvägar i rätt ordning, rita okända molekyler utifrån ledtrådar och spela bingo med funktionella grupper. Gratis, offline, ingen registrering."
+    },
+    "OrgChem Instruments Explorer": {
+      "tagline": "Interaktiva lektioner i spektroskopi, analys och syntes",
+      "text": "Simulerad NMR, fastfas-NMR, IR, EPR, MS, kromatografi och cyklisk voltammetri att experimentera med; ett 3D-labb, en syntesverktygslåda, en kunskapskarta med läslista, okända prover och utskrivbara arbetsblad. Körs i webbläsaren, ingen installation."
+    }
+  },
+  "periods": [
+    "pågående · KTH",
+    "2023–2025 · Uppsala",
+    "2018–2021 · KAUST",
+    "2011–2023 · KTH, Kazan",
+    "2009–2018 · Kazan, Leuven, KTH, Åbo"
+  ]
+}

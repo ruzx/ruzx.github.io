@@ -79,10 +79,14 @@ function frontMatter(text) {
 
 // ---------------------------------------------------------------- layout
 const NAV = [["/", "Home"], ["/research/", "Research"], ["/teaching/", "Teaching & tools"], ["/cv/", "CV"], ["/blog/", "Blog"]];
-function page({ title, desc = P.summary, path, body, cls = "", head = "" }) {
+// other languages: content/i18n/<lang>.json (e.g. sv.json) → /<lang>/ home page
+const I18N_DIR = join(root, "content/i18n");
+const LANGS = existsSync(I18N_DIR) ? readdirSync(I18N_DIR).filter((f) => f.endsWith(".json")).map((f) => ({ code: f.replace(/\.json$/, ""), ...JSON.parse(readFileSync(join(I18N_DIR, f), "utf8")) })) : [];
+const GC = P.analytics?.goatcounter?.trim(); // privacy-friendly visitor statistics, off while empty
+function page({ title, desc = P.summary, path, body, cls = "", head = "", lang = "en", nav = NAV, langLinks = "" }) {
   const full = title ? `${title} · ${P.name}` : `${P.name} — ${P.title}`;
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -98,17 +102,17 @@ ${P.photo ? `<meta property="og:image" content="${SITE_URL}${esc(P.photo)}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${esc(P.name)} — blog" href="/feed.xml">
 <link rel="stylesheet" href="/assets/site.css">
-${head}</head>
+${path === "/" || LANGS.some((l) => path === `/${l.code}/`) ? [`<link rel="alternate" hreflang="en" href="${SITE_URL}/">`, ...LANGS.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${SITE_URL}/${l.code}/">`)].join("\n") + "\n" : ""}${head}</head>
 <body class="${cls}">
 <header class="top"><div class="wrap top-in">
   <a class="logo" href="/">${esc(P.name)}</a>
-  <nav>${NAV.map(([href, label]) => `<a href="${href}"${path === href || (href !== "/" && path.startsWith(href)) ? ' class="on"' : ""}>${label}</a>`).join("")}</nav>
+  <nav>${langLinks}${nav.map(([href, label]) => `<a href="${href}"${path === href || (href !== "/" && path.startsWith(href)) ? ' class="on"' : ""}>${label}</a>`).join("")}</nav>
 </div></header>
 <main class="wrap">
 ${body}
 </main>
 <footer class="foot"><div class="wrap">© ${new Date().getFullYear()} ${esc(P.name)} · <a href="/feed.xml">RSS</a> · <a href="/privacy/">Privacy</a></div></footer>
-</body>
+${GC ? `<script data-goatcounter="https://${esc(GC)}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n` : ""}</body>
 </html>`;
 }
 
@@ -122,7 +126,7 @@ const appCard = (a) => `<a class="app" href="${esc(a.url)}"><img src="${esc(a.ic
 
 // ---------------------------------------------------------------- build
 // only the generated folders are cleared — sources, apps and your other files stay untouched
-const generated = new Set(["cv", "blog", "research", "teaching"]);
+const generated = new Set(["cv", "blog", "research", "teaching", ...LANGS.map((l) => l.code)]);
 const pageNames = existsSync(join(root, "content/pages")) ? readdirSync(join(root, "content/pages")).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, "")) : [];
 // cv/, research/, teaching/ only get their index.html rewritten, so files you keep there (e.g. the ChemDraw scheme) survive a build
 for (const d of ["blog", ...pageNames]) if (!["chemedit", "chemgame", "explorer", "arcade", "assets", "content", ".well-known"].includes(d)) rmSync(join(OUT, d), { recursive: true, force: true });
@@ -156,33 +160,50 @@ const appsLd = P.apps.map((a) => ({ "@context": "https://schema.org", "@type": "
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>\n`;
 
 // home
-write("index.html", page({ path: "/", head: ld(personLd), body: `
+const EN = { lang: "en", about: "About", cv: "Full CV →", research: "Research", researchMore: "Research overview →", apps: "Educational apps",
+  appsIntro: "Free tools made mainly for teaching and learning chemistry — for students, teachers and anyone curious. They run in the browser and install as offline apps on Windows, macOS, Android and iOS (use the browser's <em>Install</em> or <em>Add to Home Screen</em>).",
+  open: "Open in browser →", pubs: "Selected publications", allPubs: "All {n} publications →", blog: "Latest from the blog", allPosts: "All posts →" };
+function homeBody(T, X = {}) {
+  const title = X.title || P.title, summary = X.summary || P.summary, interests = X.interests || P.interests, vision = X.vision || R?.vision;
+  const apps = P.apps.map((a) => ({ ...a, ...(X.apps?.[a.name] || {}) }));
+  const card = (a) => appCard(a).replace("Open in browser →", T.open);
+  return `
+${X.note ? `<p class="lang-note">${esc(X.note)}</p>` : ""}
 <section class="hero">
   ${avatar}
   <div>
     <h1>${esc(P.name)}</h1>
-    <p class="role">${esc(P.title)}</p>
-    <p class="loc">${esc(P.location)}</p>
+    <p class="role">${esc(title)}</p>
+    <p class="loc">${esc(X.location || P.location)}</p>
     ${linkList("links inline")}
   </div>
 </section>
-<section><h2>About</h2><p class="lead">${esc(P.summary)}</p>
-<ul class="tags">${P.interests.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-<p><a class="btn" href="/cv/">Full CV →</a></p></section>
-${R ? `<section><h2>Research</h2><p>${esc(R.vision)}</p>
-<div class="themes mini">${R.themes.map((t) => `<a class="theme" href="/research/#${slug(t.title)}"><span class="theme-t">${esc(t.title)}</span><span class="theme-p">${esc(t.period)}</span></a>`).join("")}</div>
-<p><a class="btn" href="/research/">Research overview →</a></p></section>` : ""}
-<section><h2>Educational apps</h2><p class="muted">Free tools made mainly for teaching and learning chemistry — for students, teachers and anyone curious. They run in the browser and install as offline apps on Windows, macOS, Android and iOS (use the browser's <em>Install</em> or <em>Add to Home Screen</em>).</p>
-<div class="apps">${P.apps.map(appCard).join("")}</div></section>
-<section><h2>Selected publications</h2><ol class="pubs">${P.publications.filter((p) => p.selected).map(pub).join("")}</ol>
-<p><a href="/cv/#publications">All ${P.publications.length} publications →</a></p></section>
-${posts.length ? `<section><h2>Latest from the blog</h2><ul class="posts">${posts.slice(0, 3).map(postItem).join("")}</ul><p><a href="/blog/">All posts →</a></p></section>` : ""}
-` }));
+<section><h2>${T.about}</h2><p class="lead">${esc(summary)}</p>
+<ul class="tags">${interests.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+<p><a class="btn" href="/cv/">${T.cv}</a></p></section>
+${R ? `<section><h2>${T.research}</h2><p>${esc(vision)}</p>
+<div class="themes mini">${R.themes.map((t, i) => `<a class="theme" href="/research/#${slug(t.title)}"><span class="theme-t">${esc(X.themes?.[i] || t.title)}</span><span class="theme-p">${esc(X.periods?.[i] || t.period)}</span></a>`).join("")}</div>
+<p><a class="btn" href="/research/">${T.researchMore}</a></p></section>` : ""}
+<section><h2>${T.apps}</h2><p class="muted">${T.appsIntro}</p>
+<div class="apps">${apps.map(card).join("")}</div></section>
+<section><h2>${T.pubs}</h2><ol class="pubs">${P.publications.filter((p) => p.selected).map(pub).join("")}</ol>
+<p><a href="/cv/#publications">${T.allPubs.replace("{n}", P.publications.length)}</a></p></section>
+${posts.length ? `<section><h2>${T.blog}</h2><ul class="posts">${posts.slice(0, 3).map(postItem).join("")}</ul><p><a href="/blog/">${T.allPosts}</a></p></section>` : ""}
+`;
+}
+const langSwitch = (here) => [["en", "/", "English"], ...LANGS.map((l) => [l.code, `/${l.code}/`, l.languageName || l.code])].filter(([c]) => c !== here).map(([c, href, name]) => `<a href="${href}" hreflang="${c}" lang="${c}" class="lang">${esc(name)}</a>`).join("");
+write("index.html", page({ path: "/", head: ld(personLd), body: homeBody(EN), langLinks: LANGS.length ? langSwitch("en") : "" }));
+for (const L of LANGS) {
+  write(`${L.code}/index.html`, page({ path: `/${L.code}/`, lang: L.code, title: L.pageTitle, desc: L.summary || P.summary, head: ld(personLd),
+    nav: NAV.map(([href, label]) => [href === "/" ? `/${L.code}/` : href, L.nav?.[label] || label]), langLinks: langSwitch(L.code),
+    body: homeBody({ ...EN, ...L.ui }, L) }));
+}
 
 // research
 if (R) write("research/index.html", page({ title: "Research", desc: R.vision, path: "/research/", body: `
 <h1>Research</h1>
 <p class="lead">${esc(R.vision)}</p>
+${existsSync(join(root, "content/pages/research-statement.md")) ? `<p><a class="btn" href="/research-statement/">Research statement →</a></p>` : ""}
 <section><h2>Research themes</h2>
 ${R.themes.map((t) => `<article class="theme-full" id="${slug(t.title)}">
   <div class="theme-head"><h3>${esc(t.title)}</h3><span class="theme-p">${esc(t.period)}</span></div>
@@ -220,7 +241,7 @@ write("teaching/index.html", page({ title: "Teaching & tools", desc: "Free, open
 <h1>Teaching &amp; tools</h1>
 <p class="lead">Free tools for students, teachers and anyone learning chemistry. Everything runs in the browser, works offline and keeps your data on your device — use them in lectures, labs and self-study.</p>
 <div class="apps">${P.apps.map(appCard).join("")}</div>
-${R?.teaching?.length ? `<section><h2>Teaching &amp; supervision</h2><ul class="plain">${R.teaching.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
+${R?.teaching?.length ? `<section><h2>Teaching &amp; supervision</h2><ul class="plain">${R.teaching.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${existsSync(join(root, "content/pages/teaching-statement.md")) ? `<p><a class="btn" href="/teaching-statement/">Teaching statement →</a></p>` : ""}</section>` : ""}
 <section><h2>Using these in your course</h2><p>You are welcome to use the tools in teaching. Feedback, bug reports and ideas for new modules are very welcome — <a href="${esc(P.links.find((l) => l.url.startsWith("mailto:"))?.url || "/")}">write to me</a> or open an issue on <a href="https://github.com/ruzx">GitHub</a>.</p></section>` }));
 
 // blog
@@ -246,7 +267,7 @@ const pages = (existsSync(pageDir) ? readdirSync(pageDir) : []).filter((f) => f.
   const slugName = meta.slug || f.replace(/\.md$/, "");
   write(`${slugName}/index.html`, page({ title: meta.title || slugName, desc: meta.summary || meta.title || slugName, path: `/${slugName}/`, body: `
 <article class="post"><header><h1>${esc(meta.title || slugName)}</h1>${meta.updated ? `<p class="muted">Last updated ${fmtDate(meta.updated)}</p>` : ""}</header>
-${markdown(body)}</article>` }));
+${markdown(body)}${slugName === "privacy" && GC ? markdown(`## Visitor statistics on the rest of this site\n\nThe personal pages of this site (home, research, teaching, CV, blog — not the ChemEdit and ChemGame apps) count visits with [GoatCounter](https://www.goatcounter.com/), a privacy-friendly service. It uses no cookies and stores no personal data or IP addresses; it only counts page views, referring sites, browser type, screen size and country.`) : ""}</article>` }));
   return slugName;
 });
 for (const d of pages) generated.add(d);
@@ -258,7 +279,7 @@ ${posts.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE_URL}/blog/$
 </channel></rss>`);
 const explorerPages = existsSync(join(root, "explorer")) ? ["/explorer/", ...readdirSync(join(root, "explorer")).filter((f) => f.endsWith(".html") && f !== "index.html" && f !== "roadmap.html").map((f) => `/explorer/${f}`)] : [];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", "/research/", "/teaching/", "/cv/", "/blog/", "/chemedit/", "/chemgame/", ...explorerPages, ...pages.map((p) => `/${p}/`), ...posts.map((p) => `/blog/${p.slug}/`)].map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join("")}</urlset>`);
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...LANGS.map((l) => `/${l.code}/`), "/research/", "/teaching/", "/cv/", "/blog/", "/chemedit/", "/chemgame/", ...explorerPages, ...pages.map((p) => `/${p}/`), ...posts.map((p) => `/blog/${p.slug}/`)].map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join("")}</urlset>`);
 write("404.html", page({ title: "Not found", path: "/404.html", body: `<h1>Page not found</h1><p><a href="/">Back to the home page</a></p>` }));
 
 // redirects for moved pages: content/redirects.json  { "/old/path/": "/new/path/" }
