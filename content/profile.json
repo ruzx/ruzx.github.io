@@ -209,14 +209,6 @@
   ],
   "publications": [
     {
-      "authors": "Ponra S., Sitdikov R., Calis A., Verho O.",
-      "title": "An electrochemical amidation/C–H halogenation cascade for the sustainable synthesis of halogenated N-aryl amides, carbamates and ureas",
-      "venue": "Angew. Chem. Int. Ed. (accepted); preprint ChemRxiv",
-      "year": 2025,
-      "doi": "10.26434/chemrxiv-2025-pjgx8",
-      "selected": true
-    },
-    {
       "authors": "Sitdikov R., Nikolaienko P., Meyer L., Verho O.",
       "title": "Cobaltaelectro-catalyzed C–H acyloxylation of aromatic and vinylic amide derivatives at room temperature",
       "venue": "Chem. Commun.",
@@ -422,7 +414,6 @@
           "Scale-up"
         ],
         "dois": [
-          "10.26434/chemrxiv-2025-pjgx8",
           "10.1039/D5CC04394H",
           "10.3762/bjoc.20.214"
         ]
