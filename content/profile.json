@@ -449,7 +449,7 @@
       {
         "title": "Supramolecular and carbohydrate chemistry",
         "period": "2009–2018 · Kazan, Leuven, KTH, Åbo",
-        "text": "(Thia)calixarene and pillararene receptors, glycodendrimers against multiresistant bacteria, and mannose-derived organogelators — the foundation in synthesis, recognition and materials that I build on.",
+        "text": "(Thia)calixarene and pillararene receptors, glycodendrimers against multiresistant bacteria, and mannose-derived organogelators.",
         "methods": [
           "Macrocycles",
           "Click chemistry",
@@ -467,44 +467,6 @@
       "Designed and led a GC-MS analytical chromatography training course at KTH for more than 50 students.",
       "Mentoring of junior researchers and interns at Uppsala University and KAUST; laboratory safety training at Kazan Federal University.",
       "Free educational software for chemistry teaching: ChemEdit (structures and lab notebook), ChemGame (learning games) and the OrgChem Instruments Explorer (interactive spectroscopy, analysis and synthesis lessons)."
-    ],
-    "environments": [
-      {
-        "group": "H. Lundberg",
-        "place": "KTH Royal Institute of Technology, Sweden"
-      },
-      {
-        "group": "O. Verho & A. Karlén",
-        "place": "Uppsala University, Sweden"
-      },
-      {
-        "group": "M. Cuartero & G. Crespo",
-        "place": "KTH Royal Institute of Technology, Sweden"
-      },
-      {
-        "group": "M. Rueping",
-        "place": "KAUST Catalysis Center, Saudi Arabia"
-      },
-      {
-        "group": "R. Leino",
-        "place": "Åbo Akademi University, Finland"
-      },
-      {
-        "group": "O. Ramström",
-        "place": "KTH Royal Institute of Technology, Sweden"
-      },
-      {
-        "group": "W. Dehaen",
-        "place": "KU Leuven, Belgium"
-      },
-      {
-        "group": "I. S. Antipin & I. I. Stoikov",
-        "place": "Kazan Federal University, Russia"
-      },
-      {
-        "group": "A. Casnati",
-        "place": "University of Parma, Italy"
-      }
     ]
   },
   "scheme": {
