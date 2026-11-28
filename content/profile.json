@@ -3,7 +3,7 @@
   "title": "Synthetic chemist — electrocatalysis, sustainable catalysis & scale-up",
   "location": "Stockholm, Sweden",
   "photo": "/assets/profile.jpg",
-  "summary": "Ph.D. chemist with more than ten years of research in sustainable catalysis, electro-organic synthesis and reaction optimisation. I develop C–H functionalisation and late-stage functionalisation methods for complex molecules, map catalytic cycles to make reactions robust, and take lab-scale cascades towards scalable, greener processes. I also build small free software tools for teaching and learning chemistry.",
+  "summary": "Ph.D. chemist with more than ten years of research in sustainable catalysis, electro-organic synthesis and reaction optimisation. I develop C–H functionalisation and late-stage functionalisation methods for complex molecules, study their mechanisms, and scale them up. I also make free tools for teaching chemistry.",
   "links": [
     {
       "label": "Email",
@@ -109,7 +109,7 @@
       "points": [
         "Synthesised novel small-molecule hits within multidisciplinary drug-discovery teams.",
         "Rapid validation of synthetic intermediates by LC-MS and NMR.",
-        "Translated biological targets into efficient synthetic routes."
+        "Designed synthetic routes to target compounds."
       ]
     },
     {
@@ -390,7 +390,7 @@
     }
   ],
   "research": {
-    "vision": "I develop redox methods that make synthesis cleaner and more selective. By combining catalysis, electrochemistry and electroanalysis, I aim for reactions that functionalise C–H bonds, modify drug-like molecules at a late stage and install isotope labels — and that are understood well enough mechanistically to be scaled and used by others.",
+    "vision": "I develop redox methods that make synthesis cleaner and more selective. By combining catalysis, electrochemistry and electroanalysis, I aim for reactions that functionalise C–H bonds, modify drug-like molecules at a late stage and install isotope labels.",
     "themes": [
       {
         "title": "Electrosynthesis with catalysis",
