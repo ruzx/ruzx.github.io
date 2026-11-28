@@ -53,6 +53,13 @@
       "icon": "/chemgame/icons/icon.svg",
       "tagline": "Organic chemistry learning games",
       "text": "Four short learning games for organic chemistry courses: link transformations, put synthetic routes in order, draw mystery molecules from clues, and play functional-group bingo. Free, offline, no sign-up."
+    },
+    {
+      "name": "OrgChem Instruments Explorer",
+      "url": "/explorer/",
+      "icon": "/assets/explorer-icon.svg",
+      "tagline": "Interactive spectroscopy, analysis & synthesis lessons",
+      "text": "Simulated NMR, solid-state NMR, IR, EPR, MS, chromatography and cyclic voltammetry you can play with; a 3D lab, a synthesis toolbox, a knowledge map with a reading list, unknowns and printable handouts. Runs in the browser, no installation."
     }
   ],
   "competencies": [
@@ -201,6 +208,14 @@
     }
   ],
   "publications": [
+    {
+      "authors": "Ponra S., Sitdikov R., Calis A., Verho O.",
+      "title": "An electrochemical amidation/C–H halogenation cascade for the sustainable synthesis of halogenated N-aryl amides, carbamates and ureas",
+      "venue": "Angew. Chem. Int. Ed. (accepted); preprint ChemRxiv",
+      "year": 2025,
+      "doi": "10.26434/chemrxiv-2025-pjgx8",
+      "selected": true
+    },
     {
       "authors": "Sitdikov R., Nikolaienko P., Meyer L., Verho O.",
       "title": "Cobaltaelectro-catalyzed C–H acyloxylation of aromatic and vinylic amide derivatives at room temperature",
@@ -407,6 +422,7 @@
           "Scale-up"
         ],
         "dois": [
+          "10.26434/chemrxiv-2025-pjgx8",
           "10.1039/D5CC04394H",
           "10.3762/bjoc.20.214"
         ]
@@ -459,7 +475,7 @@
       "Supervision of Bachelor's and Master's students in research projects at KTH, Uppsala University, KU Leuven and Kazan Federal University.",
       "Designed and led a GC-MS analytical chromatography training course at KTH for more than 50 students.",
       "Mentoring of junior researchers and interns at Uppsala University and KAUST; laboratory safety training at Kazan Federal University.",
-      "Free educational software for organic chemistry teaching: ChemEdit (structures and lab notebook) and ChemGame (learning games)."
+      "Free educational software for chemistry teaching: ChemEdit (structures and lab notebook), ChemGame (learning games) and the OrgChem Instruments Explorer (interactive spectroscopy, analysis and synthesis lessons)."
     ],
     "environments": [
       {
@@ -499,5 +515,80 @@
         "place": "University of Parma, Italy"
       }
     ]
+  },
+  "scheme": {
+    "file": "career.cdxml",
+    "title": "Scheme 1.",
+    "caption": "Stepwise route towards sustainable electrosynthesis. Full experimental details in the CV below.",
+    "steps": [
+      {
+        "struct": "macrocycle",
+        "name": "Host–guest chemistry",
+        "sub": "Ph.D. 2015",
+        "link": "/research/#supramolecular-and-carbohydrate-chemistry"
+      },
+      {
+        "struct": "sugar",
+        "name": "Glycochemistry & soft materials",
+        "sub": "2016–2018",
+        "link": "/research/#supramolecular-and-carbohydrate-chemistry"
+      },
+      {
+        "struct": "labelled",
+        "name": "CD₃ labelling of drugs",
+        "sub": "2018–2021",
+        "link": "/research/#electrochemical-isotope-labelling"
+      },
+      {
+        "struct": "ferrocene",
+        "name": "Ferrocene-based sensor systems",
+        "sub": "2021–2023",
+        "link": "/research/#electroanalysis-redox-mediators-and-sensors"
+      },
+      {
+        "struct": "ch",
+        "name": "Directed C–H functionalisation",
+        "sub": "2023–2026",
+        "link": "/research/#metalla-electrocatalytic-c-h-functionalisation"
+      },
+      {
+        "struct": "electro",
+        "name": "Sulfur-mediated electrosynthesis",
+        "sub": "2026 –",
+        "link": "/research/#electrosynthesis-with-catalysis"
+      },
+      {
+        "struct": "target",
+        "target": true,
+        "name": "Sustainable electrosynthesis"
+      }
+    ],
+    "arrows": [
+      {
+        "above": "Visby & Gadolin fellowships",
+        "below": "KTH, Åbo Akademi"
+      },
+      {
+        "above": "Ni cat., e⁻, CD₃ reagents",
+        "below": "KAUST"
+      },
+      {
+        "above": "Ru/Os complexes, CV",
+        "below": "KTH"
+      },
+      {
+        "above": "Co cat., e⁻, rt; LSF",
+        "below": "Uppsala, SciLifeLab"
+      },
+      {
+        "above": "organosulfur cat., electroanalysis",
+        "below": "KTH"
+      },
+      {
+        "above": "teaching, students",
+        "below": "your department?"
+      }
+    ],
+    "image": "/assets/career-scheme.png"
   }
 }

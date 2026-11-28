@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knowledge map · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  .mapwrap{position:relative;flex:1;min-height:0}
+  #map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none}
+  #map.drag{cursor:grabbing}
+  /* regions */
+  .reg circle.bg{transition:opacity .25s}
+  .reg .rlabel{font:750 24px var(--sans);letter-spacing:-.01em;fill:var(--ink)}
+  .reg .rsub{font:500 12.5px var(--sans);fill:var(--ink3)}
+  .reg .rpill{fill:var(--card);stroke:var(--line)}
+  .reg{cursor:pointer}
+  /* links */
+  .lk{fill:none;stroke:var(--ink3);stroke-opacity:.22;stroke-width:1.4;transition:stroke-opacity .2s,stroke-width .2s}
+  .lk.hi{stroke:var(--accent);stroke-opacity:.95;stroke-width:2.6}
+  .lk.x{stroke-dasharray:4 5}
+  /* nodes */
+  .nd{cursor:pointer;transition:opacity .2s}
+  .nd rect{fill:var(--card);stroke-width:1.5;transition:all .15s}
+  .nd text{font:580 15px var(--sans);fill:var(--ink);pointer-events:none}
+  .nd.imp text{font-weight:740;font-size:16px}
+  .nd:hover rect,.nd.sel rect{stroke-width:3;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+  .nd .dot{pointer-events:none}
+  .nd .has{font:700 10px var(--sans);fill:#fff}
+  svg.dim .nd:not(.on){opacity:.18} svg.dim .lk:not(.hi){stroke-opacity:.06} svg.dim .reg:not(.on) circle.bg{opacity:.35}
+  svg.far .nd:not(.imp) text,svg.far .nd:not(.imp) rect,svg.far .nd:not(.imp) .has,svg.far .nd:not(.imp) .badge{opacity:0}
+  svg.far .nd:not(.imp) .dot{transform:scale(2.2);transform-box:fill-box;transform-origin:center}
+  svg.far .lk{stroke-opacity:.12}
+  svg.far.dim .nd.on text,svg.far.dim .nd.on rect,svg.far.dim .nd.on .badge,svg.far.dim .nd.on .has{opacity:1} svg.far.dim .nd.on .dot{transform:none}
+  .nd .dot,.nd rect,.nd text{transition:opacity .25s,transform .25s}
+  .pathline{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.85;stroke-dasharray:10 8;animation:dash 1.2s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-18}}
+  .stepnum{font:800 14px var(--sans);fill:#fff;pointer-events:none}
+  /* panels */
+  .panel{position:absolute;top:16px;left:16px;width:350px;max-height:calc(100% - 32px);display:flex;flex-direction:column;z-index:5}
+  .panel .card{display:flex;flex-direction:column;min-height:0}
+  .tabs3{display:flex;gap:4px;padding:6px;background:var(--bg2);border-radius:14px;margin:12px 14px 6px}
+  .tabs3 button{flex:1;white-space:nowrap;border:0;background:transparent;color:var(--ink2);font:inherit;font-weight:650;font-size:13.5px;padding:8px 6px;border-radius:10px;cursor:pointer}
+  .tabs3 button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .pbody{overflow:auto;padding:6px 14px 14px;min-height:0}
+  .search{display:flex;align-items:center;gap:8px;margin:14px 14px 0;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .search input{border:0;outline:0;background:transparent;color:var(--ink);font:inherit;flex:1;min-width:0}
+  .ph{font-size:13px;color:var(--ink2);margin:4px 0 10px}
+  .legend2{display:flex;flex-direction:column;gap:4px}
+  .legend2 button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:560;padding:7px 8px;border-radius:10px;cursor:pointer;text-align:left}
+  .legend2 button:hover{background:var(--bg2)}
+  .legend2 i{width:12px;height:12px;border-radius:50%;flex:none}
+  .legend2 small{margin-left:auto;color:var(--ink3);font-weight:500}
+  .res-item{display:block;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;background:var(--card);transition:.15s}
+  .res-item:hover{border-color:var(--accent);transform:translateX(2px)}
+  .res-item .rt{font-weight:650;font-size:14px;line-height:1.3}
+  .res-item .ra{font-size:12.5px;color:var(--ink3);margin-top:2px}
+  .res-item .rn{font-size:12.5px;color:var(--ink2);margin-top:4px}
+  .lvl{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
+  .lvl.intro{background:color-mix(in srgb,#22c55e 18%,transparent);color:#16a34a}
+  .lvl.advanced{background:color-mix(in srgb,#8b5cf6 18%,transparent);color:#7c3aed}
+  .lvl.specialist{background:color-mix(in srgb,#f97316 18%,transparent);color:#ea580c}
+  body.dark .lvl.intro{color:#4ade80} body.dark .lvl.advanced{color:#c4b5fd} body.dark .lvl.specialist{color:#fdba74}
+  .fl{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+  .fl button{border:1px solid var(--line);background:var(--card);color:var(--ink2);font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;cursor:pointer}
+  .fl button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .path{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer;transition:.15s;background:var(--card)}
+  .path:hover,.path.on{border-color:var(--pc);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 30%,transparent)}
+  .path h3{margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .path h3 i{width:10px;height:10px;border-radius:50%;background:var(--pc)}
+  .path ol{margin:8px 0 0;padding-left:22px;font-size:13.5px;display:none}
+  .path.on ol{display:block}
+  .path li{cursor:pointer;padding:2px 0} .path li:hover{color:var(--pc)}
+  /* drawer */
+  .drawer{position:absolute;top:16px;right:16px;bottom:16px;width:min(400px,calc(100% - 32px));z-index:6;transform:translateX(calc(100% + 30px));transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .drawer .card{display:flex;flex-direction:column;height:100%;overflow:hidden}
+  .dhead{padding:20px 22px 12px;border-bottom:1px solid var(--line);position:relative}
+  .dhead .x{position:absolute;right:14px;top:14px;border:0;background:var(--bg2);color:var(--ink2);width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:17px}
+  .dhead h2{font-size:24px;margin:6px 0 6px;padding-right:30px}
+  .dbody{padding:14px 22px 22px;overflow:auto}
+  .rchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+  .rel{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+  .rel button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;cursor:pointer}
+  .rel button:hover{border-color:var(--accent)}
+  .zoom{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:4}
+  .zoom button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:var(--shadow)}
+  .hintbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:13px;color:var(--ink2);background:var(--card);border:1px solid var(--line);padding:8px 14px;border-radius:999px;box-shadow:var(--shadow);z-index:3;white-space:nowrap}
+  @media (max-width:820px){.panel{width:calc(100% - 32px);max-height:45%}.hintbar{display:none}}
+  .drawer.open ~ .zoom{right:430px}
+</style>
+</head>
+<body class="m-map">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/mapdata.js"></script>
+<script>OCE.nav('map')</script>
+
+<div class="mapwrap">
+  <svg id="map"><defs id="defs"></defs><g id="vp"><g id="gReg"></g><g id="gLink"></g><g id="gPath"></g><g id="gNode"></g><g id="gTop"></g></g></svg>
+
+  <div class="panel"><div class="card">
+    <div class="search"><span>🔍</span><input id="q" placeholder="Search topics & resources…" autocomplete="off"></div>
+    <div class="tabs3" id="tabs"><button data-t="areas" class="on">Areas</button><button data-t="paths">Learning paths</button><button data-t="lib">Library</button></div>
+    <div class="pbody" id="pbody"></div>
+  </div></div>
+
+  <div class="drawer" id="drawer"><div class="card"><div class="dhead" id="dhead"></div><div class="dbody" id="dbody"></div></div></div>
+  <div class="zoom"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button><button id="zfit" title="Show everything">⤢</button></div>
+  <div class="hintbar" id="hint">Click any topic · drag to move · scroll to zoom · numbers = reading-list items</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const D = MAP, REG = Object.fromEntries(D.regions.map(r => [r.id, r])), TOP = Object.fromEntries(D.topics.map(t => [t.id, t]));
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const resFor = id => D.resources.filter(r => r.tp.includes(id));
+const nbrs = id => D.links.filter(l => l.includes(id)).map(l => l[0] === id ? l[1] : l[0]);
+const resURL = r => r.url || ('https://scholar.google.com/scholar?q=' + encodeURIComponent(r.q || (r.t + ' ' + r.a))) ;
+const bookURL = r => 'https://www.google.com/search?tbm=bks&q=' + encodeURIComponent(r.t + ' ' + r.a);
+
+/* ---------- layout: size nodes, size regions, relax ---------- */
+const meas = el('text', { x: -9999, y: -9999, 'font-family': 'Inter, Segoe UI, system-ui, sans-serif', 'font-size': 15.5, 'font-weight': 650 }, $('map'));
+D.topics.forEach(t => { meas.textContent = t.label; t.w = Math.max(90, meas.getComputedTextLength() + 48); t.h = t.imp ? 40 : 35; });
+meas.remove();
+D.regions.forEach(r => { const ts = D.topics.filter(t => t.r === r.id); r.ts = ts; const area = ts.reduce((s, t) => s + (t.w + 16) * (t.h + 18), 0); r.R = Math.max(150, Math.sqrt(area * 1.75 / Math.PI) + 30); });
+// spread regions apart
+for (let it = 0; it < 300; it++) D.regions.forEach((a, i) => D.regions.forEach((b, j) => { if (j <= i) return; const dx = b.c[0] - a.c[0], dy = b.c[1] - a.c[1], d = Math.hypot(dx, dy) || 1, min = a.R + b.R + 70; if (d < min) { const m = (min - d) / 2 / d; a.c[0] -= dx * m; a.c[1] -= dy * m; b.c[0] += dx * m; b.c[1] += dy * m; } }));
+// place topics in each region (phyllotaxis then relax)
+D.regions.forEach(r => {
+  r.ts.sort((a, b) => (b.imp || 0) - (a.imp || 0));
+  r.ts.forEach((t, i) => { const a = i * 2.399963, rr = Math.sqrt((i + 0.5) / r.ts.length) * (r.R - 60) * 0.9; t.x = r.c[0] + rr * Math.cos(a); t.y = r.c[1] + 24 + rr * Math.sin(a) * 0.85; });
+  for (let it = 0; it < 400; it++) {
+    r.ts.forEach((a, i) => r.ts.forEach((b, j) => { if (j <= i) return; const ox = (a.w + b.w) / 2 + 14 - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 + 14 - Math.abs(a.y - b.y); if (ox > 0 && oy > 0) { if (ox < oy * 1.6) { const s = a.x < b.x ? -1 : 1; a.x += s * ox / 2; b.x -= s * ox / 2; } else { const s = a.y < b.y ? -1 : 1; a.y += s * oy / 2; b.y -= s * oy / 2; } } }));
+    r.ts.forEach(t => { const cy = r.c[1] + 20; t.x += (r.c[0] - t.x) * 0.012; t.y += (cy - t.y) * 0.012; const dx = t.x - r.c[0], dy = t.y - cy, lim = r.R - t.w / 2 - 12, d = Math.hypot(dx, dy * (t.w / 2 + 12) / (t.h / 2 + 12) * 0.5); if (Math.hypot(dx, dy) > r.R - 26 - t.w / 2 * 0.6) { const k = (r.R - 26 - t.w / 2 * 0.6) / Math.hypot(dx, dy); t.x = r.c[0] + dx * k; t.y = cy + dy * k; } });
+  }
+});
+const BOUNDS = (() => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; D.regions.forEach(r => { x0 = Math.min(x0, r.c[0] - r.R); y0 = Math.min(y0, r.c[1] - r.R - 30); x1 = Math.max(x1, r.c[0] + r.R); y1 = Math.max(y1, r.c[1] + r.R); }); return [x0 - 40, y0 - 40, x1 - x0 + 80, y1 - y0 + 80]; })();
+
+/* ---------- icons (simple, original glyphs) ---------- */
+const ICON = {
+  nmr: 'M-26 14 L-14 14 L-10 -18 L-6 14 L4 14 L7 -4 L10 14 L26 14',
+  wave: 'M-28 0 C-21 -18 -14 -18 -7 0 S7 18 14 0 S24 -16 28 -6',
+  ms: 'M-24 16 V2 M-12 16 V-18 M0 16 V-6 M12 16 V8 M24 16 V-2',
+  crystal: 'M0 -22 L19 -11 L19 11 L0 22 L-19 11 L-19 -11 Z M0 -22 V0 L19 11 M0 0 L-19 11',
+  flask: 'M-8 -22 H8 M-5 -22 V-6 L-20 18 H20 L5 -6 V-22 M-13 8 H13',
+  column: 'M-6 -24 H6 V18 H-6 Z M-6 -10 H6 M-6 2 H6 M0 18 V26',
+  bolt: 'M4 -24 L-12 4 H0 L-4 24 L12 -4 H0 Z',
+  hood: 'M-22 22 V-16 H22 V22 M-22 -2 H22 M0 -16 V-26'
+};
+
+/* ---------- render ---------- */
+const svg = $('map'), defs = $('defs');
+D.regions.forEach(r => {
+  const g = el('radialGradient', { id: 'g-' + r.id, cx: '50%', cy: '40%', r: '65%' }, defs);
+  el('stop', { offset: '0%', 'stop-color': r.color, 'stop-opacity': .22 }, g); el('stop', { offset: '100%', 'stop-color': r.color, 'stop-opacity': .06 }, g);
+  const G = el('g', { class: 'reg', 'data-r': r.id }, $('gReg'));
+  el('circle', { class: 'bg', cx: r.c[0], cy: r.c[1], r: r.R, fill: `url(#g-${r.id})`, stroke: r.color, 'stroke-opacity': .35, 'stroke-width': 1.5 }, G);
+  el('path', { d: ICON[r.icon], transform: `translate(${r.c[0] + r.R * 0.62},${r.c[1] - r.R * 0.62}) scale(1.4)`, fill: 'none', stroke: r.color, 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .55 }, G);
+  const lw = r.label.length * 12.6 + 56;
+  el('rect', { class: 'rpill', x: r.c[0] - lw / 2, y: r.c[1] - r.R - 22, width: lw, height: 48, rx: 24 }, G);
+  el('circle', { cx: r.c[0] - lw / 2 + 24, cy: r.c[1] - r.R + 2, r: 8, fill: r.color }, G);
+  const tx = el('text', { class: 'rlabel', x: r.c[0] + 10, y: r.c[1] - r.R + 10, 'text-anchor': 'middle' }, G); tx.textContent = r.label;
+  G.addEventListener('click', e => { if (moved) return; e.stopPropagation(); focusRegion(r.id); });
+});
+D.links.forEach(([a, b]) => {
+  const A = TOP[a], B = TOP[b]; if (!A || !B) return;
+  const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, dx = B.x - A.x, dy = B.y - A.y, k = A.r === B.r ? 0.12 : 0.18;
+  el('path', { class: 'lk' + (A.r !== B.r ? ' x' : ''), 'data-a': a, 'data-b': b, d: `M${A.x},${A.y} Q${mx - dy * k},${my + dx * k} ${B.x},${B.y}` }, $('gLink'));
+});
+D.topics.forEach(t => {
+  const r = REG[t.r], G = el('g', { class: 'nd' + (t.imp ? ' imp' : ''), 'data-id': t.id, transform: `translate(${t.x},${t.y})` }, $('gNode'));
+  el('rect', { x: -t.w / 2, y: -t.h / 2, width: t.w, height: t.h, rx: t.h / 2, stroke: r.color }, G);
+  el('circle', { class: 'dot', cx: -t.w / 2 + 15, cy: 0, r: t.imp ? 5.5 : 4.5, fill: r.color }, G);
+  const tx = el('text', { x: -t.w / 2 + 29, y: 5.5 }, G); tx.textContent = t.label;
+  const n = resFor(t.id).length;
+  if (n) { el('circle', { class: 'badge', cx: t.w / 2 - 2, cy: -t.h / 2 + 2, r: 10, fill: r.color }, G); const c = el('text', { class: 'has', x: t.w / 2 - 2, y: -t.h / 2 + 5.5, 'text-anchor': 'middle' }, G); c.textContent = n; }
+  G.addEventListener('mouseenter', () => hilite(t.id)); G.addEventListener('mouseleave', () => hilite(SEL));
+  G.addEventListener('click', e => { if (moved) return; e.stopPropagation(); openTopic(t.id); });
+});
+
+/* ---------- view (pan/zoom via viewBox, animated) ---------- */
+let VB = [...BOUNDS], anim = null;
+function setVB(v) { VB = v; svg.setAttribute('viewBox', v.join(' ')); svg.classList.toggle('far', v[2] / svg.getBoundingClientRect().width > 1.6); }
+function insets() { const r = svg.getBoundingClientRect(), narrow = r.width < 820; return [narrow ? 0 : 380, $('drawer').classList.contains('open') && !narrow ? 430 : 0]; }
+function fitBox(box, pad = 1.1, ins) { const r = svg.getBoundingClientRect(); const [L, R] = ins || insets(); const aw = Math.max(200, r.width - L - R), ah = r.height; let [x, y, w, h] = box; const cx = x + w / 2, cy = y + h / 2; w *= pad; h *= pad; const s = Math.max(w / aw, h / ah); return [cx - (L + aw / 2) * s, cy - ah / 2 * s, r.width * s, r.height * s]; }
+function flyTo(target, ms = 650) { cancelAnimationFrame(anim); const from = [...VB], t0 = performance.now(); const step = now => { const u = Math.min(1, (now - t0) / ms), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; setVB(from.map((v, i) => v + (target[i] - v) * e)); if (u < 1) anim = requestAnimationFrame(step); }; anim = requestAnimationFrame(step); }
+function fitAll() { flyTo(fitBox(BOUNDS, 1.0)); }
+function focusRegion(id) { const r = REG[id]; flyTo(fitBox([r.c[0] - r.R, r.c[1] - r.R - 30, 2 * r.R, 2 * r.R + 30], 1.25)); hiliteRegion(id); }
+function focusTopic(id, z = 900) { const t = TOP[id]; flyTo(fitBox([t.x - z / 2, t.y - z * 0.3, z, z * 0.6], 1)); }
+let moved = false, drag = null;
+svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, vb: [...VB] }; moved = false; svg.setPointerCapture(e.pointerId); });
+svg.addEventListener('pointermove', e => { if (!drag) return; const r = svg.getBoundingClientRect(), s = VB[2] / r.width, dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; svg.classList.add('drag'); } if (moved) setVB([drag.vb[0] - dx * s, drag.vb[1] - dy * s, VB[2], VB[3]]); });
+svg.addEventListener('pointerup', e => { svg.classList.remove('drag'); drag = null; setTimeout(() => moved = false, 0); });
+svg.addEventListener('click', () => { if (!moved) { closeDrawer(); } });
+svg.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(anim); const r = svg.getBoundingClientRect(), f = e.deltaY > 0 ? 1.12 : 0.89, px = VB[0] + (e.clientX - r.left) / r.width * VB[2], py = VB[1] + (e.clientY - r.top) / r.height * VB[3]; const w = Math.max(250, Math.min(BOUNDS[2] * 2.2, VB[2] * f)), h = w * VB[3] / VB[2]; setVB([px - (px - VB[0]) * w / VB[2], py - (py - VB[1]) * h / VB[3], w, h]); }, { passive: false });
+const zoomBy = f => { const cx = VB[0] + VB[2] / 2, cy = VB[1] + VB[3] / 2, w = VB[2] * f, h = VB[3] * f; flyTo([cx - w / 2, cy - h / 2, w, h], 300); };
+$('zin').onclick = () => zoomBy(0.7); $('zout').onclick = () => zoomBy(1.4); $('zfit').onclick = () => { closeDrawer(); fitAll(); };
+
+/* ---------- highlight ---------- */
+let SEL = null;
+function hilite(id) {
+  document.querySelectorAll('.nd').forEach(n => n.classList.remove('on')); document.querySelectorAll('.lk').forEach(l => l.classList.remove('hi')); document.querySelectorAll('.reg').forEach(n => n.classList.remove('on'));
+  if (!id) { svg.classList.remove('dim'); return; }
+  svg.classList.add('dim'); const set = new Set([id, ...nbrs(id)]);
+  set.forEach(x => { const n = document.querySelector(`.nd[data-id="${x}"]`); if (n) n.classList.add('on'); });
+  document.querySelectorAll(`.lk[data-a="${id}"],.lk[data-b="${id}"]`).forEach(l => l.classList.add('hi'));
+  [...set].forEach(x => document.querySelector(`.reg[data-r="${TOP[x].r}"]`)?.classList.add('on'));
+}
+function hiliteRegion(id) { SEL = null; document.querySelectorAll('.nd').forEach(n => n.classList.toggle('on', TOP[n.dataset.id].r === id)); document.querySelectorAll('.reg').forEach(n => n.classList.toggle('on', n.dataset.r === id)); svg.classList.add('dim'); setTimeout(() => { if (!SEL && !PATH) svg.classList.remove('dim'); }, 1800); }
+
+/* ---------- drawer ---------- */
+function resItem(r) {
+  const T = D.types[r.type]; const href = r.url ? r.url : r.type === 'book' ? bookURL(r) : resURL(r);
+  return `<a class="res-item" href="${href}" target="_blank" rel="noopener"><div class="rt">${T[1]} ${r.t}<span class="lvl ${r.lvl}">${r.lvl}</span></div><div class="ra">${r.a}${r.url ? '' : r.type === 'book' ? ' · find the book ↗' : ' · search ↗'}</div>${r.note ? `<div class="rn">${r.note}</div>` : ''}</a>`;
+}
+function openTopic(id) {
+  const t = TOP[id], r = REG[t.r]; SEL = id; hilite(id);
+  document.querySelectorAll('.nd').forEach(n => n.classList.toggle('sel', n.dataset.id === id));
+  const res = resFor(id), rel = nbrs(id);
+  const order = ['book', 'paper', 'notes', 'elucid', 'problems', 'video', 'slides', 'database', 'collection'];
+  res.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || (a.lvl > b.lvl ? 1 : -1));
+  $('dhead').innerHTML = `<button class="x" onclick="closeDrawer()">×</button><span class="rchip" style="background:color-mix(in srgb,${r.color} 16%,transparent);color:${r.color}">${r.label}</span><h2>${t.label}</h2><p class="muted" style="margin:0">${t.text}</p>
+    ${t.page ? `<a class="btn" href="${t.page}" style="margin-top:14px;background:${r.color}">Open interactive module →</a>` : `<p class="small muted" style="margin-top:12px">No simulator yet — on the roadmap.</p>`}`;
+  $('dbody').innerHTML = (rel.length ? `<h3>Connected topics</h3><div class="rel">${rel.map(x => `<button data-id="${x}"><span style="color:${REG[TOP[x].r].color}">●</span> ${TOP[x].label}</button>`).join('')}</div>` : '') +
+    `<h3>Read & practise (${res.length})</h3>` + (res.map(resItem).join('') || '<p class="muted small">Nothing listed yet.</p>');
+  $('dbody').querySelectorAll('.rel button').forEach(b => b.onclick = () => { openTopic(b.dataset.id); focusTopic(b.dataset.id); });
+  $('drawer').classList.add('open');
+}
+function closeDrawer() { $('drawer').classList.remove('open'); SEL = null; document.querySelectorAll('.nd').forEach(n => n.classList.remove('sel')); if (!PATH) hilite(null); }
+
+/* ---------- side panel ---------- */
+let TAB = 'areas', PATH = null, LIBF = { type: null, lvl: null };
+function panel() {
+  const q = $('q').value.trim().toLowerCase(), pb = $('pbody');
+  if (q) {
+    const ts = D.topics.filter(t => (t.label + ' ' + t.text).toLowerCase().includes(q)).slice(0, 12);
+    const rs = D.resources.filter(r => (r.t + ' ' + r.a + ' ' + (r.note || '')).toLowerCase().includes(q)).slice(0, 20);
+    pb.innerHTML = `<p class="label" style="margin-top:10px">Topics</p><div class="legend2">${ts.map(t => `<button data-id="${t.id}"><i style="background:${REG[t.r].color}"></i>${t.label}<small>${REG[t.r].label.split(' ')[0]}</small></button>`).join('') || '<p class="muted small">No topics.</p>'}</div>
+      <p class="label" style="margin-top:14px">Resources</p>${rs.map(resItem).join('') || '<p class="muted small">No resources.</p>'}`;
+    pb.querySelectorAll('.legend2 button').forEach(b => b.onclick = () => { openTopic(b.dataset.id); focusTopic(b.dataset.id); });
+    return;
+  }
+  if (TAB === 'areas') {
+    pb.innerHTML = `<p class="ph">How instruments, lab skills and synthesis connect. Click an area to zoom in, a topic for details, simulators and reading.</p><div class="legend2">${D.regions.map(r => `<button data-r="${r.id}"><i style="background:${r.color}"></i>${r.label}<small>${r.ts.length}</small></button>`).join('')}</div>
+      <p class="small muted" style="margin-top:12px">Bold topics are core ideas. The small number on a topic = items in the reading list. Dashed lines connect different areas.</p>`;
+    pb.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { closeDrawer(); focusRegion(b.dataset.r); }; b.onmouseenter = () => hiliteRegionSoft(b.dataset.r); b.onmouseleave = () => { if (!SEL && !PATH) hilite(null); }; });
+  }
+  if (TAB === 'paths') {
+    pb.innerHTML = `<p class="ph">Guided routes through the map — click a path, then its steps.</p>` + D.paths.map(p => `<div class="path ${PATH === p.id ? 'on' : ''}" data-p="${p.id}" style="--pc:${p.color}"><h3><i></i>${p.name}</h3><div class="small muted">${p.text}</div><ol>${p.steps.map(s => `<li data-s="${s}">${TOP[s].label}</li>`).join('')}</ol></div>`).join('');
+    pb.querySelectorAll('.path').forEach(d => d.onclick = e => { if (e.target.dataset.s) { openTopic(e.target.dataset.s); focusTopic(e.target.dataset.s); return; } showPath(PATH === d.dataset.p ? null : d.dataset.p); panel(); });
+  }
+  if (TAB === 'lib') {
+    let rs = D.resources.filter(r => (!LIBF.type || r.type === LIBF.type) && (!LIBF.lvl || r.lvl === LIBF.lvl));
+    pb.innerHTML = `<p class="ph">A curated reading list for organic chemists: textbooks, key papers, open lecture notes, group-meeting slides, problem sets and videos.</p>
+      <div class="fl" id="ft">${Object.keys(D.types).map(k => `<button data-k="${k}" class="${LIBF.type === k ? 'on' : ''}">${D.types[k][1]} ${D.types[k][0]}</button>`).join('')}</div>
+      <div class="fl" id="fv">${['intro', 'advanced', 'specialist'].map(k => `<button data-k="${k}" class="${LIBF.lvl === k ? 'on' : ''}">${k}</button>`).join('')}</div>
+      <p class="small muted">${rs.length} items</p>` + rs.map(r => resItem(r).replace('</a>', `<div class="rel" style="margin:6px 0 0">${r.tp.slice(0, 4).map(x => TOP[x] ? `<button data-id="${x}" style="font-size:11.5px;padding:2px 8px">${TOP[x].label}</button>` : '').join('')}</div></a>`)).join('');
+    pb.querySelectorAll('#ft button').forEach(b => b.onclick = () => { LIBF.type = LIBF.type === b.dataset.k ? null : b.dataset.k; panel(); });
+    pb.querySelectorAll('#fv button').forEach(b => b.onclick = () => { LIBF.lvl = LIBF.lvl === b.dataset.k ? null : b.dataset.k; panel(); });
+    pb.querySelectorAll('.res-item .rel button').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); openTopic(b.dataset.id); focusTopic(b.dataset.id); });
+  }
+}
+function hiliteRegionSoft(id) { if (SEL || PATH) return; document.querySelectorAll('.nd').forEach(n => n.classList.toggle('on', TOP[n.dataset.id].r === id)); document.querySelectorAll('.reg').forEach(n => n.classList.toggle('on', n.dataset.r === id)); svg.classList.add('dim'); }
+function showPath(id) {
+  PATH = id; const g = $('gPath'); g.innerHTML = ''; const gt = $('gTop'); gt.innerHTML = '';
+  if (!id) { hilite(null); return; }
+  const p = D.paths.find(x => x.id === id), pts = p.steps.map(s => TOP[s]);
+  let d = `M${pts[0].x},${pts[0].y}`; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; d += ` Q${mx + (b.y - a.y) * 0.15},${my - (b.x - a.x) * 0.15} ${b.x},${b.y}`; }
+  el('path', { class: 'pathline', d, stroke: p.color }, g);
+  pts.forEach((t, i) => { el('circle', { cx: t.x - t.w / 2 - 6, cy: t.y, r: 14, fill: p.color, stroke: 'var(--card)', 'stroke-width': 3 }, gt); const tx = el('text', { class: 'stepnum', x: t.x - t.w / 2 - 6, y: t.y + 4.5, 'text-anchor': 'middle' }, gt); tx.textContent = i + 1; });
+  svg.classList.add('dim'); document.querySelectorAll('.nd').forEach(n => n.classList.toggle('on', p.steps.includes(n.dataset.id))); document.querySelectorAll('.lk').forEach(l => l.classList.remove('hi'));
+  document.querySelectorAll('.reg').forEach(n => n.classList.toggle('on', pts.some(t => t.r === n.dataset.r)));
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; pts.forEach(t => { x0 = Math.min(x0, t.x - t.w / 2); x1 = Math.max(x1, t.x + t.w / 2); y0 = Math.min(y0, t.y - 30); y1 = Math.max(y1, t.y + 30); });
+  flyTo(fitBox([x0, y0, x1 - x0, y1 - y0], 1.3));
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); TAB = b.dataset.t; if (TAB !== 'paths' && PATH) showPath(null); panel(); });
+$('q').oninput = panel;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); if (PATH) { showPath(null); panel(); } } if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); } });
+window.addEventListener('resize', () => setVB(fitBox(BOUNDS, 1.0)));
+panel(); setVB(fitBox(BOUNDS, 1.0));
+const hq = new URLSearchParams(location.search); if (hq.get('t') && TOP[hq.get('t')]) { openTopic(hq.get('t')); focusTopic(hq.get('t')); } if (hq.get('tab')) document.querySelector(`#tabs [data-t="${hq.get('tab')}"]`)?.click();
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

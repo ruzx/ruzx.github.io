@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D instrument lab · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .stage{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,var(--card),var(--bg2))}
+  .stage canvas{display:block;width:100%;height:min(640px,72vh);touch-action:none;cursor:grab}
+  .tools{position:absolute;top:14px;right:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tools button{border:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(6px);color:var(--ink2);font:inherit;font-size:13px;font-weight:600;padding:6px 11px;border-radius:10px;cursor:pointer}
+  .tools button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .stagehead{position:absolute;left:18px;top:14px;pointer-events:none}
+  .stagehead .k{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+  .stagehead h2{font-family:var(--serif);font-weight:600;font-size:26px;margin:2px 0 0}
+  .help{position:absolute;left:18px;bottom:12px;font-size:12px;color:var(--ink3);pointer-events:none}
+  .partcard{position:absolute;right:14px;bottom:14px;width:min(360px,calc(100% - 28px));padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:var(--shadow);font-size:14px;transition:opacity .2s}
+  .partcard h3{margin:0 0 4px;font-size:16px}
+  .partcard.hide{opacity:0;pointer-events:none}
+  .tour{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .tour .pg{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+  .partlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .partlist button{border:1px solid var(--line);background:var(--card);color:var(--ink2);font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;cursor:pointer}
+  .partlist button.on{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);font-weight:600}
+</style>
+</head>
+<body class="m-unk">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/engine3d.js"></script>
+<script src="assets/scenes3d.js"></script>
+<script>OCE.nav('3d')</script>
+
+<div class="wrap">
+  <div class="pagehead"><div class="grow">
+    <span class="kicker">3D lab · Inside the instruments</span>
+    <h1>Open up the lab</h1>
+    <p>Instruments, everyday lab equipment and electrochemical cells — rotate, zoom and click every part. Schematic cut-aways (not to scale) with moving parts: spins, ions, photons, vapour, coolant and airflow. Have red/cyan glasses? Switch on the 3D-glasses mode.</p>
+  </div></div>
+
+  <div class="grid-mod">
+    <aside class="side">
+      <div class="card pad"><div class="molist" id="list"></div></div>
+    </aside>
+    <main class="main">
+      <section class="card stage">
+        <canvas id="cv"></canvas>
+        <div class="stagehead"><div class="k" id="kick"></div><h2 id="title"></h2></div>
+        <div class="tools">
+          <button id="bLab" class="on">Labels</button><button id="bRot">Auto-rotate</button><button id="bPlay" class="on">Animate</button><button id="bReset">Reset view</button><button id="bStereo" title="Stereo 3D: red/cyan glasses or side-by-side">👓 3D glasses: off</button>
+        </div>
+        <div class="help">drag to rotate · scroll to zoom · click a part</div>
+        <div class="help" id="stereoNote" hidden style="bottom:32px;max-width:60%"></div>
+        <div class="partcard hide" id="pc"><h3 id="pcT"></h3><div id="pcD" class="muted"></div></div>
+      </section>
+      <div class="two">
+        <section class="card pad">
+          <h2>How it works</h2><p id="intro" class="muted"></p>
+          <div class="tour"><button class="btn" id="tourBtn">▶ Guided tour</button><button class="btn ghost" id="prev">←</button><button class="btn ghost" id="next">→</button><span class="pg" id="pg"></span></div>
+        </section>
+        <section class="card pad">
+          <h2>Parts</h2><p class="muted small">Click to highlight in the model.</p>
+          <div class="partlist" id="parts"></div>
+        </section>
+      </div>
+      <section class="card pad">
+        <h2>Connect to the simulators</h2>
+        <div class="feat" style="margin-top:10px" id="links"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<footer><div class="wrap">Models are simplified schematics built in plain JavaScript (no plugins, works offline). Proportions, colours and particle motion are illustrative.</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const LINKS = {
+  nmr: [['NMR simulator', 'nmr.html', 'Shifts, splitting, DEPT']], ssnmr: [['Solid-state NMR', 'ssnmr.html', 'Spin the rotor yourself: sidebands, CSA, CP']],
+  ftir: [['IR simulator', 'ir.html', 'Read functional groups']], esi: [['Ionisation modes', 'ms.html#ionisation', 'Compare EI, ESI, APCI, MALDI'], ['LC-MS', 'chromatography.html?mode=lc', 'Click peaks, see spectra']],
+  maldi: [['Ionisation modes', 'ms.html#ionisation', 'MALDI vs ESI']], gcms: [['GC-MS', 'chromatography.html?mode=gc', 'Temperature program & EI spectra']],
+  hplc: [['HPLC simulator', 'chromatography.html?mode=lc', 'Gradient, retention, resolution']], epr: [['EPR simulator', 'epr.html', 'g-values & hyperfine patterns']], cvcell: [['CV simulator', 'electrochem.html', 'Reversible, quasi-reversible, EC']], esynth: [['Electrosynthesis planner', 'electrochem.html', 'Faraday’s law, current density']], sep: [['Synthesis toolbox', 'synthesis.html', 'Work-up and protecting groups']]
+};
+let scene = null, cur = null, playing = true, tourI = -1, last = performance.now();
+function load(sc) {
+  cur = sc;
+  const cv = $('cv'); const fresh = cv.cloneNode(); cv.replaceWith(fresh);
+  scene = new E3.Scene(fresh, sc.cam); scene.stereo = (typeof STEREO !== 'undefined' ? STEREO[stI][0] : 'off'); scene.labels = $('bLab').classList.contains('on'); scene.auto = $('bRot').classList.contains('on');
+  sc.build(scene, sc.cam); scene.prepare();
+  scene.onSelect = id => showPart(id); scene.onHover = () => {};
+  $('kick').textContent = sc.kicker; $('title').textContent = sc.name; $('intro').textContent = sc.intro;
+  tourI = -1; $('pg').textContent = ''; showPart(null);
+  $('parts').innerHTML = scene.parts.filter(p => p.id && p.label).map(p => `<button data-id="${p.id}">${p.label}</button>`).join('');
+  document.querySelectorAll('#parts button').forEach(b => b.onclick = () => { scene.selected = b.dataset.id; showPart(b.dataset.id); });
+  $('list').querySelectorAll('.mol').forEach(b => b.classList.toggle('on', b.dataset.id === sc.id));
+  $('links').innerHTML = (LINKS[sc.id] || []).map(l => `<a class="card" style="text-decoration:none;color:inherit" href="${l[1]}"><h3>${l[0]} →</h3><p>${l[2]}</p></a>`).join('');
+  history.replaceState(null, '', '?i=' + sc.id);
+}
+function showPart(id) {
+  const p = id && scene.parts.find(q => q.id === id);
+  document.querySelectorAll('#parts button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  if (!p) { $('pc').classList.add('hide'); return; }
+  $('pcT').textContent = p.label; $('pcD').textContent = p.desc; $('pc').classList.remove('hide');
+}
+function tour(d) {
+  const ids = cur.tour; tourI = Math.max(0, Math.min(ids.length - 1, tourI + d));
+  scene.selected = ids[tourI]; showPart(ids[tourI]); $('pg').textContent = `${tourI + 1} / ${ids.length}`;
+}
+$('tourBtn').onclick = () => { tourI = -1; tour(1); };
+$('next').onclick = () => tour(1); $('prev').onclick = () => tour(-1);
+$('bLab').onclick = e => { e.target.classList.toggle('on'); scene.labels = e.target.classList.contains('on'); };
+$('bRot').onclick = e => { e.target.classList.toggle('on'); scene.auto = e.target.classList.contains('on'); };
+$('bPlay').onclick = e => { e.target.classList.toggle('on'); playing = e.target.classList.contains('on'); };
+const STEREO = [['off', '👓 3D glasses: off'], ['anaglyph', '👓 Red/cyan glasses'], ['sbs', '👓 Side-by-side']]; let stI = 0;
+$('bStereo').onclick = e => { stI = (stI + 1) % 3; scene.stereo = STEREO[stI][0]; e.target.textContent = STEREO[stI][1]; e.target.classList.toggle('on', stI > 0);
+  $('stereoNote').hidden = !stI; $('stereoNote').innerHTML = stI === 1 ? 'Wear red/cyan anaglyph glasses (red on the left eye). Colours are muted to reduce ghosting.' : 'Side-by-side: view cross-eyed or with a phone VR viewer (e.g. Google Cardboard-style), or fullscreen on a 3D TV in SBS mode.'; };
+$('bReset').onclick = () => { Object.assign(scene, { yaw: cur.cam.yaw, pitch: cur.cam.pitch, dist: cur.cam.dist }); };
+const CATS = { inst: 'Instruments', lab: 'Lab equipment', ec: 'Electrochemistry' };
+$('list').innerHTML = Object.keys(CATS).map(c => `<p class="label" style="margin:10px 0 4px">${CATS[c]}</p>` + SCENES3D.filter(s => s.cat === c).map(s => `<button class="mol" data-id="${s.id}"><span class="n">${s.name}</span><span class="t"><b>${s.kicker}</b></span></button>`).join('')).join('');
+$('list').querySelectorAll('.mol').forEach(b => b.onclick = () => load(SCENES3D.find(s => s.id === b.dataset.id)));
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (scene) { if (playing) scene.t += dt; if (scene.auto) scene.yaw += dt * 0.25; scene.render(); }
+  requestAnimationFrame(loop);
+}
+const q = new URLSearchParams(location.search).get('i');
+load(SCENES3D.find(s => s.id === q) || SCENES3D[0]);
+requestAnimationFrame(loop);
+window.addEventListener('oce-redraw', () => { if (cur) { const y = scene.yaw, pi = scene.pitch, d = scene.dist; load(cur); Object.assign(scene, { yaw: y, pitch: pi, dist: d }); } });
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

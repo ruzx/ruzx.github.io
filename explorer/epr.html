@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EPR · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .nuc{display:grid;grid-template-columns:52px 1fr 86px 26px;gap:6px;align-items:center;margin-bottom:6px}
+  .nuc input,.nuc select{font:inherit;font-size:13px;padding:6px 7px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;font-family:var(--mono)}
+  .nuc button{border:0;background:transparent;color:var(--ink3);cursor:pointer;font-size:16px}
+</style>
+</head>
+<body class="m-epr">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>OCE.nav('epr')</script>
+
+<div class="wrap">
+  <div class="pagehead"><div class="grow">
+    <span class="kicker">Spectroscopy · Electron paramagnetic resonance</span>
+    <h1>Listening to unpaired electrons</h1>
+    <p>EPR sees radicals and paramagnetic metal ions. The <b>g-value</b> tells you where the line sits; <b>hyperfine coupling</b> to nearby nuclei splits it — just like J-coupling in NMR, but in millitesla and with spectra shown as the first derivative.</p>
+  </div></div>
+
+  <div class="grid-mod">
+    <aside class="side">
+      <div class="card pad"><p class="label">Radical</p><div class="molist" id="list"></div></div>
+      <div class="card pad ctrl">
+        <p class="label" style="margin:0">Spectrometer</p>
+        <div class="row"><div class="top"><span>Band</span></div><div class="seg" id="band"><button data-v="9.5" class="on">X (9.5 GHz)</button><button data-v="34">Q (34 GHz)</button><button data-v="94">W (94 GHz)</button></div></div>
+        <div class="row"><div class="top"><span>g-value</span><output id="go"></output></div><input type="range" id="g" min="1.95" max="2.10" step="0.0001" value="2.0023"></div>
+        <div class="row"><div class="top"><span>Line width</span><output id="lwo"></output></div><input type="range" id="lw" min="0.005" max="0.6" step="0.005" value="0.05"></div>
+        <div class="row"><div class="top"><span>Display</span></div><div class="seg" id="disp"><button data-v="d" class="on">1st derivative</button><button data-v="a">Absorption</button></div></div>
+        <label class="toggle"><input type="checkbox" id="sticks" checked> Stick spectrum</label>
+      </div>
+      <div class="card pad"><p class="label">Hyperfine couplings</p><div id="nucs"></div><button class="btn ghost" id="addN" style="width:100%;justify-content:center;margin-top:4px">+ add nuclei</button></div>
+    </aside>
+    <main class="main">
+      <section class="card pad">
+        <div class="molhead"><div><h2 style="margin:0" id="title"></h2><div class="muted small" id="sub"></div></div><div class="chips" id="chips"></div></div>
+        <div class="spec tall" style="margin-top:8px"><canvas id="spec"></canvas></div>
+      </section>
+      <div class="two">
+        <section class="card pad"><h2>Reading this spectrum</h2><div class="clues" id="notes"></div></section>
+        <section class="card pad"><h2>Spin density (McConnell)</h2>
+          <p class="muted small">For a proton on a π-radical carbon: a<sub>H</sub> = Q·ρ<sub>C</sub> with |Q| ≈ 2.3 mT. Larger coupling → more unpaired-electron density on that carbon.</p>
+          <table class="tbl" id="mc" style="cursor:default"></table>
+          <p class="small muted" style="margin-top:10px">The instrument: <a href="instruments.html?i=epr">3D lab → EPR spectrometer</a></p>
+        </section>
+      </div>
+      <section class="card pad">
+        <h2>EPR vs NMR</h2>
+        <div class="feat" style="margin-top:10px">
+          <div class="card"><h3>Resonance condition</h3><p>hν = g μ<sub>B</sub> B. The free electron has g<sub>e</sub> = 2.0023; organic radicals are close to it, metal ions (Cu²⁺, Fe³⁺…) deviate strongly and anisotropically.</p></div>
+          <div class="card"><h3>Swept field</h3><p>Microwave frequency is fixed by the cavity; the magnet is swept. ~340 mT at X-band, ~1.2 T at Q-band.</p></div>
+          <div class="card"><h3>Hyperfine splitting</h3><p>n equivalent nuclei of spin I → 2nI + 1 lines. ¹H (I = ½): binomial 1:2:1, 1:3:3:1… ¹⁴N (I = 1): 1:1:1 triplet.</p></div>
+          <div class="card"><h3>Why derivatives?</h3><p>Field modulation + lock-in detection boosts sensitivity enormously and gives the derivative dA/dB. Peaks become zero-crossings.</p></div>
+          <div class="card"><h3>Higher frequency</h3><p>Hyperfine splittings (in mT) don’t change with band, but g-differences grow — Q/W-band separates species with similar g.</p></div>
+          <div class="card"><h3>Sensitivity</h3><p>The electron’s magnetic moment is ~660× the proton’s, so micromolar radicals are easily detected.</p></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<footer><div class="wrap">Isotropic first-order simulation (solution-state, fast tumbling). Coupling constants are typical literature values. Anisotropic (frozen-solution, metal) spectra are on the roadmap.</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const NUC = { '1H': 0.5, '2H': 1, '14N': 1, '13C': 0.5, '19F': 0.5, '31P': 0.5 };
+const PRESETS = [
+  { id: 'dpph', name: 'DPPH', sub: 'Stable radical — the classic g-marker (g = 2.0036)', g: 2.0036, lw: 0.17, nucs: [] },
+  { id: 'tempo', name: 'TEMPO (nitroxide)', sub: 'Spin label / oxidation catalyst · coupling to ¹⁴N (I = 1)', g: 2.0060, lw: 0.08, nucs: [{ n: 1, t: '14N', a: 1.55 }] },
+  { id: 'me', name: 'Methyl radical •CH₃', sub: 'Three equivalent protons → 1:3:3:1', g: 2.0026, lw: 0.03, nucs: [{ n: 3, t: '1H', a: 2.30 }] },
+  { id: 'et', name: 'Ethyl radical •CH₂CH₃', sub: 'α-protons (2) and β-protons (3) → triplet of quartets', g: 2.0026, lw: 0.03, nucs: [{ n: 2, t: '1H', a: 2.24 }, { n: 3, t: '1H', a: 2.69 }] },
+  { id: 'bz', name: 'Benzene radical anion', sub: 'C₆H₆•⁻ · 6 equivalent H → 7 lines (1:6:15:20:15:6:1)', g: 2.0028, lw: 0.025, nucs: [{ n: 6, t: '1H', a: 0.375 }] },
+  { id: 'naph', name: 'Naphthalene radical anion', sub: 'Two sets of 4 H → 25 lines', g: 2.0027, lw: 0.012, nucs: [{ n: 4, t: '1H', a: 0.495 }, { n: 4, t: '1H', a: 0.183 }] },
+  { id: 'sq', name: 'p-Benzosemiquinone', sub: 'Radical anion of quinone · 4 equivalent H → quintet', g: 2.0046, lw: 0.02, nucs: [{ n: 4, t: '1H', a: 0.237 }] },
+  { id: 'tempod', name: 'TEMPO + D vs H (custom)', sub: 'Edit the couplings on the left to build your own radical', g: 2.0060, lw: 0.05, nucs: [{ n: 1, t: '14N', a: 1.55 }, { n: 2, t: '1H', a: 0.2 }] }
+];
+let P = JSON.parse(JSON.stringify(PRESETS[2]));
+function multiplet(n, I) { // intensities for n spins of spin I (positions m = -nI..nI step 1)
+  const k = Math.round(2 * I + 1); let d = [1];
+  for (let j = 0; j < n; j++) { const o = new Array(d.length + k - 1).fill(0); d.forEach((v, i) => { for (let q = 0; q < k; q++) o[i + q] += v; }); d = o; }
+  return d.map((v, i) => ({ m: i - n * I, w: v }));
+}
+function sticks() {
+  let L = [{ b: 0, w: 1 }];
+  P.nucs.forEach(({ n, t, a }) => { const mp = multiplet(+n, NUC[t]); const o = []; L.forEach(l => mp.forEach(q => o.push({ b: l.b + q.m * a, w: l.w * q.w }))); L = o; });
+  const m = {}; L.forEach(l => { const k = l.b.toFixed(4); m[k] = (m[k] || 0) + l.w; });
+  const tot = Object.values(m).reduce((s, v) => s + v, 0);
+  return Object.keys(m).map(k => ({ b: +k, w: m[k] / tot })).sort((a, b) => a.b - b.b);
+}
+function draw() {
+  const nu = +document.querySelector('#band .on').dataset.v, g = +$('g').value, lw = +$('lw').value, deriv = document.querySelector('#disp .on').dataset.v === 'd';
+  const B0 = 71.4477 * nu / g; // mT
+  const st = sticks(); const span = Math.max(1, ...st.map(s => Math.abs(s.b))) + 8 * lw + 0.4;
+  const lo = B0 - span, hi = B0 + span;
+  const cv = $('spec'), { ctx, W, H } = OCE.canvas(cv);
+  const ink = OCE.css('--ink'), ink3 = OCE.css('--ink3'), line = OCE.css('--line'), acc = OCE.css('--accent');
+  const padL = 20, padR = 20, padT = 24, padB = 42, sticksH = $('sticks').checked ? 70 : 0;
+  const X = b => padL + (b - lo) / (hi - lo) * (W - padL - padR);
+  ctx.clearRect(0, 0, W, H);
+  const base = H - padB, mid = deriv ? padT + (base - sticksH - padT) / 2 : base - sticksH - 6;
+  const n = 1600, ys = []; let mx = 0; const w = lw / 2;
+  for (let i = 0; i <= n; i++) { const b = lo + (hi - lo) * i / n; let v = 0; st.forEach(s => { const x = b - (B0 - s.b); v += deriv ? s.w * (-2 * x * w * w) / Math.pow(x * x + w * w, 2) * w : s.w * w * w / (x * x + w * w); }); ys.push(v); mx = Math.max(mx, Math.abs(v)); }
+  const amp = deriv ? (base - sticksH - padT) / 2 * 0.92 : (base - sticksH - padT - 6) * 0.95;
+  ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(padL, mid + .5); ctx.lineTo(W - padR, mid + .5); ctx.stroke();
+  ctx.beginPath(); ys.forEach((v, i) => { const x = padL + (W - padL - padR) * i / n, y = mid - v / mx * amp; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1;
+  // g marker
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = OCE.alpha('#0369a1', .7); ctx.beginPath(); ctx.moveTo(X(B0), padT - 6); ctx.lineTo(X(B0), base); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = acc; ctx.font = '600 11.5px ' + OCE.css('--mono'); ctx.textAlign = 'center'; ctx.fillText(`g = ${g.toFixed(4)} · ${B0.toFixed(2)} mT`, X(B0), padT - 10 + 4);
+  // sticks
+  if (sticksH) { const sb = base - 6, wm = Math.max(...st.map(s => s.w)); st.forEach(s => { const x = X(B0 - s.b); ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, sb); ctx.lineTo(x, sb - s.w / wm * (sticksH - 12)); ctx.stroke(); }); ctx.lineWidth = 1; }
+  // axis
+  ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(padL, base + .5); ctx.lineTo(W - padR, base + .5); ctx.stroke();
+  ctx.fillStyle = ink3; ctx.font = '11.5px ' + OCE.css('--mono'); const step = OCE.niceStep(hi - lo, 8);
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ctx.fillText(v.toFixed(step < 1 ? 1 : 0), X(v), base + 18);
+  ctx.fillText('B (mT)', W - padR - 28, base + 34);
+  // notes
+  const nl = st.length, groups = P.nucs.map(q => `${q.n} × ${q.t} (I = ${NUC[q.t]}, a = ${(+q.a).toFixed(3)} mT)`);
+  $('notes').innerHTML = [
+    `Resonance at <b>${B0.toFixed(2)} mT</b> for ${nu} GHz and g = ${g.toFixed(4)} (B = hν / gμ<sub>B</sub>).`,
+    P.nucs.length ? `Couplings: ${groups.join('; ')} → <b>${nl}</b> distinct lines (2nI + 1 per set, multiplied).` : 'No resolved hyperfine coupling → a single line. (DPPH’s couplings are averaged away by fast electron exchange in the solid.)',
+    deriv ? 'Derivative display: each absorption line becomes an up–down pair; the centre is where the trace crosses the baseline.' : 'Absorption display: what the spins actually absorb — rarely shown in CW-EPR papers.',
+    `Overall spectrum width: ${(2 * Math.max(0, ...st.map(s => Math.abs(s.b)))).toFixed(2)} mT = Σ 2nIa.`
+  ].map((t, i) => `<div class="clue"><span class="i">${i + 1}</span><div>${t}</div></div>`).join('');
+  $('mc').innerHTML = '<thead><tr><th>Nuclei</th><th>a (mT)</th><th>ρ ≈ a / 2.3</th></tr></thead><tbody>' + (P.nucs.filter(q => q.t === '1H').map(q => `<tr><td>${q.n} × ¹H</td><td class="mono">${(+q.a).toFixed(3)}</td><td class="mono">${(q.a / 2.3).toFixed(3)}${q.n > 1 ? ` (Σ = ${(q.n * q.a / 2.3).toFixed(2)})` : ''}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No ¹H couplings in this radical.</td></tr>') + '</tbody>';
+  $('chips').innerHTML = `<span class="chip acc">${nl} line${nl > 1 ? 's' : ''}</span><span class="chip">${nu} GHz</span>`;
+}
+function nucUI() {
+  $('nucs').innerHTML = P.nucs.map((q, i) => `<div class="nuc"><input type="number" min="1" max="12" value="${q.n}" data-i="${i}" data-k="n" title="number of equivalent nuclei"><select data-i="${i}" data-k="t">${Object.keys(NUC).map(t => `<option ${t === q.t ? 'selected' : ''}>${t}</option>`).join('')}</select><input type="number" step="0.005" min="0" value="${q.a}" data-i="${i}" data-k="a" title="coupling (mT)"><button data-del="${i}">×</button></div>`).join('') || '<p class="small muted">No hyperfine couplings.</p>';
+  $('nucs').querySelectorAll('input,select').forEach(el => el.oninput = () => { const q = P.nucs[+el.dataset.i]; q[el.dataset.k] = el.dataset.k === 't' ? el.value : Math.max(0, +el.value); draw(); });
+  $('nucs').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { P.nucs.splice(+b.dataset.del, 1); nucUI(); draw(); });
+}
+function load(p) {
+  P = JSON.parse(JSON.stringify(p)); $('g').value = p.g; $('lw').value = p.lw; $('title').textContent = p.name; $('sub').textContent = p.sub; outputs(); nucUI();
+  $('list').innerHTML = PRESETS.map(x => `<button class="mol ${x.id === p.id ? 'on' : ''}" data-id="${x.id}"><span class="n">${x.name}</span><span class="t">g = ${x.g}</span></button>`).join('');
+  $('list').querySelectorAll('.mol').forEach(b => b.onclick = () => load(PRESETS.find(x => x.id === b.dataset.id)));
+  draw();
+}
+function outputs() { $('go').textContent = (+$('g').value).toFixed(4); $('lwo').textContent = (+$('lw').value).toFixed(3) + ' mT'; }
+['g', 'lw'].forEach(id => $(id).oninput = () => { outputs(); draw(); });
+['band', 'disp'].forEach(id => document.querySelectorAll('#' + id + ' button').forEach(b => b.onclick = () => { document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(); }));
+$('sticks').onchange = draw;
+$('addN').onclick = () => { P.nucs.push({ n: 1, t: '1H', a: 0.5 }); nucUI(); draw(); };
+window.addEventListener('resize', draw); window.addEventListener('oce-redraw', draw);
+load(PRESETS[2]);
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

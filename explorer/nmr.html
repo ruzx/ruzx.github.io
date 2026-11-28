@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NMR · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="m-nmr">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>OCE.nav('nmr')</script>
+
+<div class="wrap">
+  <div class="pagehead">
+    <div class="grow">
+      <span class="kicker">Spectroscopy · Nuclear magnetic resonance</span>
+      <h1>Reading a <span id="nucTitle">¹H</span> NMR spectrum</h1>
+      <p>Pick a molecule, then click any peak. Each signal tells you <b>where</b> (chemical shift), <b>how many</b> (integral) and <b>who's next door</b> (splitting). Drag across the spectrum to zoom; double-click to reset.</p>
+    </div>
+  </div>
+
+  <div class="grid-mod">
+    <aside class="side">
+      <div class="card pad ctrl">
+        <div class="row"><p class="label" style="margin:0">Experiment</p>
+          <div class="seg" id="nucSeg"><button data-v="1H" class="on">¹H</button><button data-v="13C">¹³C{¹H}</button><button data-v="DEPT">DEPT-135</button></div>
+        </div>
+        <div class="row"><div class="top"><span>Spectrometer</span><output id="mhzOut">400 MHz</output></div>
+          <input type="range" id="mhz" min="0" max="8" step="1" value="4"></div>
+        <div class="row"><div class="top"><span>Line width</span><output id="lwOut">1.0 Hz</output></div>
+          <input type="range" id="lw" min="0.3" max="6" step="0.1" value="1"></div>
+        <label class="toggle"><input type="checkbox" id="tIns" checked> Multiplet expansions</label>
+        <label class="toggle"><input type="checkbox" id="tInt" checked> Integrals</label>
+        <label class="toggle"><input type="checkbox" id="tCol" checked> Colour by group</label>
+        <label class="toggle"><input type="checkbox" id="tBand"> Shift-region guide</label>
+        <label class="toggle"><input type="checkbox" id="tSolv"> Solvent &amp; TMS peaks</label>
+      </div>
+      <div class="card pad">
+        <p class="label">Molecule</p>
+        <div class="molist" id="molist"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="card pad">
+        <div class="molhead">
+          <div>
+            <div class="structure" id="structure"></div>
+            <div class="muted small" id="blurb"></div>
+          </div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="spec tall" style="margin-top:8px"><canvas id="spec"></canvas><span class="hint" id="zoomHint">drag to zoom</span></div>
+      </section>
+
+      <div class="two">
+        <section class="card pad info" id="info"><div class="empty">Click a peak — or a coloured group in the structure — to explain it.</div></section>
+        <section class="card pad">
+          <h2 id="treeTitle">Splitting tree</h2>
+          <p class="muted small" id="treeSub">Select a ¹H signal to see how each set of neighbours splits it.</p>
+          <div class="spec"><canvas id="tree" style="height:300px"></canvas></div>
+        </section>
+      </div>
+
+      <section class="card pad">
+        <h2>All signals</h2>
+        <table class="tbl" id="tbl"></table>
+      </section>
+
+      <section class="card pad">
+        <h2>Key ideas</h2>
+        <div class="feat" style="margin-top:10px">
+          <div class="card"><h3>Chemical shift (δ)</h3><p>Electronegative atoms, π-systems and ring currents pull electron density away from a nucleus, <i>deshielding</i> it and moving the signal left (higher ppm). δ is field-independent.</p></div>
+          <div class="card"><h3>Integration</h3><p>The area under a ¹H signal is proportional to the number of protons. Integrals give <i>ratios</i> — e.g. 2 : 3 : 3 for ethyl acetate.</p></div>
+          <div class="card"><h3>The n + 1 rule</h3><p>A proton with <i>n</i> equivalent neighbours (3 bonds away) splits into n + 1 lines with Pascal's-triangle intensities. Different sets of neighbours split independently (dd, qd…).</p></div>
+          <div class="card"><h3>J is in Hz, δ in ppm</h3><p>Coupling constants don't depend on the magnet. At higher field, multiplets get narrower in ppm, so overlapping signals separate. Try 60 vs 800 MHz.</p></div>
+          <div class="card"><h3>¹³C and DEPT</h3><p>¹³C spectra are usually proton-decoupled: one line per unique carbon. Peak heights are <i>not</i> quantitative. DEPT-135: CH and CH₃ up, CH₂ down, quaternary C missing.</p></div>
+          <div class="card"><h3>Exchangeable protons</h3><p>O–H and N–H are often broad singlets whose shift varies with concentration. Shake with D₂O and they disappear.</p></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<footer><div class="wrap">Spectra are simulated (first-order, Lorentzian lines) from typical literature shifts and couplings in CDCl₃ — great for learning patterns, not a substitute for reference data (SDBS, NIST WebBook). <a href="handouts.html">Printable handouts →</a></div></footer>
+
+<script>
+const FIELDS = [60, 90, 200, 300, 400, 500, 600, 800, 900];
+const H_BANDS = [
+  {name:'alkyl', hi:1.9, lo:0.7, c:'#64748b'},
+  {name:'α-C=O / benzylic', hi:3.0, lo:1.9, c:'#0891b2'},
+  {name:'C–O / C–X', hi:4.6, lo:3.0, c:'#059669'},
+  {name:'vinyl', hi:6.5, lo:4.6, c:'#d97706'},
+  {name:'aromatic', hi:8.5, lo:6.5, c:'#7c3aed'},
+  {name:'aldehyde', hi:10.2, lo:9.0, c:'#db2777'},
+  {name:'COOH', hi:13, lo:10.5, c:'#dc2626'}];
+const C_BANDS = [
+  {name:'sp³ C', hi:50, lo:0, c:'#64748b'},
+  {name:'C–O / C–N', hi:90, lo:50, c:'#059669'},
+  {name:'C≡N', hi:125, lo:110, c:'#0891b2'},
+  {name:'alkene / aromatic', hi:160, lo:110, c:'#7c3aed'},
+  {name:'acid / ester C=O', hi:185, lo:160, c:'#dc2626'},
+  {name:'ketone / aldehyde', hi:220, lo:190, c:'#db2777'}];
+
+const S = { mol: MOLECULES[0], nuc: '1H', sel: null, range: null };
+const $ = id => document.getElementById(id);
+
+function fullRange() {
+  if (S.nuc === '1H') { const mx = Math.max(...S.mol.h1.map(s => s.d)); return [Math.max(9, Math.ceil(mx + 1)), -0.5]; }
+  return [Math.max(160, Math.ceil(Math.max(...S.mol.c13.map(s => s.d)) / 20) * 20 + 10), -5];
+}
+function MHz() { return FIELDS[+$('mhz').value]; }
+function lw() { return +$('lw').value; }
+
+function linesFor() {
+  const m = S.mol, f = MHz();
+  if (S.nuc === '1H') {
+    const ls = OCE.h1Lines(m, f, lw());
+    if ($('tSolv').checked) OCE.solventLines('1H', f, lw()).forEach(l => ls.push(l));
+    return ls;
+  }
+  const w = Math.max(0.02, lw() * 1.5 / (f / 4) / 2);
+  const ls = [];
+  m.c13.forEach((c, si) => {
+    let a = c.type === 'C' ? 0.45 : c.type === 'CH' ? 1 : c.type === 'CH2' ? 0.9 : 0.95;
+    if (S.nuc === 'DEPT') a = c.type === 'C' ? 0 : c.type === 'CH2' ? -1 : 1;
+    if (a !== 0) ls.push({ ppm: c.d, area: a * w * Math.PI, w, g: c.g, si });
+  });
+  if ($('tSolv').checked && S.nuc === '13C') OCE.solventLines('13C', f).forEach(l => ls.push({ ...l, area: 0.6 * w * Math.PI, w }));
+  return ls;
+}
+function sigs() { return S.nuc === '1H' ? S.mol.h1 : S.mol.c13; }
+
+let GEO = null;
+function draw() {
+  if (!S.range) S.range = fullRange();
+  const lines = linesFor();
+  GEO = OCE.drawNMR($('spec'), {
+    mol: S.mol, lines, range: S.range, colorize: $('tCol').checked, selected: S.sel,
+    integrals: S.nuc === '1H' && $('tInt').checked, maxN: Math.max(...S.mol.h1.map(s => s.n)),
+    labels: true, insets: S.nuc === '1H' && $('tIns').checked, padB: 50, padT: 26, dept: S.nuc === 'DEPT', bands: $('tBand').checked ? (S.nuc === '1H' ? H_BANDS : C_BANDS) : null,
+    labelFn: S.nuc === '1H' ? (k, cx) => S.mol.h1[k].d.toFixed(2) : (k, cx) => S.mol.c13[k].d.toFixed(1)
+  });
+  $('zoomHint').textContent = 'δ (ppm) · ' + (isFull() ? 'drag or scroll to zoom' : 'double-click to reset');
+  drawTree();
+}
+function isFull() { const f = fullRange(); return Math.abs(S.range[0] - f[0]) < 1e-6 && Math.abs(S.range[1] - f[1]) < 1e-6; }
+
+function renderHead() {
+  const m = S.mol;
+  $('structure').innerHTML = renderStructure(m, S.sel != null ? sigs()[S.sel]?.g : null);
+  $('blurb').textContent = m.blurb;
+  $('chips').innerHTML = `<span class="chip acc">${m.tag}</span><span class="chip">${fmtFormula(m.formula)}</span><span class="chip">M = ${m.mw}</span><span class="chip">DBE ${dbe(m.formula)}</span>`;
+  document.querySelectorAll('#structure .st-grp').forEach(el => el.onclick = () => {
+    const i = sigs().findIndex(s => s.g === el.dataset.g); if (i >= 0) select(i);
+  });
+}
+function renderList() {
+  $('molist').innerHTML = MOLECULES.map(m => `<button class="mol ${m === S.mol ? 'on' : ''}" data-id="${m.id}"><span class="n">${m.name}</span><span class="t"><b>${m.tag}</b> · ${fmtFormula(m.formula)}</span></button>`).join('');
+  document.querySelectorAll('.mol').forEach(b => b.onclick = () => { S.mol = OCE.byId(b.dataset.id); S.sel = null; S.range = null; refresh(); });
+}
+function renderTable() {
+  const isH = S.nuc === '1H';
+  const head = isH ? '<tr><th>δ (ppm)</th><th>Int.</th><th>Mult.</th><th>J (Hz)</th><th>Assignment</th></tr>'
+                   : '<tr><th>δ (ppm)</th><th>Type</th><th>DEPT-135</th><th>Assignment</th></tr>';
+  const rows = sigs().map((s, i) => {
+    const c = groupColor(S.mol, s.g), grp = (S.mol.structure.find(t => typeof t === 'object' && t.g === s.g) || {}).t || (s.g === 'co' ? 'C=O' : s.g === 'cn' ? 'C≡N' : s.g);
+    return isH
+      ? `<tr data-i="${i}" class="${S.sel === i ? 'on' : ''}"><td class="mono"><span class="sw" style="background:${c}"></span>${s.d.toFixed(2)}</td><td class="mono">${s.n}H</td><td class="mono">${s.mult}</td><td class="mono">${s.J.map(j => j.J).join(', ') || '—'}</td><td>${grp}</td></tr>`
+      : `<tr data-i="${i}" class="${S.sel === i ? 'on' : ''}"><td class="mono"><span class="sw" style="background:${c}"></span>${s.d.toFixed(1)}</td><td class="mono">${s.type}</td><td>${s.type === 'C' ? 'absent' : s.type === 'CH2' ? '▼ down' : '▲ up'}</td><td>${grp}</td></tr>`;
+  }).join('');
+  $('tbl').innerHTML = `<thead>${head}</thead><tbody>${rows}</tbody>`;
+  document.querySelectorAll('#tbl tbody tr').forEach(r => r.onclick = () => select(+r.dataset.i));
+}
+const MULT_NAME = { s: 'singlet', d: 'doublet', t: 'triplet', q: 'quartet', sext: 'sextet', sept: 'septet', dd: 'doublet of doublets', qd: 'quartet of doublets', m: 'multiplet', 'br s': 'broad singlet' };
+function renderInfo() {
+  const el = $('info');
+  if (S.sel == null) { el.innerHTML = '<div class="empty">Click a peak — or a coloured group in the structure — to explain it.</div>'; return; }
+  const s = sigs()[S.sel], c = groupColor(S.mol, s.g);
+  if (S.nuc === '1H') {
+    const nb = s.J.map(j => `${j.k} neighbour${j.k > 1 ? 's' : ''} → ${j.k + 1} lines (J = ${j.J} Hz)`).join('<br>');
+    const widthHz = s.J.reduce((a, j) => a + j.J * j.k, 0);
+    el.innerHTML = `<h2><span class="dot" style="background:${c}"></span>δ ${s.d.toFixed(2)} ppm · ${MULT_NAME[s.mult] || s.mult}</h2>
+      <dl class="kv"><dt>Integral</dt><dd>${s.n}H</dd><dt>Multiplicity</dt><dd>${s.mult}${s.J.length ? ' — ' + nb : ''}</dd>
+      ${widthHz ? `<dt>Multiplet width</dt><dd>${widthHz.toFixed(1)} Hz = ${(widthHz / MHz()).toFixed(3)} ppm at ${MHz()} MHz</dd>` : ''}</dl>
+      <p>${s.note}</p>
+      ${s.J.length && MHz() >= 300 ? `<div class="callout"><b>Try it:</b> drop the spectrometer to 60 MHz — the same ${widthHz.toFixed(1)} Hz multiplet now spans ${(widthHz / 60).toFixed(3)} ppm and may overlap its neighbours.</div>` : ''}
+      ${s.broad ? `<div class="callout"><b>D₂O shake:</b> this proton exchanges with deuterium and vanishes from the spectrum.</div>` : ''}`;
+  } else {
+    el.innerHTML = `<h2><span class="dot" style="background:${c}"></span>δ ${s.d.toFixed(1)} ppm · ${s.type === 'C' ? 'quaternary C' : s.type}</h2>
+      <dl class="kv"><dt>DEPT-135</dt><dd>${s.type === 'C' ? 'absent (no attached H)' : s.type === 'CH2' ? 'negative (down)' : 'positive (up)'}</dd>
+      <dt>Region</dt><dd>${(C_BANDS.filter(b => s.d <= b.hi && s.d >= b.lo).map(b => b.name).join(' / ')) || '—'}</dd></dl><p>${s.note}</p>
+      ${s.type === 'C' && S.nuc !== 'DEPT' ? `<div class="callout"><b>Notice:</b> quaternary carbons are usually small — no attached protons means slow relaxation and no NOE boost. Switch to DEPT-135 and it disappears.</div>` : ''}`;
+  }
+}
+
+/* splitting tree */
+function drawTree() {
+  const cv = $('tree');
+  const { ctx, W, H } = OCE.canvas(cv);
+  ctx.clearRect(0, 0, W, H);
+  const ink = OCE.css('--ink'), ink3 = OCE.css('--ink3'), line = OCE.css('--line');
+  if (S.nuc !== '1H') {
+    $('treeTitle').textContent = 'DEPT-135 decoder'; $('treeSub').textContent = 'How each carbon type appears in a DEPT-135 experiment.';
+    const rows = [['C (quaternary)', 0], ['CH', 1], ['CH₂', -1], ['CH₃', 1]];
+    const cw = W / 4;
+    rows.forEach(([n, v], i) => {
+      const x = cw * i + cw / 2, y0 = H / 2;
+      ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(cw * i + 14, y0); ctx.lineTo(cw * (i + 1) - 14, y0); ctx.stroke();
+      if (v) { ctx.strokeStyle = v > 0 ? '#2563eb' : '#db2777'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 - v * 80); ctx.stroke(); ctx.lineWidth = 1; }
+      else { ctx.fillStyle = ink3; ctx.font = '13px ' + OCE.css('--sans'); ctx.textAlign = 'center'; ctx.fillText('— absent —', x, y0 - 10); }
+      ctx.fillStyle = ink; ctx.font = '600 13.5px ' + OCE.css('--sans'); ctx.textAlign = 'center'; ctx.fillText(n, x, H - 30);
+      const hit = S.sel != null && S.mol.c13[S.sel].type === ['C', 'CH', 'CH2', 'CH3'][i];
+      if (hit) { ctx.strokeStyle = OCE.css('--accent'); ctx.lineWidth = 2; ctx.strokeRect(cw * i + 8, 20, cw - 16, H - 36); ctx.lineWidth = 1; }
+    });
+    return;
+  }
+  $('treeTitle').textContent = 'Splitting tree';
+  if (S.sel == null) { $('treeSub').textContent = 'Select a ¹H signal to see how each set of neighbours splits it.'; ctx.fillStyle = ink3; ctx.font = '14px ' + OCE.css('--sans'); ctx.textAlign = 'center'; ctx.fillText('No signal selected', W / 2, H / 2); return; }
+  const s = S.mol.h1[S.sel], c = groupColor(S.mol, s.g);
+  if (!s.J.length) {
+    $('treeSub').textContent = s.mult === 'm' ? 'Overlapping aromatic couplings → a multiplet (beyond the simple n + 1 rule).' : 'No neighbouring protons → a single line.';
+  } else $('treeSub').textContent = `${s.mult}: ${s.J.map(j => `split by ${j.k} H (J = ${j.J} Hz)`).join(', then ')}. Bottom: the resulting multiplet at ${MHz()} MHz (x-axis in Hz).`;
+  // build levels (in Hz)
+  let levels = [[{ hz: 0, a: 1 }]];
+  s.J.forEach(({ J, k }) => {
+    for (let r = 0; r < k; r++) {
+      const prev = levels[levels.length - 1], nx = [];
+      prev.forEach(l => { nx.push({ hz: l.hz - J / 2, a: l.a / 2, J }); nx.push({ hz: l.hz + J / 2, a: l.a / 2, J }); });
+      levels.push(nx);
+    }
+  });
+  const totW = s.J.reduce((a, j) => a + j.J * j.k, 0) || 10;
+  const spanHz = Math.max(totW * 1.35, 12);
+  const pad = 30, X = hz => W / 2 + hz / spanHz * (W - 2 * pad);
+  const nL = levels.length, top = 26, specH = 90, treeBottom = H - specH - 28;
+  const dy = nL > 1 ? (treeBottom - top) / (nL - 1) : 0;
+  ctx.strokeStyle = c; ctx.lineWidth = 1.4;
+  levels.forEach((lv, li) => {
+    const y = top + li * dy;
+    if (li > 0) {
+      const prev = levels[li - 1];
+      prev.forEach((p, pi) => { [lv[pi * 2], lv[pi * 2 + 1]].forEach(ch => { ctx.beginPath(); ctx.moveTo(X(p.hz), y - dy + 6); ctx.lineTo(X(ch.hz), y - 2); ctx.globalAlpha = .75; ctx.stroke(); ctx.globalAlpha = 1; }); });
+      ctx.fillStyle = ink3; ctx.font = '11px ' + OCE.css('--mono'); ctx.textAlign = 'left'; ctx.fillText(`J ${lv[0].J}`, 4, y - dy / 2 + 4);
+    }
+    const seen = {};
+    lv.forEach(l => { const k = l.hz.toFixed(2); seen[k] = (seen[k] || 0) + 1; });
+    Object.keys(seen).forEach(k => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(+k), y + 2, 2 + Math.min(4, seen[k]), 0, 7); ctx.fill(); });
+  });
+  if (nL === 1) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(0), top + 2, 4, 0, 7); ctx.fill(); }
+  // bottom: simulated multiplet in Hz
+  const f = MHz(), w = ((s.broad ? 22 : 0) + lw()) / 2;
+  const mp = OCE.multipletHz(s);
+  const ls = mp.lines || [{ hz: 0, a: 1 }];
+  const yb = H - 22; const N = 600; let ymax = 0; const ys = [];
+  for (let i = 0; i <= N; i++) { const hz = -spanHz / 2 + spanHz * i / N; let v = 0; ls.forEach(l => v += l.a / (Math.PI * w) * OCE.lor(hz, l.hz, w)); ys.push([hz, v]); if (v > ymax) ymax = v; }
+  ls.forEach(l => { const v = ls.reduce((a, m) => a + m.a / (Math.PI * w) * OCE.lor(l.hz, m.hz, w), 0); if (v > ymax) ymax = v; });
+  ctx.beginPath(); ys.forEach(([hz, v], i) => { const px = X(hz), py = yb - v / ymax * (specH - 10); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(pad - 10, yb + .5); ctx.lineTo(W - pad + 10, yb + .5); ctx.stroke();
+  ctx.fillStyle = ink3; ctx.font = '11px ' + OCE.css('--mono'); ctx.textAlign = 'center';
+  const st = OCE.niceStep(spanHz, 6);
+  for (let v = Math.ceil(-spanHz / 2 / st) * st; v <= spanHz / 2; v += st) ctx.fillText((v > 0 ? '+' : '') + v.toFixed(st < 1 ? 1 : 0), X(v), yb + 15);
+  // pascal ratio
+  if (s.J.length === 1) { ctx.textAlign = 'right'; ctx.fillStyle = c; ctx.font = '600 12px ' + OCE.css('--mono'); ctx.fillText('ratio ' + OCE.binom(s.J[0].k).join(':'), W - 4, 14); }
+}
+
+function select(i) { S.sel = S.sel === i ? null : i; refresh(false); }
+function refresh(list = true) {
+  if (list) renderList();
+  $('nucTitle').textContent = S.nuc === '1H' ? '¹H' : S.nuc === '13C' ? '¹³C' : 'DEPT-135 ¹³C';
+  ['tInt','tIns'].forEach(id => $(id).closest('label').style.opacity = S.nuc === '1H' ? 1 : .4);
+  renderHead(); renderTable(); renderInfo(); draw();
+}
+
+/* controls */
+document.querySelectorAll('#nucSeg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#nucSeg button').forEach(x => x.classList.toggle('on', x === b));
+  S.nuc = b.dataset.v; S.sel = null; S.range = null; refresh(false);
+});
+$('mhz').oninput = () => { $('mhzOut').textContent = MHz() + ' MHz'; renderInfo(); draw(); };
+$('lw').oninput = () => { $('lwOut').textContent = lw().toFixed(1) + ' Hz'; draw(); };
+['tIns', 'tInt', 'tCol', 'tBand', 'tSolv'].forEach(id => $(id).onchange = draw);
+window.addEventListener('resize', draw); window.addEventListener('oce-redraw', draw);
+
+/* spectrum interaction: hover, click, drag-zoom */
+const cv = $('spec'); let drag = null;
+cv.addEventListener('mousedown', e => { const r = cv.getBoundingClientRect(); window._lastY = e.clientY - r.top; drag = { x0: e.clientX - r.left, x1: e.clientX - r.left }; });
+window.addEventListener('mouseup', e => {
+  if (!drag) return; const d = drag; drag = null;
+  if (Math.abs(d.x1 - d.x0) > 8) { const a = GEO.P(Math.min(d.x0, d.x1)), b = GEO.P(Math.max(d.x0, d.x1)); S.range = [a, b]; draw(); return; }
+  // click → expansion box or nearest peak
+  const r2 = cv.getBoundingClientRect(), yy = (window._lastY || 0);
+  const bx = GEO.boxes.find(b => d.x0 >= b.x && d.x0 <= b.x + b.w && yy >= b.y && yy <= b.y + b.h);
+  if (bx) { select(bx.si); return; }
+  let best = null; GEO.peaks.forEach(p => { const dd = Math.abs(p.x - d.x0); if (dd < 30 && (!best || dd < best.d)) best = { d: dd, si: p.si }; });
+  if (best) select(best.si);
+});
+cv.addEventListener('mousemove', e => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left; window._lastY = e.clientY - r.top;
+  if (drag) { drag.x1 = x; draw(); const ctx = cv.getContext('2d'); ctx.fillStyle = OCE.alpha('#4f46e5', .12); ctx.fillRect(Math.min(drag.x0, x), 0, Math.abs(x - drag.x0), r.height); return; }
+  const ppm = GEO.P(x);
+  let best = null; GEO.peaks.forEach(p => { const dd = Math.abs(p.x - x); if (dd < 30 && (!best || dd < best.d)) best = { d: dd, p }; });
+  let html = `<b>δ ${ppm.toFixed(S.nuc === '1H' ? 2 : 1)}</b> ppm`;
+  if (best) { const s = sigs()[best.p.si]; html += S.nuc === '1H' ? ` · ${s.n}H ${s.mult} — click to explain` : ` · ${s.type} — click to explain`; }
+  OCE.tip(html, e.clientX, e.clientY);
+  cv.style.cursor = best ? 'pointer' : 'crosshair';
+});
+cv.addEventListener('mouseleave', () => OCE.tip(null));
+cv.addEventListener('dblclick', () => { S.range = null; draw(); });
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); const r = cv.getBoundingClientRect(), c = GEO.P(e.clientX - r.left);
+  const f = e.deltaY > 0 ? 1.25 : 0.8, [hi, lo] = S.range, full = fullRange();
+  let nhi = c + (hi - c) * f, nlo = c - (c - lo) * f; nhi = Math.min(full[0], nhi); nlo = Math.max(full[1], nlo);
+  S.range = [nhi, nlo]; draw();
+}, { passive: false });
+
+/* deep-link ?mol=id */
+const q = new URLSearchParams(location.search).get('mol'); if (q && OCE.byId(q)) S.mol = OCE.byId(q);
+refresh();
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

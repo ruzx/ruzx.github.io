@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electrochemistry · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:12px 0}
+  .calc label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2);font-weight:560}
+  .calc input,.calc select{font:inherit;font-family:var(--mono);padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  .big{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent)}
+  .win{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;align-items:center;font-size:13px}
+  .win .track{position:relative;height:16px;border-radius:8px;background:var(--bg2)}
+  .win .track span{position:absolute;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#3b82f6,#a78bfa 50%,#f97316)}
+</style>
+</head>
+<body class="m-ec">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>OCE.nav('ec')</script>
+
+<div class="wrap">
+  <div class="pagehead"><div class="grow">
+    <span class="kicker">Analysis &amp; synthesis · Electrochemistry</span>
+    <h1>Electrons as reagents</h1>
+    <p>Cyclic voltammetry tells you <b>where</b> a molecule is oxidised or reduced, <b>how fast</b> electrons transfer and <b>what happens next</b>. Electrosynthesis then uses the same electrons instead of chemical oxidants and reductants. The CV below is a real diffusion simulation (finite differences + Butler–Volmer kinetics).</p>
+  </div></div>
+
+  <div class="grid-mod">
+    <aside class="side">
+      <div class="card pad"><p class="label">Preset</p><div class="molist" id="list"></div></div>
+      <div class="card pad ctrl">
+        <p class="label" style="margin:0">Experiment</p>
+        <div class="row"><div class="top"><span>Scan rate v</span><output id="vo"></output></div><input type="range" id="v" min="-2" max="1" step="0.05" value="-1"></div>
+        <div class="row"><div class="top"><span>E° (vs Fc⁺/Fc)</span><output id="e0o"></output></div><input type="range" id="e0" min="-0.6" max="0.6" step="0.01" value="0"></div>
+        <div class="row"><div class="top"><span>Rate constant k⁰</span><output id="k0o"></output></div><input type="range" id="k0" min="-5" max="0" step="0.1" value="0"></div>
+        <div class="row"><div class="top"><span>Follow-up chemistry k<sub>c</sub> (EC)</span><output id="kco"></output></div><input type="range" id="kc" min="-2" max="3" step="0.1" value="-2"></div>
+        <div class="row"><div class="top"><span>Concentration</span><output id="co"></output></div><input type="range" id="c" min="0.2" max="5" step="0.1" value="1"></div>
+        <label class="toggle"><input type="checkbox" id="cap" checked> Double-layer charging current</label>
+        <label class="toggle"><input type="checkbox" id="overlay"> Overlay 4 scan rates</label>
+      </div>
+    </aside>
+    <main class="main">
+      <section class="card pad">
+        <div class="molhead"><div><h2 style="margin:0" id="title">Cyclic voltammogram</h2><div class="muted small" id="sub"></div></div><div class="chips" id="chips"></div></div>
+        <div class="spec tall" style="margin-top:8px"><canvas id="cv"></canvas><span class="hint">anodic current positive (IUPAC)</span></div>
+      </section>
+      <div class="two">
+        <section class="card pad"><h2>Diagnostics</h2><table class="tbl" id="diag" style="cursor:default"></table><div class="callout" id="verdict" style="margin-top:10px"></div></section>
+        <section class="card pad"><h2>Concentration at the electrode</h2><p class="muted small">Profiles of R (reduced) and O (oxidised) vs distance at the switching potential — the diffusion layer.</p><div class="spec"><canvas id="prof" style="height:210px"></canvas></div></section>
+      </div>
+
+      <section class="card pad">
+        <h2>Electrosynthesis planner</h2>
+        <p class="muted small">Faraday’s law: Q = n·F·N. One “F/mol” = 96 485 C per mole of substrate. Most preparative electrolyses run at constant current with 2–4 F/mol.</p>
+        <div class="two" style="margin-top:6px">
+          <div><div class="calc">
+            <label>Substrate (mmol)<input id="mm" type="number" value="0.5" step="0.1" min="0.01"></label>
+            <label>Electrons per molecule<input id="ne" type="number" value="2" step="1" min="1"></label>
+            <label>Charge passed (F/mol)<input id="fpm" type="number" value="3" step="0.1" min="0.1"></label>
+            <label>Constant current (mA)<input id="ma" type="number" value="10" step="1" min="0.1"></label>
+            <label>Electrode area (cm²)<input id="area" type="number" value="1.5" step="0.1" min="0.05"></label>
+            <label>Cell<select id="cell"><option value="u">Undivided (simple, both reactions in one pot)</option><option value="d">Divided (H-cell / membrane)</option></select></label>
+          </div></div>
+          <div id="plan"></div>
+        </div>
+      </section>
+
+      <div class="two">
+        <section class="card pad"><h2>Typical potential windows</h2><p class="muted small">Approximate usable range (V vs SCE) set by solvent and supporting electrolyte oxidation/reduction.</p><div class="win" id="win"></div>
+          <h3 style="margin-top:16px">Reference electrode converter</h3>
+          <div class="calc" style="grid-template-columns:1fr 1fr 1fr"><label>E (V)<input id="ref" type="number" value="0.40" step="0.01"></label><label>vs<select id="rf"></select></label><label>→ vs<select id="rt"></select></label></div>
+          <div class="big" id="refout"></div><p class="small muted">Fc⁺/Fc offsets are solvent-dependent (value for MeCN shown); report potentials vs internal ferrocene.</p></section>
+        <section class="card pad"><h2>Classic electro-organic reactions</h2><table class="tbl" id="rxn" style="cursor:default"></table>
+          <p class="small muted" style="margin-top:8px">See the three-electrode cell and an electrosynthesis setup in the <a href="instruments.html?i=cvcell">3D lab</a>.</p></section>
+      </div>
+
+      <section class="card pad">
+        <h2>Key ideas</h2>
+        <div class="feat" style="margin-top:10px">
+          <div class="card"><h3>Three electrodes</h3><p>Working electrode (where the chemistry is measured), counter electrode (closes the circuit) and reference electrode (fixes the potential scale). A potentiostat controls E<sub>WE</sub> vs reference.</p></div>
+          <div class="card"><h3>Reversible couple</h3><p>Fast electron transfer: ΔE<sub>p</sub> ≈ 59/n mV at 25 °C, i<sub>pa</sub>/i<sub>pc</sub> ≈ 1, E<sub>½</sub> ≈ E°. Peak current grows with √v (Randles–Sevcik).</p></div>
+          <div class="card"><h3>Slow kinetics</h3><p>Small k⁰ spreads the peaks apart (ΔE<sub>p</sub> grows with scan rate). Totally irreversible systems show no return peak at all.</p></div>
+          <div class="card"><h3>EC mechanisms</h3><p>If the product of electron transfer reacts chemically (e.g. a radical cation losing H⁺), the return peak shrinks — scan faster to outrun the reaction and estimate k<sub>c</sub>.</p></div>
+          <div class="card"><h3>From CV to synthesis</h3><p>Set the cell potential (or current) a little beyond E<sub>p</sub> of the substrate but below other groups’ potentials — chemoselectivity by potential.</p></div>
+          <div class="card"><h3>Mediators</h3><p>Redox catalysts (TEMPO, triarylamines, ferrocene, halides, Ni complexes) shuttle electrons and avoid electrode fouling or over-oxidation.</p></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<footer><div class="wrap">CV simulation: 1D semi-infinite diffusion (explicit finite differences), Butler–Volmer kinetics with α = 0.5, D = 1×10⁻⁵ cm² s⁻¹, 3 mm disk (0.071 cm²), 25 °C. Windows and reference offsets are approximate literature values.</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const F = 96485, R = 8.314, T = 298.15, f = F / (R * T), D = 1e-5, A = 0.0707;
+const PRESETS = [
+  { id: 'fc', name: 'Ferrocene (reversible)', sub: 'Fe(C₅H₅)₂ ⇄ [Fe(C₅H₅)₂]⁺ + e⁻ · the internal standard', e0: 0, k0: 0, kc: -2, v: -1 },
+  { id: 'quasi', name: 'Quasi-reversible couple', sub: 'Slower electron transfer: peaks separate with scan rate', e0: 0.1, k0: -2.3, kc: -2, v: -1 },
+  { id: 'irr', name: 'Irreversible oxidation', sub: 'Very slow electron transfer (k⁰ = 10⁻⁵ cm/s)', e0: 0.05, k0: -5, kc: -2, v: -1 },
+  { id: 'ec', name: 'EC: unstable radical cation', sub: 'e.g. an electron-rich arene: ArH⁺• loses H⁺ / reacts with nucleophile', e0: 0.35, k0: -0.5, kc: 1, v: -1 },
+  { id: 'tempo', name: 'TEMPO / TEMPO⁺', sub: 'Aminoxyl mediator used for electrochemical alcohol oxidation', e0: 0.25, k0: -1, kc: -2, v: -1.3 }
+];
+let P = PRESETS[0];
+function simulate(o) {
+  const { v, e0, k0, kc, c, Ei, Es } = o; const C = c * 1e-6; // mol/cm³
+  const Ttot = 2 * Math.abs(Es - Ei) / v, N = 2400, dt = Ttot / N, lam = 0.45, dx = Math.sqrt(D * dt / lam), L = 6 * Math.sqrt(D * Ttot), nx = Math.max(40, Math.ceil(L / dx));
+  let cR = new Float64Array(nx).fill(C), cO = new Float64Array(nx).fill(0);
+  const out = [], h = dx / D; let prof = null;
+  for (let s = 0; s <= N; s++) {
+    const t = s * dt; const E = t <= Ttot / 2 ? Ei + v * t : Es - v * (t - Ttot / 2);
+    const eta = E - e0, kf = k0 * Math.exp(0.5 * f * eta), kb = k0 * Math.exp(-0.5 * f * eta);
+    const J = (kf * cR[1] - kb * cO[1]) / (1 + h * (kf + kb)); // mol/cm²/s (oxidation positive)
+    cR[0] = cR[1] - J * h; cO[0] = cO[1] + J * h;
+    const nR = new Float64Array(nx), nO = new Float64Array(nx); nR[0] = cR[0]; nO[0] = cO[0]; nR[nx - 1] = C; nO[nx - 1] = 0;
+    for (let i = 1; i < nx - 1; i++) { nR[i] = cR[i] + lam * (cR[i + 1] - 2 * cR[i] + cR[i - 1]); nO[i] = cO[i] + lam * (cO[i + 1] - 2 * cO[i] + cO[i - 1]) - kc * cO[i] * dt; }
+    cR = nR; cO = nO;
+    let i = F * A * J * 1e6; // µA
+    if (o.cap) i += 20e-6 * A * v * 1e6 * (t <= Ttot / 2 ? 1 : -1) * 1.0;
+    out.push([E, i]);
+    if (s === Math.round(N / 2)) prof = { x: dx, R: Array.from(cR), O: Array.from(cO), C };
+  }
+  return { pts: out, prof };
+}
+function params(vOverride) {
+  const v = vOverride ?? Math.pow(10, +$('v').value), e0 = +$('e0').value, k0 = Math.pow(10, +$('k0').value), kcR = +$('kc').value, kc = kcR <= -1.95 ? 0 : Math.pow(10, kcR), c = +$('c').value;
+  return { v, e0, k0, kc, c, Ei: e0 - 0.5, Es: e0 + 0.55 + (k0 < 1e-3 ? 0.35 : 0), cap: $('cap').checked };
+}
+function peaks(pts) { const n = pts.length, half = Math.floor(n / 2); let a = [0, -1e9], c = [0, 1e9]; for (let i = 0; i < n; i++) { const [E, I] = pts[i]; if (i <= half && I > a[1]) a = [E, I]; if (i > half && I < c[1]) c = [E, I]; } return { a, c }; }
+let RES = null;
+function run() {
+  outputs();
+  const o = params(); RES = simulate(o); RES.o = o;
+  if ($('overlay').checked) RES.extra = [0.01, 0.1, 1, 10].map(v => ({ v, pts: simulate({ ...o, v }).pts }));
+  else RES.extra = null;
+  draw(); diag(); profile();
+}
+function draw() {
+  const cv = $('cv'), { ctx, W, H } = OCE.canvas(cv);
+  const ink = OCE.css('--ink'), ink3 = OCE.css('--ink3'), line = OCE.css('--line'), acc = OCE.css('--accent');
+  const sets = RES.extra ? RES.extra.map(x => x.pts) : [RES.pts];
+  let all = sets.flat(); const Emin = Math.min(...all.map(p => p[0])), Emax = Math.max(...all.map(p => p[0]));
+  const Imin = Math.min(...all.map(p => p[1])), Imax = Math.max(...all.map(p => p[1])), pad = (Imax - Imin) * 0.08;
+  const pl = 64, pr = 18, pt = 18, pb = 42, X = E => pl + (E - Emin) / (Emax - Emin) * (W - pl - pr), Y = I => pt + (1 - (I - Imin + pad) / (Imax - Imin + 2 * pad)) * (H - pt - pb);
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.fillStyle = ink3; ctx.font = '11.5px ' + OCE.css('--mono');
+  const sx = OCE.niceStep(Emax - Emin, 8); ctx.textAlign = 'center';
+  for (let e = Math.ceil(Emin / sx) * sx; e <= Emax; e += sx) { ctx.globalAlpha = .5; ctx.beginPath(); ctx.moveTo(X(e), pt); ctx.lineTo(X(e), H - pb); ctx.stroke(); ctx.globalAlpha = 1; ctx.fillText(e.toFixed(2), X(e), H - pb + 18); }
+  ctx.fillText('E (V vs Fc⁺/Fc)', W - pr - 60, H - pb + 34);
+  const sy = OCE.niceStep(Imax - Imin, 6); ctx.textAlign = 'right';
+  for (let i = Math.ceil((Imin - pad) / sy) * sy; i <= Imax + pad; i += sy) { ctx.globalAlpha = Math.abs(i) < 1e-9 ? 1 : .4; ctx.beginPath(); ctx.moveTo(pl, Y(i)); ctx.lineTo(W - pr, Y(i)); ctx.stroke(); ctx.globalAlpha = 1; ctx.fillText(+i.toPrecision(3), pl - 6, Y(i) + 4); }
+  ctx.save(); ctx.translate(14, (pt + H - pb) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('i (µA)', 0, 0); ctx.restore();
+  const cols = ['#3b82f6', '#8b5cf6', '#ea580c', '#e11d48'];
+  sets.forEach((pts, k) => { ctx.beginPath(); pts.forEach(([E, I], i) => i ? ctx.lineTo(X(E), Y(I)) : ctx.moveTo(X(E), Y(I))); ctx.strokeStyle = RES.extra ? cols[k] : acc; ctx.lineWidth = 2; ctx.stroke(); });
+  if (RES.extra) { ctx.font = '600 12px ' + OCE.css('--sans'); ctx.textAlign = 'left'; RES.extra.forEach((x, k) => { ctx.fillStyle = cols[k]; ctx.fillText(`${x.v} V/s`, pl + 10, pt + 16 + k * 16); }); }
+  else {
+    const { a, c } = peaks(RES.pts);
+    ctx.fillStyle = ink; ctx.font = '600 11.5px ' + OCE.css('--mono'); ctx.textAlign = 'center';
+    ctx.beginPath(); ctx.arc(X(a[0]), Y(a[1]), 4, 0, 7); ctx.fill(); ctx.fillText(`Epa ${a[0].toFixed(3)} V`, X(a[0]), Y(a[1]) - 9);
+    if (c[1] < -0.02 * a[1]) { ctx.beginPath(); ctx.arc(X(c[0]), Y(c[1]), 4, 0, 7); ctx.fill(); ctx.fillText(`Epc ${c[0].toFixed(3)} V`, X(c[0]), Y(c[1]) + 18); }
+    // arrows
+    ctx.fillStyle = ink3; ctx.font = '12px ' + OCE.css('--sans'); ctx.textAlign = 'left'; ctx.fillText('→ forward scan (oxidation)', pl + 10, pt + 14);
+  }
+}
+function diag() {
+  const { a, c } = peaks(RES.pts), o = RES.o; const isp0 = RES.pts[Math.floor(RES.pts.length / 2)][1];
+  const hasC = c[1] < -0.02 * a[1], dEp = hasC ? (a[0] - c[0]) * 1000 : null;
+  const ipRS = 2.69e5 * Math.pow(1, 1.5) * A * Math.sqrt(D) * (o.c * 1e-6) * Math.sqrt(o.v) * 1e6;
+  const capI = o.cap ? 20e-6 * A * o.v * 1e6 : 0;
+  const ipa0 = a[1] - capI, ratio = hasC ? Math.abs(c[1] + capI) / ipa0 + 0.485 * (isp0 - capI) / ipa0 + 0.086 : 0; // Nicholson baseline correction
+  const rows = [['Scan rate', o.v.toFixed(o.v < 0.1 ? 3 : 2) + ' V/s'], ['E<sub>pa</sub>', a[0].toFixed(3) + ' V'], ['E<sub>pc</sub>', hasC ? c[0].toFixed(3) + ' V' : '— (no return peak)'], ['ΔE<sub>p</sub>', hasC ? dEp.toFixed(0) + ' mV' : '—'], ['E<sub>½</sub>', hasC ? ((a[0] + c[0]) / 2).toFixed(3) + ' V' : '—'],
+    ['i<sub>pa</sub>', (a[1] - capI).toFixed(2) + ' µA'], ['i<sub>pc</sub>/i<sub>pa</sub> (Nicholson)', hasC ? ratio.toFixed(2) : '0'], ['Randles–Sevcik (reversible)', ipRS.toFixed(2) + ' µA']];
+  $('diag').innerHTML = '<tbody>' + rows.map(r => `<tr><td>${r[0]}</td><td class="mono" style="text-align:right">${r[1]}</td></tr>`).join('') + '</tbody>';
+  let v;
+  if (!hasC) v = '<b>Irreversible:</b> no return peak — either electron transfer is very slow or the oxidised species reacts away (EC). Try faster scans.';
+  else if (dEp > 200) v = `<b>Electrochemically (kinetically) irreversible:</b> ΔE<sub>p</sub> = ${dEp.toFixed(0)} mV — electron transfer is slow (small k⁰), so large overpotentials are needed in both directions.`;
+  else if (ratio < 0.85) v = `<b>Chemically irreversible (EC):</b> the return peak is only ${(ratio * 100).toFixed(0)} % of the forward peak — the oxidised species is consumed during the scan.`;
+  else if (dEp < 70) v = `<b>Reversible (Nernstian):</b> ΔE<sub>p</sub> = ${dEp.toFixed(0)} mV ≈ 59 mV and equal peak currents. E<sub>½</sub> is a good estimate of E°.`;
+  else v = `<b>Quasi-reversible:</b> ΔE<sub>p</sub> = ${dEp.toFixed(0)} mV > 59 mV — electron transfer cannot keep up with the scan. ΔE<sub>p</sub> grows with v.`;
+  $('verdict').innerHTML = v;
+  $('chips').innerHTML = `<span class="chip acc">${(o.c).toFixed(1)} mM</span><span class="chip">3 mm GC disk</span><span class="chip">0.1 M Bu₄NPF₆ / MeCN</span>`;
+}
+function profile() {
+  const cv = $('prof'), { ctx, W, H } = OCE.canvas(cv), p = RES.prof; if (!p) return;
+  const ink3 = OCE.css('--ink3'), line = OCE.css('--line');
+  const n = p.R.length, xmax = Math.min(n, Math.ceil(n * 0.6));
+  const pl = 40, pr = 14, pt = 12, pb = 38, X = i => pl + i / (xmax - 1) * (W - pl - pr), Y = c => pt + (1 - c / p.C) * (H - pt - pb);
+  ctx.clearRect(0, 0, W, H); ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(pl, H - pb); ctx.lineTo(W - pr, H - pb); ctx.moveTo(pl, pt); ctx.lineTo(pl, H - pb); ctx.stroke();
+  [['R', '#3b82f6'], ['O', '#ea580c']].forEach(([k, c]) => { ctx.beginPath(); for (let i = 0; i < xmax; i++) { const px = X(i), py = Y(p[k][i]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.stroke(); });
+  ctx.fillStyle = ink3; ctx.font = '11px ' + OCE.css('--mono'); ctx.textAlign = 'center'; ctx.fillText('distance from electrode (µm)', (W + pl) / 2, H - 4);
+  for (let k = 0; k <= 4; k++) { const i = (xmax - 1) * k / 4; ctx.fillText((i * p.x * 1e4).toFixed(0), X(i), H - pb + 13); }
+  ctx.textAlign = 'left'; ctx.font = '600 12px ' + OCE.css('--sans'); ctx.fillStyle = '#3b82f6'; ctx.fillText('R (reduced)', W - 120, pt + 14); ctx.fillStyle = '#ea580c'; ctx.fillText('O (oxidised)', W - 120, pt + 30);
+}
+function outputs() {
+  const v = Math.pow(10, +$('v').value); $('vo').textContent = (v < 0.1 ? (v * 1000).toFixed(0) + ' mV/s' : v.toFixed(2) + ' V/s');
+  $('e0o').textContent = (+$('e0').value).toFixed(2) + ' V'; $('k0o').textContent = Math.pow(10, +$('k0').value).toExponential(1) + ' cm/s';
+  const kc = +$('kc').value; $('kco').textContent = kc <= -1.95 ? 'off (E only)' : Math.pow(10, kc).toPrecision(2) + ' s⁻¹'; $('co').textContent = (+$('c').value).toFixed(1) + ' mM';
+}
+let tm; function sched() { outputs(); clearTimeout(tm); tm = setTimeout(run, 40); }
+['v', 'e0', 'k0', 'kc', 'c'].forEach(id => $(id).oninput = sched); ['cap', 'overlay'].forEach(id => $(id).onchange = run);
+function load(p) { P = p; $('v').value = p.v; $('e0').value = p.e0; $('k0').value = p.k0; $('kc').value = p.kc; $('title').textContent = p.name; $('sub').textContent = p.sub;
+  $('list').innerHTML = PRESETS.map(x => `<button class="mol ${x === p ? 'on' : ''}" data-id="${x.id}"><span class="n">${x.name}</span><span class="t">${x.sub.split('·')[0]}</span></button>`).join('');
+  $('list').querySelectorAll('.mol').forEach(b => b.onclick = () => load(PRESETS.find(x => x.id === b.dataset.id))); run(); }
+/* planner */
+function plan() {
+  const mm = +$('mm').value, ne = +$('ne').value, fpm = +$('fpm').value, ma = +$('ma').value, area = +$('area').value, divided = $('cell').value === 'd';
+  const Q = fpm * F * mm * 1e-3, t = Q / (ma * 1e-3), th = Math.floor(t / 3600), tm2 = Math.round((t % 3600) / 60), j = ma / area, theo = ne * F * mm * 1e-3;
+  $('plan').innerHTML = `<div class="clues"><div class="clue"><span class="i">Q</span><div>Charge to pass: <b>${Q.toFixed(0)} C</b> (${(Q / 3.6).toFixed(1)} mAh) — theoretical minimum for ${ne} e⁻: ${theo.toFixed(0)} C (${ne} F/mol).</div></div>
+    <div class="clue"><span class="i">t</span><div>Run time at ${ma} mA: <b>${th ? th + ' h ' : ''}${tm2} min</b>.</div></div>
+    <div class="clue"><span class="i">j</span><div>Current density: <b>${j.toFixed(1)} mA/cm²</b>${j > 20 ? ' — high; risk of over-oxidation/side reactions. Lower the current or use a bigger electrode.' : ' — typical for lab-scale organic electrolysis (1–20 mA/cm²).'}</div></div>
+    <div class="clue"><span class="i">η</span><div>Faradaic efficiency if you need all ${fpm} F/mol: <b>${Math.min(100, ne / fpm * 100).toFixed(0)} %</b>. ${divided ? 'Divided cell: anode and cathode products cannot interfere, but resistance is higher.' : 'Undivided cell: simplest set-up; choose a sacrificial or harmless counter reaction (e.g. H₂ evolution at the cathode).'}</div></div></div>`;
+}
+['mm', 'ne', 'fpm', 'ma', 'area', 'cell'].forEach(id => $(id).oninput = plan);
+/* windows & references */
+const WIN = [['MeCN / Bu₄NPF₆', -2.7, 2.5], ['DMF / Bu₄NPF₆', -2.8, 1.5], ['CH₂Cl₂ / Bu₄NPF₆', -1.7, 1.8], ['THF / Bu₄NPF₆', -3.0, 1.2], ['MeOH / LiClO₄', -1.6, 1.3], ['H₂O, pH 7 (Pt)', -0.9, 1.0], ['HFIP / Bu₄NBF₄', -1.5, 2.8]];
+$('win').innerHTML = WIN.map(([n, a, b]) => `<span>${n}</span><div class="track" title="${a} to +${b} V"><span style="left:${(a + 3.2) / 6.4 * 100}%;right:${100 - (b + 3.2) / 6.4 * 100}%"></span></div>`).join('') + '<span></span><div class="small muted mono" style="display:flex;justify-content:space-between"><span>−3.2</span><span>0</span><span>+3.2 V</span></div>';
+const REF = { 'SHE': 0, 'SCE': 0.241, 'Ag/AgCl (sat. KCl)': 0.197, 'Fc⁺/Fc (MeCN)': 0.641, 'Ag/Ag⁺ (0.01 M, MeCN)': 0.54 };
+['rf', 'rt'].forEach((id, k) => $(id).innerHTML = Object.keys(REF).map((r, i) => `<option ${i === (k ? 3 : 1) ? 'selected' : ''}>${r}</option>`).join(''));
+function conv() { const E = +$('ref').value + REF[$('rf').value] - REF[$('rt').value]; $('refout').textContent = `${E >= 0 ? '+' : ''}${E.toFixed(3)} V vs ${$('rt').value}`; }
+['ref', 'rf', 'rt'].forEach(id => $(id).oninput = conv);
+$('rxn').innerHTML = '<thead><tr><th>Reaction</th><th>Electrode</th><th>What happens</th></tr></thead><tbody>' + [
+  ['Kolbe electrolysis', 'anode', 'RCO₂⁻ → R• + CO₂; radicals dimerise to R–R'],
+  ['Shono oxidation', 'anode', 'carbamate α-C–H → N-acyliminium → α-methoxy amine (MeOH)'],
+  ['TEMPO-mediated oxidation', 'anode', 'alcohol → aldehyde/ketone via electro-generated TEMPO⁺'],
+  ['Anodic arene coupling', 'anode', 'electron-rich arenes → biaryls / C–N bonds via radical cations'],
+  ['Pinacol coupling', 'cathode', 'ketone/aldehyde → ketyl radicals → 1,2-diols'],
+  ['Electro-reductive Birch-type', 'cathode', 'arenes reduced with Li⁺ mediation instead of Li/NH₃'],
+  ['Ni-electrocatalytic coupling', 'cathode', 'aryl halide + alkyl halide (cross-electrophile coupling)'],
+  ['Baizer–Monsanto process', 'cathode', 'acrylonitrile hydrodimerisation → adiponitrile (nylon, industrial)']].map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join('') + '</tbody>';
+window.addEventListener('resize', () => { if (RES) { draw(); profile(); } }); window.addEventListener('oce-redraw', () => { if (RES) { draw(); profile(); } });
+load(PRESETS[0]); plan(); conv();
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

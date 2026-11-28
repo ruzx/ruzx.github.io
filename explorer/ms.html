@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mass spec · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="m-ms">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>OCE.nav('ms')</script>
+
+<div class="wrap">
+  <div class="pagehead">
+    <div class="grow">
+      <span class="kicker">Spectrometry · Electron ionisation (70 eV)</span>
+      <h1>Weighing the pieces</h1>
+      <p>An electron knocks one electron out of the molecule, giving the radical cation <b>M•+</b>. It then breaks into fragments — and the way it breaks tells you its structure. Click any peak to see which piece it is and what was lost.</p>
+    </div>
+  </div>
+
+  <div class="grid-mod">
+    <aside class="side">
+      <div class="card pad"><p class="label">Molecule</p><div class="molist" id="molist"></div></div>
+    </aside>
+    <main class="main">
+      <section class="card pad">
+        <div class="molhead">
+          <div><div class="structure" id="structure"></div><div class="muted small" id="blurb"></div></div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="spec" style="margin-top:8px"><canvas id="spec"></canvas><span class="hint">click a peak</span></div>
+      </section>
+
+      <div class="two">
+        <section class="card pad info" id="info"></section>
+        <section class="card pad">
+          <h2>Common neutral losses</h2>
+          <table class="tbl" id="losses"></table>
+        </section>
+      </div>
+
+      <div class="two">
+        <section class="card pad">
+          <h2>Isotope pattern explorer</h2>
+          <p class="muted small">Cl and Br have heavy isotopes two mass units up — they leave unmistakable M+2 signatures. ¹³C (1.1 % per carbon) builds the M+1 peak.</p>
+          <div class="ctrl" style="margin:12px 0">
+            <div class="row"><div class="top"><span>Carbons</span><output id="nCo">6</output></div><input type="range" id="nC" min="1" max="40" value="6"></div>
+            <div class="row"><div class="top"><span>Chlorines</span><output id="nClo">1</output></div><input type="range" id="nCl" min="0" max="4" value="1"></div>
+            <div class="row"><div class="top"><span>Bromines</span><output id="nBro">0</output></div><input type="range" id="nBr" min="0" max="4" value="0"></div>
+          </div>
+          <div class="spec"><canvas id="iso" style="height:210px"></canvas></div>
+          <p class="small muted" id="isoTxt"></p>
+        </section>
+        <section class="card pad">
+          <h2>From M to a formula</h2>
+          <p class="muted small">The <b>rule of 13</b>: divide M by 13 → n carbons and remainder r gives the base formula C<sub>n</sub>H<sub>n+r</sub>. Then swap in heteroatoms (O = CH₄, N = CH₂).</p>
+          <div class="ctrl" style="margin:12px 0">
+            <div class="row"><div class="top"><span>Molecular ion M</span><output id="Mo">88</output></div><input type="range" id="M" min="16" max="250" value="88"></div>
+          </div>
+          <div id="r13"></div>
+        </section>
+      </div>
+
+      <section class="card pad" id="ionisation">
+        <div class="molhead"><div><h2 style="margin:0">Ionisation modes — same molecule, different spectra</h2>
+          <p class="muted small" style="margin:4px 0 0">Hard ionisation (EI) shatters molecules into fingerprints; soft ionisation (CI, ESI, APCI, MALDI) mostly keeps them whole and tells you the mass.</p></div>
+          <div class="seg" id="ionSeg" style="min-width:420px"><button data-v="EI" class="on">EI</button><button data-v="CI">CI (CH₄)</button><button data-v="ESI">ESI⁺</button><button data-v="ESIneg">ESI⁻</button><button data-v="APCI">APCI⁺</button><button data-v="MALDI">MALDI</button></div></div>
+        <div class="spec" style="margin-top:10px"><canvas id="ion" style="height:260px"></canvas></div>
+        <div class="callout" id="ionTxt" style="margin-top:10px"></div>
+      </section>
+
+      <div class="two">
+        <section class="card pad">
+          <h2>Exact mass (HRMS) calculator</h2>
+          <p class="muted small">High-resolution analysers (TOF, Orbitrap, FT-ICR) measure m/z to 4–5 decimals, which pins down the elemental formula.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+            <input id="fIn" value="C9H10O2" style="flex:1;min-width:140px;font:inherit;font-family:var(--mono);padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
+            <input id="obs" placeholder="observed m/z (optional)" style="flex:1;min-width:160px;font:inherit;font-family:var(--mono);padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
+          </div>
+          <div id="hrms"></div>
+        </section>
+        <section class="card pad">
+          <h2>Mass analysers at a glance</h2>
+          <table class="tbl" style="cursor:default"><thead><tr><th>Analyser</th><th>Resolution</th><th>Accuracy</th><th>Typical use</th></tr></thead><tbody>
+            <tr><td><b>Quadrupole</b></td><td class="mono">~1 000 (unit)</td><td class="mono">±0.1 Da</td><td>GC-MS, LC-MS routine, QqQ for quantitation</td></tr>
+            <tr><td><b>Ion trap</b></td><td class="mono">~1–5 000</td><td class="mono">±0.1 Da</td><td>MSⁿ fragmentation studies</td></tr>
+            <tr><td><b>TOF / Q-TOF</b></td><td class="mono">20–60 000</td><td class="mono">1–5 ppm</td><td>HRMS, MALDI, fast LC</td></tr>
+            <tr><td><b>Orbitrap</b></td><td class="mono">up to 500 000+</td><td class="mono">&lt;3 ppm</td><td>HRMS, metabolomics, proteomics</td></tr>
+            <tr><td><b>FT-ICR</b></td><td class="mono">&gt;1 000 000</td><td class="mono">&lt;1 ppm</td><td>Petroleomics, top-down proteomics</td></tr>
+            <tr><td><b>Magnetic sector</b></td><td class="mono">10–100 000</td><td class="mono">~2 ppm</td><td>Classic EI-HRMS, isotope-ratio MS</td></tr>
+          </tbody></table>
+          <p class="small muted" style="margin-top:8px">See ESI-quadrupole and MALDI-TOF instruments in 3D in the <a href="instruments.html?i=esi">3D lab</a>.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<footer><div class="wrap">Fragment intensities are typical/rounded values for 70 eV EI spectra and are simplified (minor peaks omitted). Reference spectra: NIST Chemistry WebBook, SDBS.</div></footer>
+
+<script>
+const LOSSES = [[1,'H•','aldehydes, M–1'],[15,'CH₃•','methyl branch, methyl ketones/ethers'],[17,'•OH','carboxylic acids'],[18,'H₂O','alcohols'],
+  [26,'C₂H₂','aromatics'],[27,'HCN','nitriles, N-heterocycles'],[28,'CO or C₂H₄','ketones/phenols; McLafferty (C₂H₄)'],[29,'C₂H₅• or CHO•','ethyl groups, aldehydes'],
+  [31,'•OCH₃','methyl esters'],[43,'C₃H₇• or CH₃CO•','propyl; methyl ketones'],[45,'•OC₂H₅ / •COOH','ethyl esters; acids'],[79,'Br• (⁷⁹Br)','bromides (and 81)'],[35,'Cl• (³⁵Cl)','chlorides (and 37)']];
+const S = { mol: MOLECULES[0], sel: null };
+const $ = id => document.getElementById(id);
+let GEO;
+function peaks() { return [...S.mol.ms].sort((a, b) => a.mz - b.mz); }
+function M() { return S.mol.mw; }
+function draw() {
+  const ps = peaks();
+  GEO = OCE.drawMS($('spec'), { peaks: ps, selected: S.sel, M: M(), maxMz: Math.max(...ps.map(p => p.mz)), labelMin: 5 });
+}
+function head() {
+  const m = S.mol;
+  $('structure').innerHTML = renderStructure(m); $('blurb').textContent = m.blurb;
+  const nN = (m.formula.match(/N(\d*)/) || [0, 0]); const nitro = m.formula.includes('N');
+  $('chips').innerHTML = `<span class="chip acc">${m.tag}</span><span class="chip">${fmtFormula(m.formula)}</span><span class="chip">M = ${m.mw} (${m.mw % 2 ? 'odd → odd # N' : 'even → 0 or even # N'})</span>`;
+  $('molist').innerHTML = MOLECULES.map(x => `<button class="mol ${x === m ? 'on' : ''}" data-id="${x.id}"><span class="n">${x.name}</span><span class="t"><b>${x.tag}</b> · M = ${x.mw}</span></button>`).join('');
+  document.querySelectorAll('.mol').forEach(b => b.onclick = () => { S.mol = OCE.byId(b.dataset.id); S.sel = null; refresh(); });
+}
+var info = function () {
+  const ps = peaks(), el = $('info');
+  const base = ps.reduce((a, b) => b.i > a.i ? b : a);
+  if (S.sel == null) {
+    el.innerHTML = `<h2>Reading this spectrum</h2><dl class="kv"><dt>Molecular ion</dt><dd>m/z ${M()}</dd><dt>Base peak</dt><dd>m/z ${base.mz} (100 %)</dd><dt>Nitrogen rule</dt><dd style="font-family:var(--sans)">${M() % 2 ? 'odd M → odd number of N' : 'even M → zero or even number of N'}</dd></dl>
+      <div class="callout"><b>Strategy:</b> find M•+ (the highest real peak), check M+2 for Cl/Br, then read the gaps between M and the big fragments as lost neutral pieces.</div>`;
+    return;
+  }
+  const p = ps[S.sel], loss = M() - p.mz;
+  const known = LOSSES.find(l => l[0] === loss);
+  el.innerHTML = `<h2>m/z ${p.mz} <span class="chip">${p.i} %</span></h2>
+    <dl class="kv"><dt>Ion</dt><dd>${p.ion || '—'}</dd>${p.mz < M() ? `<dt>Lost from M</dt><dd>${loss}${known ? ` → ${known[1]}` : ''}</dd>` : ''}</dl>
+    <p>${p.note || 'Minor fragment.'}</p>
+    ${p.i === 100 ? '<div class="callout"><b>Base peak</b> — the most abundant ion, usually the most stable cation (acylium, benzylic, oxonium, tropylium…).</div>' : ''}`;
+};
+function losses() {
+  const ps = peaks(), hits = new Set(ps.map(p => M() - p.mz));
+  $('losses').innerHTML = '<thead><tr><th>Δm</th><th>Lost</th><th>Typical of</th></tr></thead><tbody>' + LOSSES.map(l => `<tr class="${hits.has(l[0]) ? 'on' : ''}"><td class="mono">${l[0]}</td><td>${l[1]}</td><td class="muted">${l[2]}</td></tr>`).join('') + '</tbody>';
+}
+function iso() {
+  const nC = +$('nC').value, nCl = +$('nCl').value, nBr = +$('nBr').value;
+  $('nCo').textContent = nC; $('nClo').textContent = nCl; $('nBro').textContent = nBr;
+  const d = OCE.isotopePattern(nC, nCl, nBr).map((v, i) => ({ mz: i, i: v, label: i ? 'M+' + i : 'M' })).filter(p => p.i > 0.3);
+  OCE.drawMS($('iso'), { peaks: d.map(p => ({ ...p, mz: p.mz + 100 })), minMz: 99, hiMz: 101 + Math.max(4, d[d.length - 1].mz), step: 1, barW: 18, padB: 26, tickFmt: v => v < 100 || v > 100 + d[d.length-1].mz ? '' : '', compact: true, labelMin: 0.3 });
+  const pct = d.map(p => `${p.label} ${p.i.toFixed(0)}`).join(' : ');
+  $('isoTxt').innerHTML = `Relative heights: <span class="mono">${pct}</span>. ${nCl === 1 && !nBr ? 'One Cl → M : M+2 ≈ 3 : 1.' : nBr === 1 && !nCl ? 'One Br → M : M+2 ≈ 1 : 1.' : nCl + nBr > 1 ? 'Multiple halogens → characteristic M, M+2, M+4… clusters.' : 'No Cl/Br: M+2 is tiny.'}`;
+}
+function r13() {
+  const m = +$('M').value; $('Mo').textContent = m;
+  const n = Math.floor(m / 13), r = m % 13;
+  const rows = [];
+  const add = (lab, C, H, N, O) => { if (C < 1 || H < 0) return; const u = C - H / 2 + N / 2 + 1; if (u < 0 || u % 1) return; rows.push(`<tr><td class="mono">${lab}</td><td>${u}</td></tr>`); };
+  const f = (C, H, N, O) => `C${C}H${H}${N ? 'N' + (N > 1 ? N : '') : ''}${O ? 'O' + (O > 1 ? O : '') : ''}`.replace(/(\d+)/g, '<sub>$1</sub>');
+  add(f(n, n + r, 0, 0), n, n + r, 0, 0);
+  add(f(n - 1, n + r - 4, 0, 1), n - 1, n + r - 4, 0, 1);
+  add(f(n - 2, n + r - 8, 0, 2), n - 2, n + r - 8, 0, 2);
+  add(f(n - 1, n + r - 2, 1, 0), n - 1, n + r - 2, 1, 0);
+  const match = MOLECULES.filter(x => x.mw === m).map(x => x.name);
+  $('r13').innerHTML = `<p class="mono" style="font-size:15px">${m} = 13 × ${n} + ${r} → C<sub>${n}</sub>H<sub>${n + r}</sub></p>
+    <table class="tbl"><thead><tr><th>Candidate formula</th><th>DBE</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+    ${m % 2 ? '<p class="small muted" style="margin-top:8px">Odd M → must contain an odd number of N; only the N-containing formula is chemically valid.</p>' : ''}
+    ${match.length ? `<div class="callout" style="margin-top:10px"><b>In the library:</b> ${match.join(', ')}</div>` : ''}`;
+  document.querySelectorAll('#r13 tbody tr').forEach(tr => tr.style.cursor = 'default');
+}
+function peakTable() {
+  const ps = peaks();
+  return `<h3 style="margin-top:16px">All peaks</h3><table class="tbl" id="pk"><thead><tr><th>m/z</th><th>%</th><th>Ion</th><th>Δ from M</th></tr></thead><tbody>` +
+    ps.map((p, i) => `<tr data-i="${i}" class="${S.sel === i ? 'on' : ''}"><td class="mono">${p.mz}</td><td class="mono">${p.i}</td><td class="mono">${p.ion || '—'}</td><td class="mono">${p.mz < M() ? '−' + (M() - p.mz) : ''}</td></tr>`).reverse().join('') + '</tbody></table>';
+}
+const _info = info;
+info = function () { _info(); $('info').insertAdjacentHTML('beforeend', peakTable()); document.querySelectorAll('#pk tbody tr').forEach(tr => tr.onclick = () => { const i = +tr.dataset.i; S.sel = S.sel === i ? null : i; info(); draw(); }); };
+var refresh = function () { head(); info(); losses(); draw(); $('M').value = S.mol.mw; r13(); };
+['nC', 'nCl', 'nBr'].forEach(id => $(id).oninput = iso); $('M').oninput = r13;
+window.addEventListener('resize', () => { draw(); iso(); }); window.addEventListener('oce-redraw', () => { draw(); iso(); });
+const cv = $('spec');
+function hit(e) { const r = cv.getBoundingClientRect(), x = e.clientX - r.left; let best = null; GEO.bars.forEach(b => { const d = Math.abs(b.x - x); if (d < 10 && (!best || d < best.d)) best = { d, i: b.i }; }); return best; }
+cv.addEventListener('mousemove', e => { const h = hit(e); if (h) { const p = peaks()[h.i]; OCE.tip(`<b>m/z ${p.mz}</b> · ${p.i}%${p.ion ? '<br>' + p.ion : ''}`, e.clientX, e.clientY); cv.style.cursor = 'pointer'; } else { OCE.tip(null); cv.style.cursor = 'default'; } });
+cv.addEventListener('mouseleave', () => OCE.tip(null));
+cv.addEventListener('click', e => { const h = hit(e); S.sel = h && S.sel !== h.i ? h.i : null; info(); draw(); });
+
+/* ---------- ionisation modes ---------- */
+const MASS = { C: 12, H: 1.00782503207, N: 14.0030740048, O: 15.99491461956, S: 31.97207100, F: 18.99840322, Cl: 34.96885268, Br: 78.9183371, I: 126.904473, P: 30.97376163, Si: 27.9769265325, Na: 22.9897692809, K: 38.96370668 };
+const EL = 0.00054858;
+function parseF(f) { const m = {}; (f.match(/([A-Z][a-z]?)(\d*)/g) || []).forEach(t => { const [, e, n] = t.match(/([A-Z][a-z]?)(\d*)/); if (!MASS[e]) throw new Error('Unknown element ' + e); m[e] = (m[e] || 0) + (n ? +n : 1); }); return m; }
+function mono(f) { const m = parseF(f); return Object.keys(m).reduce((s, e) => s + MASS[e] * m[e], 0); }
+let ION = 'EI';
+function polar(m) { return /O|N/.test(m.formula); }
+function ionPeaks(m) {
+  const M = m.mw, P = [], ok = polar(m);
+  if (ION === 'EI') return { peaks: [...m.ms].sort((a, b) => a.mz - b.mz), txt: `<b>EI (70 eV):</b> radical cation M•⁺ at m/z ${M} plus a reproducible fragment fingerprint — searchable in the NIST library. Molecular ion can be weak or absent for alcohols and branched alkanes.` };
+  if (ION === 'CI') {
+    P.push({ mz: M + 1, i: 100, label: '[M+H]⁺' }, { mz: M + 29, i: 12, label: '[M+C₂H₅]⁺' }, { mz: M + 41, i: 5, label: '+41' });
+    m.ms.filter(p => p.mz < M - 10 && p.i > 40).forEach(p => P.push({ mz: p.mz, i: Math.round(p.i * 0.15) }));
+    return { peaks: P, txt: '<b>Chemical ionisation:</b> a reagent gas (CH₄ → CH₅⁺) protonates the analyte gently. Expect [M+H]⁺ as base peak plus adducts at M+29 and M+41 — handy when the EI molecular ion is missing.' };
+  }
+  if (ION === 'ESI') {
+    if (!ok) return { peaks: [{ mz: M + 1, i: 4, label: '[M+H]⁺?' }, { mz: M + 23, i: 3 }], txt: `<b>ESI⁺:</b> ${m.name} has no basic or polar site to carry a charge, so it barely ionises by electrospray. Use GC-MS (EI), APCI or APPI instead.` };
+    P.push({ mz: M + 1, i: 100, label: '[M+H]⁺' }, { mz: M + 18, i: 15, label: '[M+NH₄]⁺' }, { mz: M + 23, i: 45, label: '[M+Na]⁺' }, { mz: M + 39, i: 8, label: '[M+K]⁺' }, { mz: 2 * M + 23, i: 12, label: '[2M+Na]⁺' });
+    return { peaks: P, txt: '<b>Electrospray (positive):</b> intact pseudo-molecular ions. Learn the adduct ladder: [M+H]⁺, [M+NH₄]⁺ (+18), [M+Na]⁺ (+23), [M+K]⁺ (+39) and dimers [2M+Na]⁺. Big molecules (proteins) pick up many protons → charge-state envelopes.' };
+  }
+  if (ION === 'ESIneg') {
+    const acid = /acid/i.test(m.tag);
+    if (!acid) return { peaks: [{ mz: M - 1, i: 3, label: '[M−H]⁻?' }, { mz: M + 45, i: 6, label: '[M+HCOO]⁻' }], txt: `<b>ESI⁻:</b> negative mode needs an acidic proton (COOH, phenol, sulfonamide…). ${m.name} gives almost nothing — at most a formate adduct.` };
+    P.push({ mz: M - 1, i: 100, label: '[M−H]⁻' }, { mz: 2 * M - 1, i: 25, label: '[2M−H]⁻' }, { mz: M + 45, i: 8, label: '[M+HCOO]⁻' });
+    return { peaks: P, txt: '<b>Electrospray (negative):</b> carboxylic acids deprotonate easily → [M−H]⁻ base peak and a [2M−H]⁻ dimer. Very clean for acids, phenols and sulfates.' };
+  }
+  if (ION === 'APCI') {
+    P.push({ mz: M + 1, i: ok ? 100 : 60, label: '[M+H]⁺' });
+    if (/alcohol/i.test(m.tag)) P.push({ mz: M + 1 - 18, i: 45, label: '[M+H−H₂O]⁺' });
+    m.ms.filter(p => p.mz < M - 10 && p.i >= 50).forEach(p => P.push({ mz: p.mz, i: Math.round(p.i * 0.12) }));
+    return { peaks: P, txt: '<b>APCI:</b> the spray is vaporised and ionised by a corona discharge via solvent ions. Works for less polar, smaller molecules than ESI; usually [M+H]⁺ with some water loss or in-source fragments.' };
+  }
+  P.push({ mz: 190, i: 100, label: 'CHCA [M+H]⁺', color: '#9ca3af' }, { mz: 172, i: 35, color: '#9ca3af' }, { mz: 212, i: 30, color: '#9ca3af' }, { mz: 379, i: 20, color: '#9ca3af', label: '[2CHCA+H]⁺' });
+  P.push({ mz: M + 1, i: ok ? 40 : 6, label: '[M+H]⁺' }, { mz: M + 23, i: ok ? 30 : 8, label: '[M+Na]⁺' });
+  return { peaks: P.sort((a, b) => a.mz - b.mz), txt: '<b>MALDI:</b> the matrix (grey, here α-cyano-4-hydroxycinnamic acid, CHCA) dominates below ~500 Da, so MALDI is poor for small molecules but excellent for peptides, proteins, polymers and oligonucleotides (mostly singly charged [M+H]⁺).' };
+}
+function drawIon() {
+  const r = ionPeaks(S.mol), mx = Math.max(...r.peaks.map(p => p.mz));
+  OCE.drawMS($('ion'), { peaks: r.peaks.map(p => ({ ...p, label: p.label ? p.label + ' ' + p.mz : undefined })), minMz: 10, maxMz: mx, labelMin: 10 });
+  $('ionTxt').innerHTML = r.txt;
+}
+document.querySelectorAll('#ionSeg button').forEach(b => b.onclick = () => { document.querySelectorAll('#ionSeg button').forEach(x => x.classList.toggle('on', x === b)); ION = b.dataset.v; drawIon(); });
+function hrms() {
+  let out;
+  try {
+    const f = $('fIn').value.trim(), m = mono(f), el = parseF(f);
+    const C = el.C || 0, H = el.H || 0, N = el.N || 0, X = (el.Cl || 0) + (el.Br || 0) + (el.F || 0) + (el.I || 0);
+    const rows = [['M (neutral, monoisotopic)', m], ['M•⁺ (EI)', m - EL], ['[M+H]⁺', m + MASS.H - EL], ['[M+Na]⁺', m + MASS.Na - EL], ['[M+K]⁺', m + MASS.K - EL], ['[M−H]⁻', m - MASS.H + EL]];
+    const obs = parseFloat($('obs').value);
+    out = `<table class="tbl" style="cursor:default"><thead><tr><th>Ion</th><th>Calc. m/z</th>${obs ? '<th>Δ (ppm)</th>' : ''}</tr></thead><tbody>` +
+      rows.map(([n, v]) => `<tr><td>${n}</td><td class="mono">${v.toFixed(4)}</td>${obs ? `<td class="mono" style="color:${Math.abs((obs - v) / v * 1e6) < 5 ? '#16a34a' : 'var(--ink3)'}">${((obs - v) / v * 1e6).toFixed(1)}</td>` : ''}</tr>`).join('') + '</tbody></table>' +
+      `<p class="small muted" style="margin-top:8px">DBE = ${(C - (H + X) / 2 + N / 2 + 1)} · nominal mass ${Math.round(m)} · journals usually require |Δ| ≤ 5 ppm.</p>`;
+  } catch (e) { out = `<p class="muted">${e.message}</p>`; }
+  $('hrms').innerHTML = out;
+}
+$('fIn').oninput = hrms; $('obs').oninput = hrms;
+const _refresh = refresh;
+refresh = function () { _refresh(); drawIon(); $('fIn').value = S.mol.formula; hrms(); };
+window.addEventListener('resize', drawIon); window.addEventListener('oce-redraw', drawIon);
+
+const q = new URLSearchParams(location.search).get('mol'); if (q && OCE.byId(q)) S.mol = OCE.byId(q);
+refresh(); iso();
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

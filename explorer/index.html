@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrgChem Instruments Explorer</title>
+<meta name="description" content="Interactive, in-browser teaching pages for NMR, IR and mass spectrometry in organic chemistry.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .heroart{position:relative;height:330px}
+  .heroart canvas{width:100%;height:100%;display:block}
+  .heroart .cap{position:absolute;left:18px;top:14px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+  .heroart .cap b{color:var(--accent);transition:color .3s}
+  .hero h1 em{font-style:italic;background:linear-gradient(90deg,var(--nmr),var(--ms) 50%,var(--ir));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat{display:flex;gap:26px;margin-top:26px;flex-wrap:wrap}
+  .stat div{font-size:13px;color:var(--ink3)} .stat b{display:block;font-size:24px;color:var(--ink);font-family:var(--serif)}
+</style>
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/engine3d.js"></script>
+<script src="assets/scenes3d.js"></script>
+<script>OCE.nav('')</script>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <span class="kicker" style="display:inline-flex;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--nmr);background:var(--nmr-soft);padding:4px 10px;border-radius:999px;margin-bottom:14px">Interactive teaching pages</span>
+      <h1>See how organic chemists <em>read molecules</em></h1>
+      <p class="lead">NMR, solid-state NMR, IR, MS, chromatography, EPR and electrochemistry — simulated live in your browser. Walk through a 3D lab, plan reactions with the synthesis toolbox, and follow the knowledge map to the best books and lecture notes.</p>
+      <div class="cta"><a class="btn" href="nmr.html">Start with NMR →</a><a class="btn ghost" href="map.html">Open the map</a><a class="btn ghost" href="instruments.html">Enter the 3D lab</a></div>
+      <div class="stat"><div><b>7</b>techniques</div><div><b>16</b>3D models</div><div><b>33</b>synthesis methods</div><div><b>0</b>installs — runs offline</div></div>
+    </div>
+    <div class="card heroart"><span class="cap" id="cap">ethyl acetate · <b>¹H NMR</b></span><canvas id="hero"></canvas></div>
+  </section>
+
+  <section class="mods" id="mods">
+    <a class="card mod" href="nmr.html" style="--accent:var(--nmr)"><div class="art"><canvas data-k="nmr"></canvas></div><div class="body">
+      <span class="cat" style="color:var(--nmr)">Spectroscopy</span><h3>NMR: shifts, splitting &amp; DEPT</h3>
+      <p>¹H, ¹³C and DEPT-135 with live field-strength and line-width controls, multiplet expansions, integrals and an animated splitting tree.</p>
+      <span class="go" style="color:var(--nmr)">Open module →</span></div></a>
+    <a class="card mod" href="ir.html"><div class="art"><canvas data-k="ir"></canvas></div><div class="body">
+      <span class="cat" style="color:var(--ir)">Spectroscopy</span><h3>IR: which bonds vibrate?</h3>
+      <p>Hover anywhere for possible assignments, overlay two compounds, and walk through the functional-group checklist.</p>
+      <span class="go" style="color:var(--ir)">Open module →</span></div></a>
+    <a class="card mod" href="ms.html"><div class="art"><canvas data-k="ms"></canvas></div><div class="body">
+      <span class="cat" style="color:var(--ms)">Spectrometry</span><h3>Mass spec: weighing the pieces</h3>
+      <p>Click fragments to see neutral losses, explore Cl/Br isotope patterns and turn M into a formula with the rule of 13.</p>
+      <span class="go" style="color:var(--ms)">Open module →</span></div></a>
+    <a class="card mod" href="unknowns.html"><div class="art"><canvas data-k="unk"></canvas></div><div class="body">
+      <span class="cat" style="color:var(--unk)">Practice</span><h3>Unknowns: put it together</h3>
+      <p>MS, IR, ¹H and ¹³C of a mystery compound. Guided clues or expert mode, with a running score.</p>
+      <span class="go" style="color:var(--unk)">Start solving →</span></div></a>
+    <a class="card mod" href="instruments.html"><div class="art"><canvas data-k="3d"></canvas></div><div class="body">
+      <span class="cat" style="color:var(--unk)">3D lab</span><h3>Inside the instruments</h3>
+      <p>16 rotatable cut-aways: instruments, fume hood, rotavap, filtration, Schlenk line, reflux, extraction and electrochemical cells — with red/cyan 3D-glasses mode.</p>
+      <span class="go" style="color:var(--unk)">Enter the lab →</span></div></a>
+    <a class="card mod" href="ssnmr.html"><div class="art"><canvas data-k="ss"></canvas></div><div class="body">
+      <span class="cat" style="color:var(--nmr)">Spectroscopy</span><h3>Solid-state NMR: magic-angle spinning</h3>
+      <p>Real powder-average simulation: CSA patterns, spinning sidebands, rotor angle, field strength, decoupling and cross-polarisation.</p>
+      <span class="go" style="color:var(--nmr)">Spin the rotor →</span></div></a>
+    <a class="card mod" href="chromatography.html"><div class="art"><canvas data-k="chrom"></canvas></div><div class="body">
+      <span class="cat" style="color:var(--ms)">Separation</span><h3>HPLC · GC · GC-MS · LC-MS</h3>
+      <p>Build a mixture, tune gradient, pH, column and oven program; check resolution and click peaks for their mass spectra.</p>
+      <span class="go" style="color:var(--ms)">Run a separation →</span></div></a>
+    <a class="card mod" href="epr.html"><div class="art"><canvas data-k="epr"></canvas></div><div class="body">
+      <span class="cat" style="color:var(--epr)">Spectroscopy</span><h3>EPR: unpaired electrons</h3>
+      <p>g-values, hyperfine patterns and derivative spectra for classic radicals — or build your own coupling scheme.</p>
+      <span class="go" style="color:var(--epr)">Open module →</span></div></a>
+    <a class="card mod" href="synthesis.html"><div class="art" style="display:grid;place-items:center"><canvas data-k="syn"></canvas></div><div class="body">
+      <span class="cat" style="color:var(--syn)">Synthesis</span><h3>Synthesis toolbox</h3>
+      <p>33 key synthetic methods, a reaction finder, reagent selectivity grids and a “which reagent?” quiz.</p>
+      <span class="go" style="color:var(--syn)">Pick a reaction →</span></div></a>
+    <a class="card mod" href="electrochem.html"><div class="art"><canvas data-k="cv"></canvas></div><div class="body">
+      <span class="cat" style="color:#ea580c">Electrochemistry</span><h3>Cyclic voltammetry &amp; electrosynthesis</h3>
+      <p>Simulate CVs (reversible to irreversible, scan rate, EC mechanisms) and plan electrolyses with Faraday’s law.</p>
+      <span class="go" style="color:#ea580c">Sweep the potential →</span></div></a>
+    <a class="card mod" href="map.html"><div class="art"><canvas data-k="map"></canvas></div><div class="body">
+      <span class="cat" style="color:var(--ms)">Map &amp; library</span><h3>Knowledge map</h3>
+      <p>See how instruments, lab skills and synthesis connect — with a curated reading list of books, lecture notes, problem sets and videos.</p>
+      <span class="go" style="color:var(--ms)">Explore the map →</span></div></a>
+  </section>
+
+  <section class="section">
+    <h2>The molecule library</h2>
+    <p class="muted">Every molecule appears in every module, chosen to show one classic pattern each.</p>
+    <div class="feat" id="lib"></div>
+  </section>
+
+  <section class="section">
+    <h2>Where the data come from</h2>
+    <div class="feat">
+      <div class="card"><h3>NMR</h3><p>Simulated first-order spectra (Lorentzian lines, Pascal multiplets) built from typical literature shifts and J values in CDCl₃. Aromatic multiplets are stylised.</p></div>
+      <div class="card"><h3>IR</h3><p>Simulated from tabulated band positions, intensities and widths for neat/film samples. Only the diagnostic bands are included.</p></div>
+      <div class="card"><h3>MS</h3><p>Major 70 eV EI fragments with rounded relative intensities. Isotope patterns are calculated from natural abundances.</p></div>
+      <div class="card"><h3>Real spectra</h3><p>For reference-quality data use <a href="https://sdbs.db.aist.go.jp" target="_blank" rel="noopener">SDBS (AIST)</a>, the <a href="https://webbook.nist.gov" target="_blank" rel="noopener">NIST Chemistry WebBook</a> or <a href="https://www.nmrdb.org" target="_blank" rel="noopener">nmrdb.org</a>.</p></div>
+    </div>
+  </section>
+</div>
+<footer><div class="wrap">OrgChem Instruments Explorer · v1.0 · built for teaching · plain HTML/JS — open <span class="mono">index.html</span> in any modern browser, no internet needed.</div></footer>
+
+<script>
+document.getElementById('lib').innerHTML = MOLECULES.map(m => `<a class="card" style="text-decoration:none;color:inherit" href="nmr.html?mol=${m.id}"><h3>${m.name}</h3><p class="mono" style="font-size:12.5px;margin:2px 0 6px">${m.structure.map(t => typeof t === 'string' ? t : t.t).join('')}</p><p>${m.blurb}</p></a>`).join('');
+
+function art() {
+  const ft = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function () {};
+  document.querySelectorAll('canvas[data-k]').forEach(cv => {
+    const k = cv.dataset.k, m = OCE.byId(k === 'nmr' ? '2-butanone' : k === 'ir' ? 'acetic-acid' : k === 'ms' ? '1-bromopropane' : 'styrene');
+    if (k === 'cv' || k === 'map') {
+      const { ctx, W, H } = OCE.canvas(cv); ctx.clearRect(0, 0, W, H);
+      cv.parentElement.style.background = OCE.css(k === 'cv' ? '--ir-soft' : '--ms-soft');
+      if (k === 'cv') { ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2; ctx.beginPath(); const f = (E, dir) => { const x = (E + 0.5) * 2.2; const ox = 1 / (1 + Math.exp(-x * 4)); const peak = Math.exp(-((x - 0.1) ** 2) * 6) * 0.9; return dir > 0 ? ox * 0.55 + peak * 0.6 : ox * 0.45 - Math.exp(-((x + 0.2) ** 2) * 6) * 0.8 + 0.05; };
+        for (let i = 0; i <= 200; i++) { const E = -1 + i / 100; const y = f(E, 1); const X = 20 + i / 200 * (W - 40), Y = H * 0.62 - y * H * 0.5; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+        for (let i = 200; i >= 0; i--) { const E = -1 + i / 100; const y = f(E, -1); const X = 20 + i / 200 * (W - 40), Y = H * 0.62 - y * H * 0.5; ctx.lineTo(X, Y); } ctx.stroke(); }
+      else { const P = [[.15, .3], [.32, .62], [.5, .35], [.68, .7], [.85, .4], [.42, .78], [.6, .15], [.25, .8]]; ctx.strokeStyle = OCE.alpha('#0f9488', .5); ctx.lineWidth = 1.4;
+        [[0, 1], [1, 2], [2, 3], [3, 4], [2, 6], [1, 5], [5, 3], [0, 7], [4, 6]].forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(P[a][0] * W, P[a][1] * H); ctx.quadraticCurveTo((P[a][0] + P[b][0]) / 2 * W, Math.min(P[a][1], P[b][1]) * H - 10, P[b][0] * W, P[b][1] * H); ctx.stroke(); });
+        P.forEach(([x, y], i) => { ctx.fillStyle = ['#8b8cff', '#2dd4bf', '#ff8a5b', '#c084fc', '#f472b6', '#38bdf8', '#fbbf24', '#34d399'][i]; ctx.beginPath(); ctx.arc(x * W, y * H, i % 3 ? 7 : 11, 0, 7); ctx.fill(); }); }
+      return;
+    }
+    if (k === 'ss' || k === 'epr' || k === 'chrom' || k === 'syn') {
+      const { ctx, W, H } = OCE.canvas(cv); ctx.clearRect(0, 0, W, H); ctx.lineWidth = 1.6;
+      const col = { ss: '--nmr', epr: '--epr', chrom: '--ms', syn: '--syn' }[k]; ctx.strokeStyle = OCE.css(col);
+      cv.parentElement.style.background = OCE.css({ ss: '--nmr-soft', epr: '--epr-soft', chrom: '--ms-soft', syn: '--syn-soft' }[k]);
+      ctx.beginPath();
+      for (let x = 0; x <= W; x++) { const u = x / W; let y;
+        if (k === 'ss') { y = 0; for (let n = -4; n <= 4; n++) { const c = 0.5 + n * 0.09; y += Math.exp(-Math.abs(n) * 0.45) * 0.03 * 0.03 / ((u - c) ** 2 + 0.03 * 0.03 * 0.04); } y = y / 26; }
+        if (k === 'epr') { y = 0; [-3, -1, 1, 3].forEach((m, i) => { const c = 0.5 + m * 0.09, w = 0.012, d = u - c; y += [1, 3, 3, 1][i] * (-2 * d * w * w) / ((d * d + w * w) ** 2) * w / 3; }); y = 0.5 + y * 0.9; }
+        if (k === 'chrom') { y = 0; [[0.2, .5], [0.33, .9], [0.4, .7], [0.62, 1], [0.8, .45]].forEach(([c, a]) => y += a * Math.exp(-(((u - c) / 0.012) ** 2))); }
+        if (k === 'syn') y = null;
+        if (y == null) continue; const py = H - 14 - y * (H - 30) * (k === 'epr' ? 1 : 0.9); x ? ctx.lineTo(x, k === 'epr' ? H - 14 - y * (H - 28) : py) : ctx.moveTo(x, py); }
+      ctx.stroke();
+      if (k === 'syn') { ctx.fillStyle = OCE.css('--syn'); ctx.font = '600 15px ' + OCE.css('--mono'); ctx.textAlign = 'center'; ft.call(ctx, 'R–CHO  →  R–CH=CH–CO₂Et', W / 2, H / 2 + 8); }
+      return;
+    }
+    if (k === '3d') { return; }
+    const bg = { nmr: '--nmr-soft', ir: '--ir-soft', ms: '--ms-soft', unk: '--unk-soft' }[k];
+    cv.parentElement.style.background = OCE.css(bg);
+    document.body.style.setProperty('--accent', OCE.css({ nmr: '--nmr', ir: '--ir', ms: '--ms', unk: '--unk' }[k]));
+    if (k === 'nmr' || k === 'unk') OCE.drawNMR(cv, { mol: m, lines: OCE.h1Lines(m, k === 'nmr' ? 90 : 300, 1.2), range: k === 'nmr' ? [2.9, 0.7] : [7.6, 4.9], colorize: true, padT: 14, padB: 16, padL: 14, padR: 14, step: 100 });
+    if (k === 'ir') OCE.drawIR(cv, { mol: m, compact: true, padL: 14, padR: 14, padT: 14, padB: 16, colorHex: '#e2562b', color: OCE.css('--ir') });
+    if (k === 'ms') OCE.drawMS(cv, { peaks: [...m.ms].sort((a, b) => a.mz - b.mz), compact: true, padL: 14, padR: 14, padT: 22, padB: 16, labelMin: 20, M: 122 });
+  });
+  document.body.style.removeProperty('--accent');
+  CanvasRenderingContext2D.prototype.fillText = ft;
+}
+/* hero: cycles through instruments for one molecule */
+const HERO = [['¹H NMR', '--nmr'], ['IR', '--ir'], ['mass spectrum', '--ms'], ['¹³C NMR', '--unk']];
+let hi = 0; const hm = OCE.byId('ethyl-acetate');
+function hero() {
+  const cv = document.getElementById('hero'), [lab, col] = HERO[hi % 4];
+  document.body.style.setProperty('--accent', OCE.css(col));
+  document.getElementById('cap').innerHTML = `ethyl acetate · <b>${lab}</b>`;
+  const o = { padT: 46, padB: 34, padL: 20, padR: 20 };
+  if (hi % 4 === 0) OCE.drawNMR(cv, { ...o, mol: hm, lines: OCE.h1Lines(hm, 400, 1), range: [5, 0.5], colorize: true, insets: true, integrals: true, maxN: 3, padT: 44, padB: 44, labelFn: k => hm.h1[k].d.toFixed(2) });
+  if (hi % 4 === 1) OCE.drawIR(cv, { ...o, padL: 44, mol: hm, marks: true, compact: true, colorHex: '#e2562b', color: OCE.css('--ir') });
+  if (hi % 4 === 2) OCE.drawMS(cv, { ...o, padL: 44, peaks: [...hm.ms].sort((a, b) => a.mz - b.mz), M: 88, compact: true });
+  if (hi % 4 === 3) { const w = 0.25; OCE.drawNMR(cv, { ...o, mol: hm, lines: hm.c13.map((c, si) => ({ ppm: c.d, area: (c.type === 'C' ? .45 : 1) * w * Math.PI, w, g: c.g, si })), range: [190, 0], colorize: true, labels: true, labelFn: k => hm.c13[k].d.toFixed(1) }); }
+}
+let mini = null;
+function mini3d() {
+  const cv = document.querySelector('canvas[data-k="3d"]'); if (!cv || mini) return;
+  cv.parentElement.style.background = 'radial-gradient(120% 120% at 50% 20%, var(--card), var(--unk-soft))';
+  const sc = SCENES3D[0]; mini = new E3.Scene(cv, { ...sc.cam, dist: 9.5 }); mini.labels = false; sc.build(mini, sc.cam); mini.prepare();
+  let last = performance.now();
+  (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; mini.t += dt; mini.yaw += dt * 0.35; mini.render(); requestAnimationFrame(loop); })(last);
+}
+function all() { art(); hero(); mini3d(); }
+window.addEventListener('resize', all); window.addEventListener('oce-redraw', all);
+all(); setInterval(() => { hi++; hero(); }, 3200);
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

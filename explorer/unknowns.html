@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unknowns · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .ulay{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start;padding-bottom:40px}
+  .ulay .side{top:70px}
+  @media (max-width:1050px){.ulay{grid-template-columns:1fr}}
+  .result{border-radius:14px;padding:14px 16px;font-size:14.5px;display:none}
+  .result.ok{display:block;background:color-mix(in srgb,#16a34a 12%,var(--card));border:1px solid color-mix(in srgb,#16a34a 40%,transparent)}
+  .result.bad{display:block;background:color-mix(in srgb,#dc2626 10%,var(--card));border:1px solid color-mix(in srgb,#dc2626 35%,transparent)}
+  .result a{font-weight:650}
+  .bigq{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.01em}
+</style>
+</head>
+<body class="m-unk">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>OCE.nav('unk')</script>
+
+<div class="wrap">
+  <div class="pagehead">
+    <div class="grow">
+      <span class="kicker">Practice · Combined spectroscopy</span>
+      <h1>Solve the unknown</h1>
+      <p>Four instruments, one molecule. Use the mass spectrum for the formula, IR for functional groups, and NMR to put the pieces together. Then pick the structure.</p>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="seg" id="mode" style="width:230px"><button data-v="guided" class="on">Guided</button><button data-v="expert">Expert</button></div>
+      <span class="chip acc score" id="score">0 / 0</span>
+    </div>
+  </div>
+
+  <div class="ulay">
+    <main class="minis">
+      <section class="card mini"><div class="h"><h3>Mass spectrum (EI)</h3><span class="small muted">m/z</span></div><canvas id="cMS"></canvas></section>
+      <section class="card mini"><div class="h"><h3>IR spectrum</h3><span class="small muted">cm⁻¹</span></div><canvas id="cIR"></canvas></section>
+      <section class="card mini"><div class="h"><h3>¹H NMR (400 MHz, CDCl₃)</h3><span class="small muted">δ ppm</span></div><canvas id="cH" style="height:240px"></canvas></section>
+      <section class="card mini"><div class="h"><h3>¹³C NMR (100 MHz) <span class="muted small" id="deptLbl"></span></h3><label class="toggle small"><input type="checkbox" id="dept"> DEPT-135</label></div><canvas id="cC" style="height:240px"></canvas></section>
+    </main>
+    <aside class="side">
+      <section class="card pad">
+        <p class="label">Unknown <span id="num">#1</span></p>
+        <div class="bigq" id="formulaQ">?</div>
+        <div class="clues" id="clues" style="margin:12px 0"></div>
+        <button class="btn ghost" id="clueBtn" style="width:100%;justify-content:center">Reveal a clue</button>
+      </section>
+      <section class="card pad">
+        <p class="label">Which structure?</p>
+        <div class="opts" id="opts" style="grid-template-columns:1fr"></div>
+        <div class="result" id="result" style="margin-top:12px"></div>
+        <button class="btn" id="next" style="width:100%;justify-content:center;margin-top:12px">Next unknown →</button>
+      </section>
+    </aside>
+  </div>
+</div>
+<footer><div class="wrap">All spectra are simulated from the explorer's teaching library (${count} molecules). Tip: open the individual modules to study each pattern in detail.</div></footer>
+
+<script>
+document.querySelector('footer .wrap').innerHTML = document.querySelector('footer .wrap').innerHTML.replace('${count}', MOLECULES.length);
+const $ = id => document.getElementById(id);
+const S = { mode: 'guided', mol: null, opts: [], answered: false, right: 0, total: 0, clue: 0, n: 0, bag: [] };
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function clues(m) {
+  const key = [...m.ir].filter(b => b.w > 1500 && b.i > 0.3).sort((a, b) => b.i - a.i).slice(0, 2).map(b => b.w + ' cm⁻¹' + (b.width > 150 ? ' (broad)' : ''));
+  const hal = m.formula.includes('Br') ? ' — twin M / M+2 peaks of equal height → one Br' : '';
+  const ints = m.h1.map(h => h.n);
+  return [
+    `Molecular ion at <b>m/z ${m.mw}</b>${hal}.`,
+    `Formula <b>${fmtFormula(m.formula)}</b> → degrees of unsaturation (DBE) = <b>${dbe(m.formula)}</b>.`,
+    `Diagnostic IR bands (above 1500): <b>${key.join(', ')}</b>.`,
+    `¹H NMR: <b>${m.h1.length}</b> signals, integral ratio <b>${ints.join(' : ')}</b>.`,
+    `¹³C NMR: <b>${m.c13.length}</b> distinct carbon environments.`
+  ];
+}
+function newUnknown() {
+  if (!S.bag.length) S.bag = shuffle(MOLECULES.map(m => m.id));
+  S.mol = OCE.byId(S.bag.pop());
+  S.opts = shuffle([S.mol, ...shuffle(MOLECULES.filter(m => m !== S.mol)).slice(0, 3)]);
+  S.answered = false; S.clue = 0; S.n++;
+  $('num').textContent = '#' + S.n; $('result').className = 'result'; $('result').innerHTML = '';
+  render(); draw();
+}
+function render() {
+  const m = S.mol, cl = clues(m), guided = S.mode === 'guided';
+  $('formulaQ').innerHTML = guided || S.answered ? fmtFormula(m.formula) : 'C<sub>?</sub>H<sub>?</sub>…';
+  $('clues').innerHTML = cl.slice(0, S.answered ? cl.length : S.clue).map((c, i) => `<div class="clue"><span class="i">${i + 1}</span><div>${c}</div></div>`).join('') ||
+    `<div class="muted small">${guided ? 'Study the spectra, or reveal clues one at a time.' : 'Expert mode: no formula. Clues still available — but try without them!'}</div>`;
+  $('clueBtn').style.display = S.clue >= cl.length || S.answered ? 'none' : '';
+  $('opts').innerHTML = S.opts.map(o => `<button class="opt" data-id="${o.id}"><div class="n">${o.name}</div><div class="f">${o.structure.map(t => typeof t === 'string' ? t : t.t).join('')}${guided ? ' · ' + fmtFormula(o.formula) : ''}</div></button>`).join('');
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(b.dataset.id));
+  $('score').textContent = `${S.right} / ${S.total}`;
+}
+function answer(id) {
+  if (S.answered) return;
+  S.answered = true; S.total++;
+  const ok = id === S.mol.id; if (ok) S.right++;
+  render();
+  document.querySelectorAll('.opt').forEach(b => { if (b.dataset.id === S.mol.id) b.classList.add('right'); else if (b.dataset.id === id) b.classList.add('wrong'); });
+  const m = S.mol;
+  $('result').className = 'result ' + (ok ? 'ok' : 'bad');
+  $('result').innerHTML = `<b>${ok ? 'Correct!' : 'Not quite — it is ' + m.name + '.'}</b> ${m.blurb}<br>
+    <span class="small">Explore it: <a href="nmr.html?mol=${m.id}">NMR</a> · <a href="ir.html?mol=${m.id}">IR</a> · <a href="ms.html?mol=${m.id}">MS</a></span>`;
+}
+function draw() {
+  const m = S.mol; if (!m) return;
+  OCE.drawMS($('cMS'), { peaks: [...m.ms].sort((a, b) => a.mz - b.mz), M: S.answered ? m.mw : null, compact: true, padB: 30, padT: 20, labelMin: 9 });
+  OCE.drawIR($('cIR'), { mol: m, compact: true, padB: 30, padT: 12, colorHex: '#9333ea', marks: false });
+  const lines = OCE.h1Lines(m, 400, 1.0);
+  OCE.drawNMR($('cH'), { mol: m, lines, range: [Math.max(9, Math.ceil(Math.max(...m.h1.map(s => s.d)) + 0.6)), -0.3], colorize: false, integrals: true,
+    maxN: Math.max(...m.h1.map(s => s.n)), insets: true, padT: 16, padB: 44, labelFn: k => m.h1[k].d.toFixed(2) });
+  const dept = $('dept').checked; $('deptLbl').textContent = dept ? '· CH/CH₃ up, CH₂ down' : '';
+  const w = 0.12, cl = [];
+  m.c13.forEach((c, si) => { let a = c.type === 'C' ? 0.45 : 1; if (dept) a = c.type === 'C' ? 0 : c.type === 'CH2' ? -1 : 1; if (a) cl.push({ ppm: c.d, area: a * w * Math.PI, w, g: c.g, si }); });
+  OCE.drawNMR($('cC'), { mol: { ...m, h1: [] }, lines: cl, range: [220, -5], colorize: false, labels: true, dept, padT: 26, padB: 36, labelFn: k => m.c13[k].d.toFixed(0) });
+}
+$('clueBtn').onclick = () => { S.clue++; render(); };
+$('next').onclick = newUnknown;
+$('dept').onchange = draw;
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { document.querySelectorAll('#mode button').forEach(x => x.classList.toggle('on', x === b)); S.mode = b.dataset.v; render(); });
+window.addEventListener('resize', draw); window.addEventListener('oce-redraw', draw);
+newUnknown();
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

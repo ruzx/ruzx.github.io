@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, cpSync, existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import { renderScheme } from "./scheme.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const OUT = root;
@@ -77,8 +78,8 @@ function frontMatter(text) {
 }
 
 // ---------------------------------------------------------------- layout
-const NAV = [["/", "Home"], ["/research/", "Research"], ["/cv/", "CV"], ["/blog/", "Blog"], ["/chemedit/", "ChemEdit"], ["/chemgame/", "ChemGame"]];
-function page({ title, desc = P.summary, path, body, cls = "" }) {
+const NAV = [["/", "Home"], ["/research/", "Research"], ["/teaching/", "Teaching & tools"], ["/cv/", "CV"], ["/blog/", "Blog"]];
+function page({ title, desc = P.summary, path, body, cls = "", head = "" }) {
   const full = title ? `${title} · ${P.name}` : `${P.name} — ${P.title}`;
   return `<!doctype html>
 <html lang="en">
@@ -90,11 +91,14 @@ function page({ title, desc = P.summary, path, body, cls = "" }) {
 <meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(desc.slice(0, 200))}">
 <meta property="og:url" content="${SITE_URL}${path}">
+<meta property="og:type" content="${path === "/" ? "profile" : "website"}">
+${P.photo ? `<meta property="og:image" content="${SITE_URL}${esc(P.photo)}">
+` : ""}<meta name="twitter:card" content="summary">
 <link rel="canonical" href="${SITE_URL}${path}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${esc(P.name)} — blog" href="/feed.xml">
 <link rel="stylesheet" href="/assets/site.css">
-</head>
+${head}</head>
 <body class="${cls}">
 <header class="top"><div class="wrap top-in">
   <a class="logo" href="/">${esc(P.name)}</a>
@@ -118,9 +122,10 @@ const appCard = (a) => `<a class="app" href="${esc(a.url)}"><img src="${esc(a.ic
 
 // ---------------------------------------------------------------- build
 // only the generated folders are cleared — sources, apps and your other files stay untouched
-const generated = new Set(["cv", "blog", "research"]);
+const generated = new Set(["cv", "blog", "research", "teaching"]);
 const pageNames = existsSync(join(root, "content/pages")) ? readdirSync(join(root, "content/pages")).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, "")) : [];
-for (const d of [...generated, ...pageNames]) if (!["chemedit", "chemgame", "arcade", "assets", "content", ".well-known"].includes(d)) rmSync(join(OUT, d), { recursive: true, force: true });
+// cv/, research/, teaching/ only get their index.html rewritten, so files you keep there (e.g. the ChemDraw scheme) survive a build
+for (const d of ["blog", ...pageNames]) if (!["chemedit", "chemgame", "explorer", "arcade", "assets", "content", ".well-known"].includes(d)) rmSync(join(OUT, d), { recursive: true, force: true });
 writeFileSync(join(OUT, ".nojekyll"), ""); // no Jekyll: serve the files exactly as built
 
 // posts
@@ -140,8 +145,18 @@ const R = P.research;
 const slug = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const pubByDoi = new Map(P.publications.map((p) => [p.doi, p]));
 
+// structured data (schema.org) so search engines understand who this is
+const sameAs = P.links.filter((l) => /^https?:/.test(l.url)).map((l) => l.url);
+const personLd = { "@context": "https://schema.org", "@type": "Person", name: P.name, url: SITE_URL + "/", jobTitle: P.title, image: P.photo ? SITE_URL + P.photo : undefined,
+  email: P.links.find((l) => l.url.startsWith("mailto:"))?.url, sameAs, knowsAbout: P.interests,
+  worksFor: P.experience[0] ? { "@type": "Organization", name: P.experience[0].org.split(",")[0] } : undefined,
+  alumniOf: P.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.org })),
+  address: { "@type": "PostalAddress", addressLocality: P.location.split(",")[0], addressCountry: P.location.split(",").pop().trim() } };
+const appsLd = P.apps.map((a) => ({ "@context": "https://schema.org", "@type": "WebApplication", name: a.name, url: SITE_URL + a.url, description: a.text, applicationCategory: "EducationalApplication", operatingSystem: "Any (web browser)", isAccessibleForFree: true, author: { "@type": "Person", name: P.name } }));
+const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>\n`;
+
 // home
-write("index.html", page({ path: "/", body: `
+write("index.html", page({ path: "/", head: ld(personLd), body: `
 <section class="hero">
   ${avatar}
   <div>
@@ -191,6 +206,7 @@ write("cv/index.html", page({ title: "CV", path: "/cv/", cls: "cv", body: `
   <div><h1>${esc(P.name)}</h1><p class="role">${esc(P.title)}</p><p class="loc">${esc(P.location)}</p>${linkList("links inline")}</div>
   <button class="btn print-btn" onclick="window.print()">Print / PDF</button>
 </section>
+${renderScheme(P)}
 <section><h2>Profile</h2><p>${esc(P.summary)}</p></section>
 <section><h2>Core competencies</h2><dl class="skills">${P.competencies.map((c) => `<dt>${esc(c.area)}</dt><dd>${esc(c.items)}</dd>`).join("")}</dl></section>
 <section><h2>Experience</h2>${P.experience.map((e) => entry(e, e.role, e.org)).join("")}</section>
@@ -198,6 +214,14 @@ write("cv/index.html", page({ title: "CV", path: "/cv/", cls: "cv", body: `
 <section id="publications"><h2>Publications</h2><ol class="pubs" reversed>${P.publications.map(pub).join("")}</ol></section>
 <section><h2>Honours &amp; awards</h2><ul class="awards">${P.awards.map((a) => `<li><span class="aw-y">${esc(a.year)}</span><span><strong>${esc(a.name)}</strong> — ${esc(a.detail)}, ${esc(a.place)}</span></li>`).join("")}</ul></section>
 ` }));
+
+// teaching & tools
+write("teaching/index.html", page({ title: "Teaching & tools", desc: "Free, open teaching tools for organic and analytical chemistry: " + P.apps.map((a) => a.name).join(", ") + ".", path: "/teaching/", head: appsLd.map(ld).join(""), body: `
+<h1>Teaching &amp; tools</h1>
+<p class="lead">Free tools for students, teachers and anyone learning chemistry. Everything runs in the browser, works offline and keeps your data on your device — use them in lectures, labs and self-study.</p>
+<div class="apps">${P.apps.map(appCard).join("")}</div>
+${R?.teaching?.length ? `<section><h2>Teaching &amp; supervision</h2><ul class="plain">${R.teaching.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
+<section><h2>Using these in your course</h2><p>You are welcome to use the tools in teaching. Feedback, bug reports and ideas for new modules are very welcome — <a href="${esc(P.links.find((l) => l.url.startsWith("mailto:"))?.url || "/")}">write to me</a> or open an issue on <a href="https://github.com/ruzx">GitHub</a>.</p></section>` }));
 
 // blog
 const allTags = [...new Set(posts.flatMap((p) => p.tags))].sort();
@@ -232,8 +256,9 @@ write("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>${esc(P.name)} — blog</title><link>${SITE_URL}/blog/</link><description>${esc(P.title)}</description>
 ${posts.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE_URL}/blog/${p.slug}/</link><guid>${SITE_URL}/blog/${p.slug}/</guid><pubDate>${new Date(p.date + "T12:00:00Z").toUTCString()}</pubDate><description>${esc(p.excerpt)}</description></item>`).join("\n")}
 </channel></rss>`);
+const explorerPages = existsSync(join(root, "explorer")) ? ["/explorer/", ...readdirSync(join(root, "explorer")).filter((f) => f.endsWith(".html") && f !== "index.html" && f !== "roadmap.html").map((f) => `/explorer/${f}`)] : [];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", "/research/", "/cv/", "/blog/", "/chemedit/", "/chemgame/", ...pages.map((p) => `/${p}/`), ...posts.map((p) => `/blog/${p.slug}/`)].map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join("")}</urlset>`);
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", "/research/", "/teaching/", "/cv/", "/blog/", "/chemedit/", "/chemgame/", ...explorerPages, ...pages.map((p) => `/${p}/`), ...posts.map((p) => `/blog/${p.slug}/`)].map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join("")}</urlset>`);
 write("404.html", page({ title: "Not found", path: "/404.html", body: `<h1>Page not found</h1><p><a href="/">Back to the home page</a></p>` }));
 
 // redirects for moved pages: content/redirects.json  { "/old/path/": "/new/path/" }
@@ -251,4 +276,4 @@ if (CI) {
   mkdirSync(site);
   for (const e of readdirSync(root)) if (![".git", ".github", "node_modules", "_site"].includes(e)) cpSync(join(root, e), join(site, e), { recursive: true });
 }
-console.log(`Built: index.html, cv/, blog/ (${posts.length} post${posts.length === 1 ? "" : "s"}), feed.xml, sitemap.xml · apps: ${["chemedit", "chemgame"].filter((a) => existsSync(join(root, a))).join(", ") || "none"}`);
+console.log(`Built: index.html, cv/, blog/ (${posts.length} post${posts.length === 1 ? "" : "s"}), feed.xml, sitemap.xml · apps: ${["chemedit", "chemgame", "explorer"].filter((a) => existsSync(join(root, a))).join(", ") || "none"}`);

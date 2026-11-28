@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Reagent selectivity cheat sheet — OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="print.css">
+<style>
+ .g{break-inside:avoid;border-collapse:separate;border-spacing:2px;font-size:8.4pt;margin:4px 0 8px}
+ .g th{font-size:7.2pt;text-transform:none;letter-spacing:0;border:0;padding:2px 3px;text-align:center;vertical-align:bottom;color:#555}
+ .g th.r{text-align:left;color:#1b1e27;font-size:8.6pt;white-space:nowrap}
+ .g td{text-align:center;border-radius:4px;padding:3px 0;font-weight:700;border:0;width:44px}
+ .y,.s{background:#dcfce7;color:#15803d}.p{background:#fef3c7;color:#b45309}.n{background:#f1f1f1;color:#999}.c{background:#fee2e2;color:#b91c1c}
+ .m{columns:2;column-gap:14px;font-size:8.2pt;line-height:1.3}.m div{break-inside:avoid;margin-bottom:5px}
+</style></head>
+<body>
+<div class="noprint"><a href="../handouts.html">← Back</a><button onclick="print()">Print / Save PDF</button></div>
+<div class="sheet">
+<header class="h"><h1>Reagent selectivity cheat sheet</h1><div class="meta">OrgChem Instruments Explorer · Synthesis toolbox<br>✓ yes/stable · ~ conditional · – no · ✗ cleaved</div></header>
+<div id="out"></div>
+<footer class="f">Teaching summary — typical conditions; always check the literature.</footer>
+</div>
+<script src="../assets/reactions.js"></script>
+<script>
+const SYM = { y: '✓', p: '~', n: '–', s: '✓', c: '✗' };
+const tbl = (g, h, cls) => `<h2 class="${cls}">${h}</h2><table class="g"><tr><th></th>${g.cols.map(c => `<th>${c}</th>`).join('')}</tr>${g.rows.map(([n, v]) => `<tr><th class="r">${n}</th>${v.split(' ').map(x => `<td class="${x}">${SYM[x]}</td>`).join('')}</tr>`).join('')}</table>`;
+let h = tbl(GRID_RED, 'Reducing agents', 'nmr') + tbl(GRID_OX, 'Oxidants', 'ir') + '<div class="pb"></div>' + tbl(GRID_PG, 'Protecting-group stability', 'ms');
+h += '<h2 class="gen">I have → I want (quick finder)</h2><div class="m">' + SYN_TF.map(t => `<div><b>${t[0]} → ${t[1]}:</b> ${t[2].map(m => `${m[0]} <span style="color:#666">(${m[1]})</span>`).join('; ')}</div>`).join('') + '</div>';
+h += '<h2 class="gen">33 methods at a glance</h2><div class="m">' + SYN.map(r => `<div><b>${r.n}. ${r.title}</b> — <span class="mono" style="font-size:8pt">${r.tf}</span>. ${r.reagents.slice(0, 2).join('; ')}.</div>`).join('') + '</div>';
+document.getElementById('out').innerHTML = h;
+</script>
+</body></html>

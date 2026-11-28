@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synthesis toolbox · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 18px}
+  .tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink2);font:inherit;font-weight:620;font-size:14.5px;padding:9px 16px;border-radius:12px;cursor:pointer}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .filters input{flex:1 1 260px;font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  .fchip{border:1px solid var(--line);background:var(--card);color:var(--ink2);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+  .fchip .d{width:8px;height:8px;border-radius:50%}
+  .fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;padding-bottom:30px}
+  .rc{padding:16px 18px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s;border-top:4px solid var(--cc)}
+  .rc:hover{transform:translateY(-2px);box-shadow:0 14px 34px -14px rgba(20,20,60,.35)}
+  .rc .num{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+  .rc h3{font-size:16.5px;margin:0}
+  .rc .tf{font-family:var(--mono);font-size:12.5px;color:var(--cc);font-weight:600}
+  .rc p{font-size:13.5px;color:var(--ink2);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .modal{position:fixed;inset:0;background:rgba(10,12,20,.45);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;z-index:60;padding:60px 16px;overflow:auto}
+  .modal.open{display:flex}
+  .mbox{max-width:760px;width:100%;padding:26px 28px;position:relative;border-top:6px solid var(--cc)}
+  .mbox .x{position:absolute;right:14px;top:12px;border:0;background:var(--bg2);color:var(--ink2);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:18px}
+  .mbox h2{font-family:var(--serif);font-weight:600;font-size:28px}
+  .mbox .tf{font-family:var(--mono);font-size:15px;color:var(--cc);font-weight:650;background:color-mix(in srgb,var(--cc) 10%,transparent);padding:8px 12px;border-radius:10px;display:inline-block;margin:4px 0 12px}
+  .mbox ul{margin:6px 0 12px;padding-left:20px}
+  .mbox li{margin:3px 0}
+  .mbox h3{margin-top:14px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
+  .reag{display:flex;flex-wrap:wrap;gap:6px}
+  .reag span{font-size:13px;padding:5px 10px;border-radius:9px;background:var(--bg2);font-family:var(--mono)}
+  .grid{overflow:auto}
+  .grid table{border-collapse:separate;border-spacing:3px;font-size:13px;min-width:820px}
+  .grid th{font-size:11.5px;color:var(--ink3);font-weight:700;padding:4px 6px;text-align:center;vertical-align:bottom}
+  .grid th.rh{text-align:left;color:var(--ink);font-size:13.5px;white-space:nowrap}
+  .grid td{width:62px;height:34px;text-align:center;border-radius:8px;font-weight:700;cursor:default;position:relative}
+  .grid td.y,.grid td.c{background:color-mix(in srgb,#16a34a 22%,var(--card));color:#15803d}
+  .grid td.c{background:color-mix(in srgb,#dc2626 18%,var(--card));color:#b91c1c}
+  .grid td.p{background:color-mix(in srgb,#d97706 20%,var(--card));color:#b45309}
+  .grid td.n,.grid td.s{background:var(--bg2);color:var(--ink3)}
+  .grid td.s{background:color-mix(in srgb,#16a34a 14%,var(--card));color:#15803d}
+  .grid td.note::after{content:"";position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+  .grid tr:hover th.rh{color:var(--accent)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:10px 0}
+  .legend span{display:inline-flex;gap:6px;align-items:center}
+  .legend i{width:16px;height:16px;border-radius:5px;display:inline-block}
+  .finder{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .finder select{font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:200px}
+  .arrow{font-size:22px;color:var(--accent)}
+  .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .res .card{padding:14px 16px}
+  .res .card h3{margin:0 0 4px}
+  .res .card .mono{font-size:12.5px;color:var(--ink2)}
+  .bar{height:14px;border-radius:7px;background:var(--accent)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body class="m-syn">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/reactions.js"></script>
+<script>OCE.nav('syn')</script>
+
+<div class="wrap">
+  <div class="pagehead"><div class="grow">
+    <span class="kicker">Synthesis toolbox · methods explorer</span>
+    <h1>Pick the right reaction</h1>
+    <p>33 key methods of modern synthesis — metalation, redox, protecting groups, aldol, cross-coupling, asymmetric additions, olefination and ring construction — with a reaction finder, reagent selectivity grids and a quiz. Original teaching summaries — check the primary literature before running a reaction.</p>
+  </div></div>
+
+  <div class="tabs" id="tabs"><button data-t="cards" class="on">📚 Method cards</button><button data-t="finder">🧭 Reaction finder</button><button data-t="grids">▦ Reagent selectivity grids</button><button data-t="quiz">❓ Which reagent?</button></div>
+
+  <section id="t-cards">
+    <div class="filters"><input id="q" placeholder="Search: e.g. DIBAL, aldehyde, Pd, epoxide, Z-alkene…"><div id="cats" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="t-finder" hidden>
+    <div class="card pad">
+      <h2>I have … I want …</h2>
+      <p class="muted small">Choose a starting functional group and a target. Click a result to open the method card.</p>
+      <div class="finder"><select id="fFrom"></select><span class="arrow">→</span><select id="fTo"></select></div>
+      <div class="res" id="fRes"></div>
+    </div>
+  </section>
+
+  <section id="t-grids" hidden>
+    <div class="seg" id="gseg" style="max-width:520px;margin-bottom:14px"><button data-g="red" class="on">Reducing agents</button><button data-g="ox">Oxidants</button><button data-g="pg">Protecting groups</button></div>
+    <div class="card pad">
+      <h2 id="gTitle"></h2><p class="muted small" id="gSub"></p>
+      <div class="legend" id="gLeg"></div>
+      <div class="grid" id="grid"></div>
+      <div class="callout" id="gNote" style="margin-top:12px">Hover a cell with a dot for details.</div>
+    </div>
+    <div class="card pad" id="relCard" style="margin-top:18px" hidden><h2 id="relT"></h2><div id="rel"></div></div>
+  </section>
+
+  <section id="t-quiz" hidden>
+    <div class="two">
+      <div class="card pad"><p class="label">Question <span id="qn"></span> <span class="chip acc score" id="qs" style="float:right">0 / 0</span></p><h2 id="qq" style="font-family:var(--serif);font-weight:600;font-size:24px"></h2>
+        <div class="opts" id="qo" style="grid-template-columns:1fr;margin-top:14px"></div><div class="callout" id="qe" style="margin-top:12px" hidden></div>
+        <button class="btn" id="qnext" style="margin-top:12px">Next question →</button></div>
+      <div class="card pad"><h2>How to think about it</h2><div class="clues">
+        <div class="clue"><span class="i">1</span><div>List every functional group in the molecule — not just the one you want to change.</div></div>
+        <div class="clue"><span class="i">2</span><div>Pick the mildest reagent that does the job (check the selectivity grids).</div></div>
+        <div class="clue"><span class="i">3</span><div>Think about stereochemistry: does the reagent set, retain or invert a stereocentre?</div></div>
+        <div class="clue"><span class="i">4</span><div>Consider orthogonality: can each protecting group come off without touching the others?</div></div></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal"><div class="card mbox" id="mbox"></div></div>
+<footer><div class="wrap">Teaching summaries only — always consult primary literature and safety data before running a reaction.</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const CAT = SYN_CATS; let activeCat = null;
+/* tabs */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); ['cards', 'finder', 'grids', 'quiz'].forEach(t => $('t-' + t).hidden = t !== b.dataset.t); history.replaceState(null, '', '#' + b.dataset.t); });
+/* cards */
+$('cats').innerHTML = Object.keys(CAT).map(k => `<button class="fchip" data-c="${k}"><span class="d" style="background:${CAT[k].c}"></span>${CAT[k].name}</button>`).join('');
+document.querySelectorAll('.fchip').forEach(b => b.onclick = () => { activeCat = activeCat === b.dataset.c ? null : b.dataset.c; document.querySelectorAll('.fchip').forEach(x => x.classList.toggle('on', x.dataset.c === activeCat)); cards(); });
+function cards() {
+  const q = $('q').value.toLowerCase().trim();
+  const list = SYN.filter(r => (!activeCat || r.cat === activeCat) && (!q || JSON.stringify(r).toLowerCase().includes(q)));
+  $('cards').innerHTML = list.map(r => `<div class="card rc" data-id="${r.id}" style="--cc:${CAT[r.cat].c}"><span class="num">#${r.n} · ${CAT[r.cat].name}</span><h3>${r.title}</h3><span class="tf">${r.tf}</span><p>${r.idea}</p></div>`).join('') || '<p class="muted">No methods match.</p>';
+  document.querySelectorAll('.rc').forEach(c => c.onclick = () => openCard(c.dataset.id));
+}
+$('q').oninput = cards;
+function openCard(id) {
+  const r = SYN.find(x => x.id === id); if (!r) return; const c = CAT[r.cat].c;
+  const rel = SYN_TF.filter(t => t[2].some(m => m[2] === id)).map(t => `${t[0]} → ${t[1]}`);
+  $('mbox').style.setProperty('--cc', c);
+  $('mbox').innerHTML = `<button class="x" onclick="closeM()">×</button><span class="num mono small muted">#${r.n} · ${CAT[r.cat].name}</span><h2>${r.title}</h2><span class="tf">${r.tf}</span>
+    <h3>Key reagents</h3><div class="reag">${r.reagents.map(x => `<span>${x}</span>`).join('')}</div>
+    <h3>The idea</h3><p>${r.idea}</p>
+    <h3>Tips & selectivity</h3><ul>${r.tips.map(x => `<li>${x}</li>`).join('')}</ul>
+    <h3>Watch out</h3><ul>${r.watch.map(x => `<li>${x}</li>`).join('')}</ul>
+    ${rel.length ? `<h3>Used for</h3><div class="reag">${rel.map(x => `<span>${x}</span>`).join('')}</div>` : ''}`;
+  $('modal').classList.add('open');
+}
+function closeM() { $('modal').classList.remove('open'); }
+$('modal').onclick = e => { if (e.target.id === 'modal') closeM(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeM(); });
+/* finder */
+$('fFrom').innerHTML = SYN_FG.map(f => `<option>${f}</option>`).join('');
+function finderTo() { const tos = [...new Set(SYN_TF.filter(t => t[0] === $('fFrom').value).map(t => t[1]))]; $('fTo').innerHTML = tos.map(f => `<option>${f}</option>`).join('') || '<option>—</option>'; finder(); }
+function finder() {
+  const t = SYN_TF.find(x => x[0] === $('fFrom').value && x[1] === $('fTo').value);
+  $('fRes').innerHTML = t ? t[2].map(m => { const r = SYN.find(x => x.id === m[2]); return `<div class="card" style="cursor:pointer;border-top:4px solid ${CAT[r.cat].c}" data-id="${m[2]}"><h3>${m[0]}</h3><div class="mono">${m[1]}</div><div class="small muted" style="margin-top:6px">→ ${r.title}</div></div>`; }).join('') : '<p class="muted">No entry yet for this pair.</p>';
+  $('fRes').querySelectorAll('.card').forEach(c => c.onclick = () => openCard(c.dataset.id));
+}
+$('fFrom').onchange = finderTo; $('fTo').onchange = finder;
+/* grids */
+const G = { red: [GRID_RED, 'Which reducing agent reduces what?', 'Typical conditions; “partly” means slow, needs forcing conditions or depends on substrate.', [['y', '✓ reduced'], ['p', '~ partly / conditional'], ['n', '– no reaction']]],
+  ox: [GRID_OX, 'Which oxidant does what?', 'Choose the mildest reagent that performs only the change you want.', [['y', '✓ yes'], ['p', '~ conditional'], ['n', '– no']]],
+  pg: [GRID_PG, 'Protecting-group survival chart', 'Does the protecting group survive (✓) or get cleaved (✗) under these conditions? Plan orthogonal sets.', [['s', '✓ stable'], ['p', '~ partly / depends'], ['c', '✗ cleaved']]] };
+const SYM = { y: '✓', p: '~', n: '–', s: '✓', c: '✗' };
+function grid(k) {
+  const [g, t, sub, leg] = G[k]; $('gTitle').textContent = t; $('gSub').textContent = sub;
+  $('gLeg').innerHTML = leg.map(([c, l]) => `<span><i class="${c}" style="background:${c === 'y' || c === 's' ? 'color-mix(in srgb,#16a34a 25%,var(--card))' : c === 'p' ? 'color-mix(in srgb,#d97706 25%,var(--card))' : c === 'c' ? 'color-mix(in srgb,#dc2626 22%,var(--card))' : 'var(--bg2)'}"></i>${l}</span>`).join('');
+  $('grid').innerHTML = `<table><thead><tr><th></th>${g.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${g.rows.map(([n, v, notes], ri) => `<tr><th class="rh">${n}</th>${v.split(' ').map((x, ci) => `<td class="${x}${notes[ci] ? ' note' : ''}" data-r="${ri}" data-c="${ci}">${SYM[x]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  $('grid').querySelectorAll('td').forEach(td => td.onmouseenter = () => { const [n, v, notes] = g.rows[+td.dataset.r]; const col = g.cols[+td.dataset.c]; $('gNote').innerHTML = `<b>${n}</b> + ${col}: ${{ y: 'yes', p: 'partly / conditional', n: 'no reaction', s: 'stable', c: 'cleaved' }[v.split(' ')[+td.dataset.c]]}.${notes[+td.dataset.c] ? ' ' + notes[+td.dataset.c] : ''}`; });
+  $('relCard').hidden = k !== 'pg';
+  if (k === 'pg') { const R = GRID_PG.rel; $('relT').textContent = R.title; const mx = Math.log10(5e6);
+    $('rel').innerHTML = `<table class="tbl" style="cursor:default"><thead><tr><th>Group</th><th>Acid stability</th><th></th><th>Base stability</th><th></th></tr></thead><tbody>${R.items.map(([n, a, b]) => `<tr><td><b>${n}</b></td><td style="width:32%"><div class="bar" style="width:${Math.max(3, Math.log10(a) / mx * 100)}%"></div></td><td class="mono">${a.toLocaleString()}</td><td style="width:32%"><div class="bar" style="width:${Math.max(3, Math.log10(b) / mx * 100)}%;background:#0f9488"></div></td><td class="mono">${b.toLocaleString()}</td></tr>`).join('')}</tbody></table><p class="small muted" style="margin-top:8px">Log scale. Rough literature values for hydrolysis rates relative to TMS — bigger silicon substituents slow both acid and base cleavage.</p>`; }
+}
+document.querySelectorAll('#gseg button').forEach(b => b.onclick = () => { document.querySelectorAll('#gseg button').forEach(x => x.classList.toggle('on', x === b)); grid(b.dataset.g); });
+/* quiz */
+let QI = -1, QS = 0, QT = 0, order = [];
+function nextQ() {
+  if (!order.length) order = SYN_QUIZ.map((_, i) => i).sort(() => Math.random() - 0.5);
+  QI = order.pop(); const [q, opts, a, ex] = SYN_QUIZ[QI];
+  const sh = opts.map((o, i) => ({ o, i })).sort(() => Math.random() - 0.5);
+  $('qn').textContent = `${QT + 1}`; $('qq').textContent = q; $('qe').hidden = true;
+  $('qo').innerHTML = sh.map(x => `<button class="opt" data-i="${x.i}"><div class="n">${x.o}</div></button>`).join('');
+  $('qo').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (!$('qe').hidden) return; QT++; const ok = +b.dataset.i === a; if (ok) QS++;
+    $('qo').querySelectorAll('.opt').forEach(x => { if (+x.dataset.i === a) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+    $('qe').hidden = false; $('qe').innerHTML = `<b>${ok ? 'Correct.' : 'Not quite.'}</b> ${ex}`; $('qs').textContent = `${QS} / ${QT}`;
+  });
+}
+$('qnext').onclick = nextQ;
+cards(); finderTo(); grid('red'); nextQ();
+const h = location.hash.slice(1); if (h) { const b = document.querySelector(`#tabs [data-t="${h}"]`); if (b) b.click(); }
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

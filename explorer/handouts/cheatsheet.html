@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Spectroscopy cheat sheet — OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="print.css"></head>
+<body>
+<div class="noprint"><a href="../handouts.html">← Back</a><button onclick="print()">Print / Save PDF</button></div>
+<div class="sheet">
+<header class="h"><h1>Spectroscopy cheat sheet</h1><div class="meta">OrgChem Instruments Explorer · NMR · IR · MS<br>Typical values — always check against reference data</div></header>
+
+<div class="rule"><b>Start here — degrees of unsaturation (DBE)</b> = C − (H + X)/2 + N/2 + 1 &nbsp;·&nbsp; O and S are ignored &nbsp;·&nbsp; each ring or π-bond = 1; benzene ring = 4; C≡C / C≡N = 2.</div>
+
+<h2 class="nmr">¹H NMR</h2>
+<div class="cols">
+<div>
+<h3>Chemical shifts (CDCl₃, ppm)</h3>
+<table><tr><th>Proton type</th><th>δ</th></tr>
+<tr><td>TMS reference</td><td class="n">0.00</td></tr>
+<tr><td>Alkyl C–H (CH₃ &lt; CH₂ &lt; CH)</td><td class="n">0.9–1.8</td></tr>
+<tr><td>Allylic, α to C=O, benzylic, C≡C–H</td><td class="n">1.9–3.0</td></tr>
+<tr><td>H–C–N</td><td class="n">2.2–3.0</td></tr>
+<tr><td>H–C–Br / H–C–Cl</td><td class="n">3.3–3.6</td></tr>
+<tr><td>H–C–O (alcohol, ether, ester O–CH)</td><td class="n">3.3–4.5</td></tr>
+<tr><td>Vinyl C=C–H</td><td class="n">4.6–6.5</td></tr>
+<tr><td>Aromatic Ar–H</td><td class="n">6.5–8.5</td></tr>
+<tr><td>Aldehyde CHO</td><td class="n">9.0–10.2</td></tr>
+<tr><td>Carboxylic acid COOH (broad)</td><td class="n">10–13</td></tr>
+<tr><td>Alcohol O–H / amine N–H (broad, variable)</td><td class="n">0.5–5</td></tr>
+<tr><td>Residual CHCl₃ in CDCl₃</td><td class="n">7.26</td></tr>
+</table>
+</div>
+<div>
+<h3>Coupling constants (Hz)</h3>
+<table><tr><th>Arrangement</th><th>J</th></tr>
+<tr><td>Vicinal H–C–C–H, free rotation</td><td class="n">6–8 (≈7)</td></tr>
+<tr><td>Alkene, trans</td><td class="n">12–18</td></tr>
+<tr><td>Alkene, cis</td><td class="n">6–12</td></tr>
+<tr><td>Alkene, geminal (=CH₂)</td><td class="n">0–3</td></tr>
+<tr><td>Aromatic ortho / meta / para</td><td class="n">7–9 / 1–3 / &lt;1</td></tr>
+<tr><td>Aldehyde CHO–CH</td><td class="n">1–3</td></tr>
+</table>
+<div class="box"><b>n + 1 rule:</b> n equivalent neighbours → n + 1 lines, Pascal intensities (1:1, 1:2:1, 1:3:3:1, 1:4:6:4:1 …). Different neighbour sets split independently → dd, dt, qd.</div>
+<div class="box"><b>J in Hz, δ in ppm:</b> width(ppm) = J(Hz) / spectrometer MHz. Higher field → narrower multiplets, less overlap.</div>
+<div class="box"><b>Integration</b> gives proton <i>ratios</i>. Equivalent protons don't split each other. O–H/N–H vanish after a D₂O shake.</div>
+</div>
+</div>
+
+<h2 class="nmr">¹³C NMR &amp; DEPT</h2>
+<div class="cols">
+<table><tr><th>Carbon type</th><th>δ (ppm)</th></tr>
+<tr><td>sp³ C (alkyl)</td><td class="n">0–50</td></tr>
+<tr><td>C–N / C–O (alcohols, ethers, esters)</td><td class="n">40–90</td></tr>
+<tr><td>C≡C</td><td class="n">65–90</td></tr>
+<tr><td>C≡N</td><td class="n">110–125</td></tr>
+<tr><td>Alkene / aromatic</td><td class="n">110–160</td></tr>
+<tr><td>Acid, ester, amide C=O</td><td class="n">160–185</td></tr>
+<tr><td>Aldehyde / ketone C=O</td><td class="n">190–220</td></tr>
+<tr><td>CDCl₃ (1:1:1 triplet)</td><td class="n">77.16</td></tr>
+</table>
+<div>
+<div class="box"><b>Proton-decoupled ¹³C:</b> one line per unique carbon. Heights are <i>not</i> proportional to numbers of carbons; quaternary C are often weak.</div>
+<div class="box"><b>DEPT-135:</b> CH and CH₃ point up · CH₂ points down · quaternary C (incl. ketone C=O, C≡N, ipso C) disappear. DEPT-90 shows only CH.</div>
+<div class="box"><b>Symmetry:</b> fewer signals than carbons means equivalent carbons (e.g. para-disubstituted ring: 4 aromatic signals).</div>
+</div>
+</div>
+
+<div class="pb"></div>
+<h2 class="ir">IR — read it in this order</h2>
+<table><tr><th>Region (cm⁻¹)</th><th>Bond</th><th>Appearance / note</th></tr>
+<tr><td class="n">3200–3550</td><td>O–H alcohol</td><td>strong, broad (H-bonded)</td></tr>
+<tr><td class="n">2500–3300</td><td>O–H carboxylic acid</td><td>very broad, overlaps C–H — with C=O at ~1710</td></tr>
+<tr><td class="n">3300–3500</td><td>N–H</td><td>medium; primary NH₂ = two spikes, secondary NH = one</td></tr>
+<tr><td class="n">~3300</td><td>≡C–H</td><td>strong, sharp</td></tr>
+<tr><td class="n">3000–3100</td><td>sp² C–H</td><td>above 3000 → alkene or aromatic</td></tr>
+<tr><td class="n">2850–3000</td><td>sp³ C–H</td><td>below 3000; almost every organic compound</td></tr>
+<tr><td class="n">~2820 &amp; ~2720</td><td>aldehyde C–H</td><td>two weak bands — diagnostic</td></tr>
+<tr><td class="n">2210–2260</td><td>C≡N</td><td>medium, sharp</td></tr>
+<tr><td class="n">2100–2260</td><td>C≡C</td><td>weak; absent if symmetric</td></tr>
+<tr><td class="n">1735–1750</td><td>C=O ester</td><td rowspan="1">+ strong C–O at 1000–1300</td></tr>
+<tr><td class="n">1720–1740</td><td>C=O aldehyde</td><td>+ 2720 band</td></tr>
+<tr><td class="n">1705–1725</td><td>C=O ketone</td><td>conjugation lowers by ~20–40 (≈1680)</td></tr>
+<tr><td class="n">1700–1725</td><td>C=O acid</td><td>+ very broad O–H</td></tr>
+<tr><td class="n">1630–1690</td><td>C=O amide</td><td>lowest common C=O</td></tr>
+<tr><td class="n">1620–1680</td><td>C=C alkene</td><td>medium–weak</td></tr>
+<tr><td class="n">1450–1600</td><td>aromatic C=C</td><td>2–4 bands (~1600, 1500)</td></tr>
+<tr><td class="n">1000–1300</td><td>C–O</td><td>strong</td></tr>
+<tr><td class="n">680–900</td><td>aromatic C–H out-of-plane</td><td>mono: ~750 + ~700; para: 800–860</td></tr>
+<tr><td class="n">500–800</td><td>C–Cl, C–Br</td><td>fingerprint region — use with care</td></tr>
+</table>
+
+<h2 class="ms">Mass spectrometry (EI)</h2>
+<div class="cols">
+<div>
+<div class="box"><b>M•+</b> = molecular ion: highest m/z (ignoring isotope peaks). Base peak = 100 %.</div>
+<div class="box"><b>Nitrogen rule:</b> odd M → odd number of N. Even M → 0 or even N.</div>
+<div class="box"><b>Rule of 13:</b> M/13 = n remainder r → C<sub>n</sub>H<sub>n+r</sub>. Add O: remove CH₄. Add N: remove CH₂.</div>
+<div class="box"><b>Isotopes:</b> M+1 ≈ 1.1 % × (number of C). One Cl → M : M+2 ≈ 3 : 1. One Br → ≈ 1 : 1. Two Br → 1 : 2 : 1.</div>
+</div>
+<div>
+<h3>Common fragments / losses</h3>
+<table><tr><th>m/z or Δm</th><th>Meaning</th></tr>
+<tr><td class="n">M−15</td><td>loss of CH₃•</td></tr>
+<tr><td class="n">M−18</td><td>loss of H₂O (alcohols)</td></tr>
+<tr><td class="n">M−28</td><td>loss of CO or C₂H₄ (McLafferty)</td></tr>
+<tr><td class="n">M−29</td><td>loss of C₂H₅• or CHO•</td></tr>
+<tr><td class="n">M−45</td><td>loss of •OEt or •COOH</td></tr>
+<tr><td class="n">m/z 31</td><td>CH₂=OH⁺ (primary alcohols)</td></tr>
+<tr><td class="n">m/z 43</td><td>CH₃CO⁺ or C₃H₇⁺</td></tr>
+<tr><td class="n">m/z 77</td><td>C₆H₅⁺ (phenyl)</td></tr>
+<tr><td class="n">m/z 91</td><td>C₇H₇⁺ tropylium (benzyl/alkylbenzenes)</td></tr>
+<tr><td class="n">m/z 105</td><td>C₆H₅CO⁺ or C₈H₉⁺</td></tr>
+</table>
+</div>
+</div>
+
+<h2 class="gen">Solving an unknown</h2>
+<div class="rule mono" style="font-size:9pt">1 MS → M, N-rule, Cl/Br  →  2 formula → DBE  →  3 IR → functional groups (C=O? O–H? C≡N? sp² C–H?)
+4 ¹³C/DEPT → number &amp; type of carbons  →  5 ¹H → fragments (shift, integral, splitting)  →  6 assemble &amp; check every peak</div>
+<footer class="f">OrgChem Instruments Explorer — teaching handout. Values are typical ranges compiled for teaching; confirm with SDBS / NIST WebBook for real samples.</footer>
+</div>
+</body></html>

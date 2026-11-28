@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IR · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="m-ir">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>OCE.nav('ir')</script>
+
+<div class="wrap">
+  <div class="pagehead">
+    <div class="grow">
+      <span class="kicker">Spectroscopy · Infrared</span>
+      <h1>Which bonds are vibrating?</h1>
+      <p>IR tells you which <b>functional groups</b> are present. Scan left to right: O–H/N–H, C–H, the quiet triple-bond window, then the all-important C=O. Hover anywhere to see what could absorb there; click a marked band for the assignment.</p>
+    </div>
+  </div>
+
+  <div class="grid-mod">
+    <aside class="side">
+      <div class="card pad ctrl">
+        <p class="label" style="margin:0">Display</p>
+        <label class="toggle"><input type="checkbox" id="tReg" checked> Correlation regions</label>
+        <label class="toggle"><input type="checkbox" id="tMark" checked> Band markers</label>
+        <div class="row"><div class="top"><span>Band sharpness</span><output id="resOut">normal</output></div>
+          <input type="range" id="res" min="0.5" max="2" step="0.1" value="1"></div>
+        <div class="row"><div class="top"><span>Compare with</span></div>
+          <select id="cmp" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></select></div>
+      </div>
+      <div class="card pad"><p class="label">Molecule</p><div class="molist" id="molist"></div></div>
+    </aside>
+
+    <main class="main">
+      <section class="card pad">
+        <div class="molhead">
+          <div><div class="structure" id="structure"></div><div class="muted small" id="blurb"></div></div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="spec tall" style="margin-top:8px"><canvas id="spec"></canvas><span class="hint" id="legend"></span></div>
+      </section>
+
+      <div class="two">
+        <section class="card pad info" id="info"><div class="empty">Click a marked band to see its assignment.</div></section>
+        <section class="card pad">
+          <h2>The IR checklist</h2>
+          <div class="clues" style="margin-top:10px" id="checklist"></div>
+        </section>
+      </div>
+
+      <section class="card pad">
+        <h2>Correlation table</h2>
+        <p class="muted small">Click a row to highlight its range on the spectrum. Rows in <b style="color:var(--accent)">colour</b> have a matching band in the current molecule.</p>
+        <table class="tbl" id="corr"></table>
+      </section>
+    </main>
+  </div>
+</div>
+<footer><div class="wrap">Spectra are simulated from typical band positions and relative intensities (Gaussian–Lorentzian bands) — real spectra have many more weak bands, especially in the fingerprint region. Reference spectra: SDBS, NIST Chemistry WebBook.</div></footer>
+
+<script>
+const REGIONS = [
+  {id:'xh', short:'O–H / N–H', hi:3650, lo:3200, c:'#2563eb'},
+  {id:'ch', short:'C–H', hi:3120, lo:2700, c:'#64748b'},
+  {id:'tri', short:'C≡C / C≡N', hi:2300, lo:2100, c:'#0891b2'},
+  {id:'co', short:'C=O', hi:1820, lo:1650, c:'#e2562b'},
+  {id:'cc', short:'C=C / arom.', hi:1650, lo:1450, c:'#7c3aed'},
+  {id:'fp', short:'fingerprint', hi:1450, lo:450, c:'#a3a3a3'}];
+const CORR = [
+  ['O–H alcohol (H-bonded)', 3200, 3550, 'strong, broad', 'xh'],
+  ['O–H carboxylic acid', 2500, 3300, 'very broad, "hairy beard"', 'xh'],
+  ['N–H amine / amide', 3300, 3500, 'medium; NH₂ gives two spikes', 'xh'],
+  ['≡C–H alkyne', 3260, 3330, 'strong, sharp', 'xh'],
+  ['sp² C–H (aromatic, vinyl)', 3000, 3100, 'weak–medium, just above 3000', 'ch'],
+  ['sp³ C–H', 2850, 3000, 'strong, just below 3000', 'ch'],
+  ['Aldehyde C–H', 2700, 2850, 'two weak bands (~2820, ~2720)', 'ch'],
+  ['C≡N nitrile', 2210, 2260, 'medium, sharp', 'tri'],
+  ['C≡C alkyne', 2100, 2260, 'weak (absent if symmetric)', 'tri'],
+  ['C=O ester', 1735, 1750, 'very strong', 'co'],
+  ['C=O aldehyde', 1720, 1740, 'very strong', 'co'],
+  ['C=O ketone', 1705, 1725, 'very strong', 'co'],
+  ['C=O carboxylic acid', 1700, 1725, 'very strong, broad-ish', 'co'],
+  ['C=O conjugated ketone', 1665, 1690, 'conjugation lowers ν by ~30', 'co'],
+  ['C=O amide', 1630, 1690, 'strong', 'co'],
+  ['C=C alkene', 1620, 1680, 'medium–weak', 'cc'],
+  ['Aromatic C=C', 1450, 1600, 'several medium bands', 'cc'],
+  ['C–O (esters, alcohols, ethers)', 1000, 1300, 'strong', 'fp'],
+  ['Vinyl =C–H bend', 900, 1000, 'strong (990 + 910 for –CH=CH₂)', 'fp'],
+  ['Aromatic C–H out-of-plane', 680, 900, 'substitution pattern', 'fp'],
+  ['C–Cl / C–Br', 500, 800, 'medium–strong', 'fp']];
+const CHECK = [
+  ['Is there a strong band at 1650–1800?', b => b.some(x => x.w >= 1650 && x.w <= 1800 && x.i > .8), 'Yes → carbonyl present', 'No → no C=O'],
+  ['Broad band above 3000?', b => b.some(x => x.w > 2900 && x.width > 150), 'Yes → O–H (alcohol or acid)', 'No → no O–H'],
+  ['C–H just above 3000?', b => b.some(x => x.w > 3000 && x.w < 3110 && x.width < 40), 'Yes → sp² C–H (alkene / aromatic)', 'No → only sp³ C–H'],
+  ['Sharp band 2100–2260?', b => b.some(x => x.w >= 2100 && x.w <= 2260), 'Yes → triple bond (C≡N / C≡C)', 'No → no triple bond'],
+  ['Aldehyde pair at ~2820/2720?', b => b.some(x => x.w > 2690 && x.w < 2760), 'Yes → aldehyde', 'No'],
+  ['Strong bands 1000–1300?', b => b.some(x => x.w >= 1000 && x.w <= 1300 && x.i > .45), 'Yes → C–O likely (ester, ether, alcohol)', 'No / weak']];
+
+const S = { mol: MOLECULES[0], sel: null, region: null, cmp: '' };
+const $ = id => document.getElementById(id);
+let GEO;
+function draw() {
+  const ov = S.cmp ? OCE.byId(S.cmp) : null;
+  GEO = OCE.drawIR($('spec'), { mol: S.mol, regions: $('tReg').checked ? REGIONS : null, marks: $('tMark').checked, selected: S.sel, res: +$('res').value, overlay: ov, overlayColor: '#0f9488', colorHex: '#e2562b' });
+  if (S.region) { const ctx = $('spec').getContext('2d'); const x1 = GEO.X(S.region[1]), x2 = GEO.X(S.region[0]);
+    ctx.fillStyle = 'rgba(226,86,43,.16)'; ctx.fillRect(x1, GEO.top - 8, x2 - x1, GEO.base - GEO.top + 8);
+    ctx.strokeStyle = '#e2562b'; ctx.setLineDash([4, 3]); ctx.strokeRect(x1, GEO.top - 8, x2 - x1, GEO.base - GEO.top + 8); ctx.setLineDash([]); }
+  $('legend').innerHTML = ov ? `<span style="color:var(--ink)">━ ${S.mol.name}</span> &nbsp; <span style="color:#0f9488">┅ ${ov.name}</span>` : 'hover · click markers';
+}
+function head() {
+  const m = S.mol;
+  $('structure').innerHTML = renderStructure(m);
+  $('blurb').textContent = m.blurb;
+  $('chips').innerHTML = `<span class="chip acc">${m.tag}</span><span class="chip">${fmtFormula(m.formula)}</span><span class="chip">DBE ${dbe(m.formula)}</span>`;
+  $('molist').innerHTML = MOLECULES.map(x => `<button class="mol ${x === m ? 'on' : ''}" data-id="${x.id}"><span class="n">${x.name}</span><span class="t"><b>${x.tag}</b> · ${fmtFormula(x.formula)}</span></button>`).join('');
+  document.querySelectorAll('.mol').forEach(b => b.onclick = () => { S.mol = OCE.byId(b.dataset.id); S.sel = null; refresh(); });
+  $('cmp').innerHTML = '<option value="">— none —</option>' + MOLECULES.filter(x => x !== m).map(x => `<option value="${x.id}" ${x.id === S.cmp ? 'selected' : ''}>${x.name}</option>`).join('');
+  $('checklist').innerHTML = CHECK.map(([q, f, y, n], i) => { const ok = f(m.ir); return `<div class="clue"><span class="i" style="background:${ok ? 'var(--accent)' : 'var(--ink3)'}">${ok ? '✓' : '–'}</span><div><b>${q}</b><br><span class="muted">${ok ? y : n}</span></div></div>`; }).join('');
+  $('corr').innerHTML = '<thead><tr><th>Group</th><th>Range (cm⁻¹)</th><th>Appearance</th></tr></thead><tbody>' + CORR.map((r, i) => {
+    const hit = m.ir.some(b => b.w >= r[1] - 5 && b.w <= r[2] + 5);
+    return `<tr data-i="${i}" class="${S.region && S.region[0] === r[1] && S.region[1] === r[2] ? 'on' : ''}"><td style="${hit ? 'color:var(--accent);font-weight:650' : ''}">${r[0]}</td><td class="mono">${r[1]}–${r[2]}</td><td class="muted">${r[3]}</td></tr>`; }).join('') + '</tbody>';
+  document.querySelectorAll('#corr tbody tr').forEach(tr => tr.onclick = () => {
+    const r = CORR[+tr.dataset.i]; S.region = (S.region && S.region[0] === r[1] && S.region[1] === r[2]) ? null : [r[1], r[2]]; head(); draw(); });
+}
+function info() {
+  const el = $('info');
+  if (S.sel == null) { el.innerHTML = '<div class="empty">Click a marked band to see its assignment.</div>'; return; }
+  const b = S.mol.ir[S.sel];
+  const strength = b.i > .8 ? 'strong' : b.i > .45 ? 'medium' : 'weak', shape = b.width > 150 ? 'very broad' : b.width > 40 ? 'broad' : 'sharp';
+  const cands = CORR.filter(r => b.w >= r[1] - 10 && b.w <= r[2] + 10).map(r => r[0]);
+  el.innerHTML = `<h2>${b.w} cm⁻¹</h2><dl class="kv"><dt>Assignment</dt><dd style="font-family:var(--sans)">${b.label}</dd><dt>Intensity</dt><dd>${strength}, ${shape}</dd>
+    <dt>Wavelength</dt><dd>${(1e4 / b.w).toFixed(2)} µm</dd></dl>
+    ${cands.length ? `<div class="callout"><b>Could also be:</b> ${cands.join(' · ')}. Use the other bands (and NMR/MS) to decide.</div>` : ''}`;
+}
+function refresh() { head(); info(); draw(); }
+$('tReg').onchange = draw; $('tMark').onchange = draw;
+$('res').oninput = () => { const v = +$('res').value; $('resOut').textContent = v < .8 ? 'sharp' : v > 1.4 ? 'broad' : 'normal'; draw(); };
+$('cmp').onchange = () => { S.cmp = $('cmp').value; draw(); };
+window.addEventListener('resize', draw); window.addEventListener('oce-redraw', draw);
+const cv = $('spec');
+cv.addEventListener('mousemove', e => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const wn = GEO.Wn(x); if (wn > 4000 || wn < 450) { OCE.tip(null); return; }
+  const m = GEO.marks.find(k => Math.hypot(k.x - x, k.y - y) < 12);
+  const poss = CORR.filter(c => wn >= c[1] && wn <= c[2]).map(c => c[0]);
+  const T = Math.pow(10, -OCE.irAbs(S.mol, wn, +$('res').value)) * 96;
+  OCE.tip(m ? `<b>${S.mol.ir[m.bi].w} cm⁻¹</b> · ${S.mol.ir[m.bi].label}` : `<b>${Math.round(wn)} cm⁻¹</b> · ${T.toFixed(0)}%T${poss.length ? '<br>Possible: ' + poss.join(', ') : ''}`, e.clientX, e.clientY);
+  cv.style.cursor = m ? 'pointer' : 'crosshair';
+});
+cv.addEventListener('mouseleave', () => OCE.tip(null));
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let best = null; GEO.marks.forEach(k => { const d = Math.abs(k.x - x); if (d < 14 && (!best || d < best.d)) best = { d, bi: k.bi }; });
+  if (best) { S.sel = S.sel === best.bi ? null : best.bi; info(); draw(); }
+});
+const q = new URLSearchParams(location.search).get('mol'); if (q && OCE.byId(q)) S.mol = OCE.byId(q);
+refresh();
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chromatography · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .mix{display:flex;flex-direction:column;gap:4px}
+  .mix label{display:flex;align-items:center;gap:9px;font-size:14px;padding:5px 6px;border-radius:9px;cursor:pointer}
+  .mix label:hover{background:var(--bg2)}
+  .mix input{accent-color:var(--accent);width:16px;height:16px}
+  .mix .sw{width:10px;height:10px;border-radius:3px;flex:none}
+  select.sel{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+  .grp[hidden]{display:none}
+</style>
+</head>
+<body class="m-ms">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>OCE.nav('chrom')</script>
+
+<div class="wrap">
+  <div class="pagehead"><div class="grow">
+    <span class="kicker">Separation science · hyphenated techniques</span>
+    <h1>Separate, then identify</h1>
+    <p>Build a mixture, choose a method, and watch the chromatogram respond. In the MS modes, click any peak to see the mass spectrum recorded at that moment — exactly how GC-MS and LC-MS data are read.</p>
+  </div>
+  <div class="seg" id="mode" style="min-width:420px"><button data-v="lc" class="on">HPLC-UV</button><button data-v="lcms">LC-MS</button><button data-v="gc">GC-FID</button><button data-v="gcms">GC-MS</button></div>
+  </div>
+
+  <div class="grid-mod">
+    <aside class="side">
+      <div class="card pad"><p class="label">Mixture</p><div class="mix" id="mix"></div>
+        <label class="toggle small" style="margin-top:10px"><input type="checkbox" id="names" checked> Show peak names</label></div>
+      <div class="card pad ctrl grp" id="lcCtl">
+        <p class="label" style="margin:0">HPLC method · C18, 150 × 4.6 mm</p>
+        <div class="row"><div class="top"><span>Start %B (MeCN)</span><output id="b0o"></output></div><input type="range" id="b0" min="0" max="90" value="10"></div>
+        <div class="row"><div class="top"><span>End %B</span><output id="b1o"></output></div><input type="range" id="b1" min="10" max="100" value="90"></div>
+        <div class="row"><div class="top"><span>Gradient time</span><output id="tgo"></output></div><input type="range" id="tg" min="0" max="30" value="12"></div>
+        <div class="row"><div class="top"><span>Flow rate</span><output id="flo"></output></div><input type="range" id="fl" min="0.3" max="2" step="0.1" value="1"></div>
+        <div class="row"><div class="top"><span>Mobile-phase pH</span><output id="pho"></output></div><input type="range" id="ph" min="2" max="8" step="0.1" value="2.7"></div>
+        <div class="row"><div class="top"><span>Particle size</span><output id="dpo"></output></div><input type="range" id="dp" min="0" max="2" step="1" value="1"></div>
+        <div class="row"><div class="top"><span>UV wavelength</span></div><div class="seg" id="wl"><button data-v="210">210 nm</button><button data-v="254" class="on">254 nm</button></div></div>
+      </div>
+      <div class="card pad ctrl grp" id="gcCtl" hidden>
+        <p class="label" style="margin:0">GC method · 30 m × 0.25 mm</p>
+        <div class="row"><div class="top"><span>Stationary phase</span></div><div class="seg" id="ph2"><button data-v="nonpolar" class="on">DB-5 (non-polar)</button><button data-v="polar">WAX (polar)</button></div></div>
+        <div class="row"><div class="top"><span>Initial temperature</span><output id="t0o"></output></div><input type="range" id="T0" min="30" max="150" value="40"></div>
+        <div class="row"><div class="top"><span>Hold</span><output id="tho"></output></div><input type="range" id="th" min="0" max="10" value="2"></div>
+        <div class="row"><div class="top"><span>Ramp</span><output id="rro"></output></div><input type="range" id="rr" min="0" max="40" value="15"></div>
+        <div class="row"><div class="top"><span>Final temperature</span><output id="t1o"></output></div><input type="range" id="T1" min="100" max="320" value="250"></div>
+        <label class="toggle small"><input type="checkbox" id="solv" checked> Solvent peak (CH₂Cl₂)</label>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="card pad">
+        <div class="molhead"><h2 style="margin:0" id="chTitle">Chromatogram</h2><div class="chips" id="chips"></div></div>
+        <div class="spec" style="margin-top:6px"><canvas id="chrom" style="height:340px"></canvas><span class="hint" id="hint">hover a peak</span></div>
+      </section>
+      <div class="two">
+        <section class="card pad"><h2>Peak table</h2><table class="tbl" id="tbl"></table><p class="small muted" style="margin-top:8px" id="rsNote"></p></section>
+        <section class="card pad" id="specCard"><h2 id="specT">What to try</h2><div id="specBody"></div><div class="spec"><canvas id="spec" style="height:220px;display:none"></canvas></div></section>
+      </div>
+      <section class="card pad">
+        <h2>Key ideas</h2>
+        <div class="feat" style="margin-top:10px">
+          <div class="card"><h3>Retention factor k</h3><p>k = (t<sub>R</sub> − t<sub>0</sub>)/t<sub>0</sub>: how much longer a compound spends in the column than an unretained one. Aim for 1 &lt; k &lt; 10.</p></div>
+          <div class="card"><h3>Resolution</h3><p>R<sub>s</sub> = Δt<sub>R</sub> / (2(σ₁+σ₂)). R<sub>s</sub> ≥ 1.5 means baseline separation. Improve it with selectivity (solvent, phase, pH), retention, or efficiency (smaller particles, longer columns).</p></div>
+          <div class="card"><h3>Reversed phase</h3><p>Non-polar C18 surface, polar mobile phase. Hydrophobic (high log P) compounds stick longest; more organic solvent (%B) pushes them out faster.</p></div>
+          <div class="card"><h3>pH matters</h3><p>Acids are neutral (retained) below their pKa and ionised (barely retained) above it. Try acetic acid (pKa 4.76) at pH 2.7 vs 7.</p></div>
+          <div class="card"><h3>GC: volatility &amp; polarity</h3><p>On a non-polar column elution roughly follows boiling point. A polar WAX column holds back alcohols and acids by hydrogen bonding — elution order can change.</p></div>
+          <div class="card"><h3>Hyphenation</h3><p>GC-MS gives EI spectra (library searchable); LC-MS usually gives soft ESI ions ([M+H]⁺). Non-polar compounds may be invisible in ESI even though UV sees them.</p></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<footer><div class="wrap">Retention is modelled with simple textbook relationships (linear solvent-strength model for RP-HPLC; boiling point + polarity for GC). Real retention times depend on the exact column and instrument — use this to build intuition, not to predict methods.</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+/* physicochemical properties (approx.): bp °C, logP, pKa, UV response at 210/254, FID carbons, polarity class for GC */
+const PROPS = {
+  'ethyl-acetate': { bp: 77, logP: 0.73, uv: [0.25, 0.01], pol: 25, short: 'EtOAc' },
+  'ethanol': { bp: 78, logP: -0.31, uv: [0.03, 0.0], pol: 70, tail: 1, short: 'EtOH' },
+  '2-butanone': { bp: 80, logP: 0.29, uv: [0.3, 0.04], pol: 30, short: 'MEK' },
+  'propanal': { bp: 48, logP: 0.59, uv: [0.3, 0.03], pol: 28, short: 'propanal' },
+  'cumene': { bp: 152, logP: 3.66, uv: [1.0, 0.35], pol: 5, short: 'cumene' },
+  'styrene': { bp: 145, logP: 2.95, uv: [1.2, 1.0], pol: 10, short: 'styrene' },
+  'methoxyacetophenone': { bp: 258, logP: 1.74, uv: [1.0, 1.5], pol: 45, short: '4-MeO-acetophenone' },
+  'acetic-acid': { bp: 118, logP: -0.17, pKa: 4.76, uv: [0.3, 0.0], pol: 90, tail: 2, short: 'AcOH' },
+  'benzonitrile': { bp: 191, logP: 1.56, uv: [1.0, 0.8], pol: 45, short: 'PhCN' },
+  '1-bromopropane': { bp: 71, logP: 2.10, uv: [0.15, 0.01], pol: 5, short: 'PrBr' }
+};
+const COLORS = ['#2563eb', '#db2777', '#059669', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#65a30d', '#c026d3', '#0f766e'];
+const S = { mode: 'lc', sel: new Set(['ethanol', 'acetic-acid', 'methoxyacetophenone', 'benzonitrile', 'styrene', 'cumene']), wl: 254, phase: 'nonpolar', pick: null, peaks: [] };
+MOLECULES.forEach((m, i) => { m._c = COLORS[i % COLORS.length]; });
+const q = new URLSearchParams(location.search).get('mode'); if (q === 'gc') S.mode = 'gcms'; if (q === 'lc') S.mode = 'lcms';
+
+function lcPeaks() {
+  const b0 = +$('b0').value / 100, b1 = Math.max(b0, +$('b1').value / 100), tg = +$('tg').value, F = +$('fl').value, pH = +$('ph').value;
+  const dp = [5, 3, 1.7][+$('dp').value], N = 12000 * 5 / dp, t0 = 1.5 / F;
+  const out = [];
+  MOLECULES.filter(m => S.sel.has(m.id)).forEach(m => {
+    const P = PROPS[m.id]; let logD = P.logP; if (P.pKa) logD -= Math.log10(1 + Math.pow(10, pH - P.pKa));
+    const lkw = 0.35 + 0.95 * logD, Sx = 3.2 + 0.6 * Math.max(0, logD);
+    const kAt = t => { const phi = tg > 0 ? b0 + (b1 - b0) * Math.min(1, t / tg) : b0; return Math.pow(10, lkw - Sx * phi); };
+    let x = 0, t = 0, dt = 0.002, kk = kAt(0);
+    while (x < 1 && t < 80) { kk = kAt(t); x += dt / (t0 * (1 + kk)); t += dt; }
+    const tR = t + 0.02, sig = t0 * (1 + kk) / Math.sqrt(N);
+    const uv = S.wl === 210 ? P.uv[0] : P.uv[1];
+    out.push({ m, tR, sig, k: (tR - t0) / t0, area: uv, ms: /O|N/.test(m.formula) ? 1 : 0.03, tail: 0 });
+  });
+  return { peaks: out, t0, tmax: Math.max(tg + 3, ...out.map(p => p.tR + 2)) };
+}
+function gcTemp(t) { const T0 = +$('T0').value, th = +$('th').value, rr = +$('rr').value, T1 = Math.max(T0, +$('T1').value); if (t < th) return T0; return Math.min(T1, T0 + rr * (t - th)); }
+function gcPeaks() {
+  const t0 = 1.3, N = 120000, out = [];
+  const list = MOLECULES.filter(m => S.sel.has(m.id)).map(m => ({ m, P: PROPS[m.id] }));
+  if ($('solv').checked) list.unshift({ m: { id: 'dcm', name: 'CH₂Cl₂ (solvent)', formula: 'CH2Cl2', _c: '#9ca3af', ms: [{ mz: 49, i: 100 }, { mz: 84, i: 65 }, { mz: 86, i: 40 }, { mz: 51, i: 32 }] }, P: { bp: 40, pol: 15, short: 'CH₂Cl₂', solvent: true } });
+  list.forEach(({ m, P }) => {
+    const Teff = P.bp + (S.phase === 'polar' ? P.pol * 0.9 : -P.pol * 0.15);
+    const kAt = t => 2.2 * Math.exp((Teff - gcTemp(t)) / 21);
+    let x = 0, t = 0, dt = 0.002, kk = kAt(0);
+    while (x < 1 && t < 90) { kk = kAt(t); x += dt / (t0 * (1 + kk)); t += dt; }
+    const C = (m.formula.match(/C(\d*)/) || [0, '1']); const nC = C[1] ? +C[1] : 1;
+    const tail = S.phase === 'nonpolar' ? (P.tail || 0) : 0;
+    out.push({ m, tR: t, sig: t0 * (1 + kk) / Math.sqrt(N) * (P.solvent ? 4 : 1), k: (t - t0) / t0, area: P.solvent ? 25 : nC * (P.short === 'EtOH' ? 0.6 : 1), Tel: gcTemp(t), tail, solvent: P.solvent });
+  });
+  return { peaks: out, t0, tmax: Math.max(6, ...out.map(p => p.tR + 1.5)) };
+}
+function shape(p, t) {
+  if (!p.tail) return Math.exp(-0.5 * Math.pow((t - p.tR) / p.sig, 2)) / (p.sig * 2.5066);
+  const tau = p.sig * (2 + 3 * p.tail); if (t < p.tR - 4 * p.sig) return 0;
+  // exponentially modified Gaussian (approx. by convolution sum)
+  let s = 0; for (let j = 0; j < 30; j++) { const d = j * tau / 8; s += Math.exp(-d / tau) * Math.exp(-0.5 * Math.pow((t - p.tR - d) / p.sig, 2)); } return s / (p.sig * 2.5066) / 30 * 3.2;
+}
+let GEO = null;
+function draw() {
+  const isLC = S.mode.startsWith('lc'), R = isLC ? lcPeaks() : gcPeaks(); S.peaks = R.peaks;
+  const cv = $('chrom'), { ctx, W, H } = OCE.canvas(cv);
+  const ink = OCE.css('--ink'), ink3 = OCE.css('--ink3'), line = OCE.css('--line');
+  const padL = 46, padR = 16, padT = 26, padB = 40, tmax = R.tmax;
+  const traces = S.mode === 'lcms' ? [['UV ' + S.wl + ' nm', p => p.area], ['TIC (ESI⁺)', p => p.ms]] : [[S.mode === 'gc' ? 'FID' : S.mode === 'gcms' ? 'TIC (EI)' : 'UV ' + S.wl + ' nm', p => p.area]];
+  const nT = traces.length, th = (H - padT - padB) / nT;
+  const X = t => padL + t / tmax * (W - padL - padR);
+  ctx.clearRect(0, 0, W, H);
+  GEO = { X, T: x => (x - padL) / (W - padL - padR) * tmax, labels: [] };
+  traces.forEach(([lab, amp], ti) => {
+    const y0 = padT + th * (ti + 1) - (ti < nT - 1 ? 14 : 0), hh = th - 22;
+    const n = 1400; let ymax = 1e-9; const ts = []; for (let i = 0; i <= n; i++) ts.push(tmax * i / n);
+    R.peaks.forEach(p => { for (let j = -3; j <= 3; j++) ts.push(p.tR + j * p.sig * 0.7); }); ts.sort((a, b) => a - b);
+    const ys = ts.map(t => { let v = 0; R.peaks.forEach(p => v += amp(p) * shape(p, t)); return v; });
+    const vis = R.peaks.filter(p => !p.solvent).map(p => amp(p) / (p.sig * 2.5066)); ymax = Math.max(1e-6, ...vis, ...(vis.length ? [] : ys)) * 1.08;
+    ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(padL, y0 + .5); ctx.lineTo(W - padR, y0 + .5); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.rect(padL, y0 - hh - 6, W - padL - padR, hh + 7); ctx.clip();
+    // coloured fills per compound
+    R.peaks.forEach(p => { ctx.beginPath(); let st = false, lx = 0; for (let i = 0; i < ts.length; i++) { const t = ts[i]; const v = amp(p) * shape(p, t); if (v < ymax * 0.002) continue; const px = X(t), py = y0 - v / ymax * hh; if (!st) { ctx.moveTo(px, y0); st = true; } ctx.lineTo(px, py); lx = px; } if (st) { ctx.lineTo(lx, y0); ctx.fillStyle = OCE.alpha(p.m._c, S.pick === p.m.id ? .35 : .13); ctx.fill(); } });
+    ctx.beginPath(); ys.forEach((v, i) => { const px = X(ts[i]), py = y0 - v / ymax * hh; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+    ctx.fillStyle = ink3; ctx.font = '600 11px ' + OCE.css('--sans'); ctx.textAlign = 'left'; ctx.fillText(lab, padL + 6, y0 - hh - 8 + 12);
+    if ($('names').checked) {
+      const placed = [];
+      R.peaks.slice().sort((a, b) => a.tR - b.tR).forEach(p => {
+        const h0 = amp(p) * shape(p, p.tR + (p.tail ? p.sig : 0)); if (h0 < ymax * 0.03) return;
+        let y = Math.max(y0 - hh - 2, y0 - Math.min(h0, ymax) / ymax * hh - 6), x = X(p.tR);
+        ctx.font = '600 11px ' + OCE.css('--sans'); const tw = ctx.measureText(PROPS[p.m.id]?.short || 'CH₂Cl₂').width;
+        while (placed.some(q => Math.abs(q.x - x) < (q.w + tw) / 2 + 4 && Math.abs(q.y - y) < 12)) y -= 12;
+        placed.push({ x, y, w: tw });
+        ctx.fillStyle = p.m._c; ctx.textAlign = 'center'; ctx.fillText(PROPS[p.m.id]?.short || 'CH₂Cl₂', x, y);
+      });
+    }
+  });
+  // time axis
+  ctx.fillStyle = ink3; ctx.font = '11px ' + OCE.css('--mono'); ctx.textAlign = 'center';
+  const step = OCE.niceStep(tmax, 10), yb = H - padB;
+  for (let v = 0; v <= tmax + 1e-6; v += step) { ctx.fillText(+v.toFixed(2), X(v), yb + 18); }
+  ctx.fillText('time (min)', W - padR - 32, yb + 33);
+  // t0 marker
+  ctx.strokeStyle = OCE.alpha('#9ca3af', .8); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(X(R.t0), padT); ctx.lineTo(X(R.t0), yb); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = ink3; ctx.fillText('t₀', X(R.t0) + 8, padT + 4);
+  // GC temperature profile
+  if (!S.mode.startsWith('lc')) { ctx.strokeStyle = OCE.alpha('#e2562b', .55); ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = 0; i <= 200; i++) { const t = tmax * i / 200, T = gcTemp(t); const py = padT + (1 - (T - 20) / 320) * (H - padT - padB) * 0.9; i ? ctx.lineTo(X(t), py) : ctx.moveTo(X(t), py); } ctx.stroke(); ctx.fillStyle = '#e2562b'; ctx.textAlign = 'right'; ctx.fillText('oven T', W - padR - 4, padT + (1 - (gcTemp(tmax) - 20) / 320) * (H - padT - padB) * 0.9 - 6); }
+  if (S.mode.startsWith('lc') && +$('tg').value > 0) { const b0 = +$('b0').value, b1 = +$('b1').value, tg = +$('tg').value; ctx.strokeStyle = OCE.alpha('#0f9488', .6); ctx.lineWidth = 1.2; ctx.beginPath(); [[0, b0], [tg, b1], [tmax, b1]].forEach(([t, b], i) => { const py = padT + (1 - b / 100) * (H - padT - padB) * 0.95; i ? ctx.lineTo(X(t), py) : ctx.moveTo(X(t), py); }); ctx.stroke(); ctx.fillStyle = '#0f9488'; ctx.textAlign = 'right'; ctx.fillText('%B', W - padR - 4, padT + (1 - b1 / 100) * (H - padT - padB) * 0.95 - 6); }
+  table(); chips();
+}
+function table() {
+  const ps = S.peaks.slice().sort((a, b) => a.tR - b.tR); let minRs = Infinity, pair = null;
+  $('tbl').innerHTML = '<thead><tr><th>Compound</th><th>t<sub>R</sub> (min)</th><th>k</th><th>Rs (prev.)</th>' + (S.mode.startsWith('gc') ? '<th>Elutes at</th>' : '') + '</tr></thead><tbody>' + ps.map((p, i) => {
+    let rs = ''; if (i) { const a = ps[i - 1], r = (p.tR - a.tR) / (2 * (p.sig + a.sig)); rs = r.toFixed(1); if (!a.solvent && r < minRs) { minRs = r; pair = [a, p]; } }
+    const bad = rs && +rs < 1.5;
+    return `<tr data-id="${p.m.id}" class="${S.pick === p.m.id ? 'on' : ''}"><td><span class="sw" style="background:${p.m._c}"></span>${p.m.name}</td><td class="mono">${p.tR.toFixed(2)}</td><td class="mono">${p.k.toFixed(1)}</td><td class="mono" style="color:${bad ? '#dc2626' : 'inherit'}">${rs}</td>${S.mode.startsWith('gc') ? `<td class="mono">${Math.round(p.Tel)} °C</td>` : ''}</tr>`;
+  }).join('') + '</tbody>';
+  document.querySelectorAll('#tbl tbody tr').forEach(tr => tr.onclick = () => pickPeak(tr.dataset.id));
+  $('rsNote').innerHTML = pair ? (minRs < 1.5 ? `⚠️ <b>${pair[0].m.name}</b> and <b>${pair[1].m.name}</b> co-elute (Rs = ${minRs.toFixed(2)}). Adjust the method to separate them.` : `All peaks baseline-resolved (min Rs = ${minRs.toFixed(1)}).`) : '';
+}
+function chips() {
+  const m = { lc: ['Reversed phase', 'UV/DAD'], lcms: ['Reversed phase', 'ESI⁺ single quad'], gc: ['Capillary GC', 'FID'], gcms: ['Capillary GC', 'EI 70 eV'] }[S.mode];
+  $('chips').innerHTML = m.map((c, i) => `<span class="chip ${i ? '' : 'acc'}">${c}</span>`).join('');
+  $('chTitle').textContent = { lc: 'HPLC chromatogram', lcms: 'LC-MS: UV trace vs total ion current', gc: 'GC chromatogram (FID)', gcms: 'GC-MS total ion chromatogram' }[S.mode];
+}
+function esiSpec(m) { const M = m.mw; if (!/O|N/.test(m.formula)) return null; return [{ mz: M + 1, i: 100, label: '[M+H]⁺ ' + (M + 1) }, { mz: M + 23, i: 40, label: '[M+Na]⁺ ' + (M + 23) }, { mz: M + 39, i: 7 }, { mz: 2 * M + 23, i: 10, label: '[2M+Na]⁺' }]; }
+function pickPeak(id) {
+  S.pick = S.pick === id ? null : id; draw();
+  const cv = $('spec'), body = $('specBody'); const p = S.peaks.find(x => x.m.id === id);
+  if (!S.pick || !p) { tryText(); return; }
+  if (S.mode === 'gcms') {
+    $('specT').textContent = `EI spectrum at ${p.tR.toFixed(2)} min`; cv.style.display = 'block';
+    OCE.drawMS(cv, { peaks: [...p.m.ms].sort((a, b) => a.mz - b.mz), M: p.m.mw, labelMin: 10 });
+    body.innerHTML = `<p class="small">Library search → <b>${p.m.name}</b> (match ${p.solvent ? 97 : 90 + Math.round(rndId(id) * 8)} %). ${p.solvent ? 'The two Cl atoms give the 84/86/88 cluster.' : `<a href="ms.html?mol=${id}">Open in the MS module →</a>`}</p>`;
+  } else if (S.mode === 'lcms') {
+    const sp = esiSpec(p.m); $('specT').textContent = `ESI⁺ spectrum at ${p.tR.toFixed(2)} min`;
+    if (!sp) { cv.style.display = 'none'; body.innerHTML = `<div class="callout"><b>${p.m.name}</b> is seen by UV but gives almost no ions in ESI⁺ — no basic/polar site to protonate. Try APCI or GC-MS.</div>`; return; }
+    cv.style.display = 'block'; OCE.drawMS(cv, { peaks: sp, minMz: Math.max(0, p.m.mw - 40), maxMz: 2 * p.m.mw + 23, labelMin: 9 });
+    body.innerHTML = `<p class="small"><b>${p.m.name}</b>, M = ${p.m.mw}. Soft ionisation: no fragments, just adducts. ${p.m.tag === 'Carboxylic acid' ? 'Acids respond better in ESI⁻ ([M−H]⁻).' : ''}</p>`;
+  } else { cv.style.display = 'none'; $('specT').textContent = p.m.name; body.innerHTML = `<p>t<sub>R</sub> = ${p.tR.toFixed(2)} min, k = ${p.k.toFixed(1)}. Switch to an MS mode (${S.mode === 'lc' ? 'LC-MS' : 'GC-MS'}) to identify it by its spectrum.</p>`; }
+}
+function rndId(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997; }
+function tryText() {
+  $('spec').style.display = 'none'; $('specT').textContent = 'What to try';
+  const t = {
+    lc: ['Set pH to 7 — watch acetic acid rush out with t₀ (it ionises).', 'Make the gradient shallower (longer time) to pull apart close peaks.', 'Switch to 210 nm: non-aromatic carbonyls appear.', 'Smaller particles (1.7 µm) → narrower peaks, higher Rs (UHPLC).'],
+    lcms: ['Compare the UV and TIC traces: which compounds vanish in ESI⁺?', 'Click a peak to see its [M+H]⁺ / [M+Na]⁺ ions.'],
+    gc: ['Switch to the polar WAX phase — ethanol and acetic acid move later and stop tailing.', 'Lower the ramp to 5 °C/min to separate early eluters.', 'Turn off the solvent peak to see the small early compounds.'],
+    gcms: ['Click any peak to get its EI spectrum and a library match.', 'The solvent peak (CH₂Cl₂) shows the Cl₂ isotope pattern.']
+  }[S.mode];
+  $('specBody').innerHTML = '<div class="clues">' + t.map((x, i) => `<div class="clue"><span class="i">${i + 1}</span><div>${x}</div></div>`).join('') + '</div>';
+}
+function outputs() {
+  $('b0o').textContent = $('b0').value + ' %'; $('b1o').textContent = $('b1').value + ' %'; $('tgo').textContent = +$('tg').value ? $('tg').value + ' min' : 'isocratic';
+  $('flo').textContent = (+$('fl').value).toFixed(1) + ' mL/min'; $('pho').textContent = (+$('ph').value).toFixed(1); $('dpo').textContent = ['5 µm (HPLC)', '3 µm', '1.7 µm (UHPLC)'][+$('dp').value];
+  $('t0o').textContent = $('T0').value + ' °C'; $('tho').textContent = $('th').value + ' min'; $('rro').textContent = $('rr').value + ' °C/min'; $('t1o').textContent = $('T1').value + ' °C';
+}
+function setMode(m) {
+  S.mode = m; S.pick = null;
+  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
+  $('lcCtl').hidden = !m.startsWith('lc'); $('gcCtl').hidden = m.startsWith('lc');
+  draw(); tryText();
+}
+$('mix').innerHTML = MOLECULES.map(m => `<label><input type="checkbox" value="${m.id}" ${S.sel.has(m.id) ? 'checked' : ''}><span class="sw" style="background:${m._c}"></span>${m.name}</label>`).join('');
+$('mix').querySelectorAll('input').forEach(i => i.onchange = () => { i.checked ? S.sel.add(i.value) : S.sel.delete(i.value); draw(); });
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => setMode(b.dataset.v));
+document.querySelectorAll('#wl button').forEach(b => b.onclick = () => { document.querySelectorAll('#wl button').forEach(x => x.classList.toggle('on', x === b)); S.wl = +b.dataset.v; draw(); });
+document.querySelectorAll('#ph2 button').forEach(b => b.onclick = () => { document.querySelectorAll('#ph2 button').forEach(x => x.classList.toggle('on', x === b)); S.phase = b.dataset.v; draw(); });
+['b0', 'b1', 'tg', 'fl', 'ph', 'dp', 'T0', 'th', 'rr', 'T1'].forEach(id => $(id).oninput = () => { outputs(); draw(); });
+['names', 'solv'].forEach(id => $(id).onchange = draw);
+const cv = $('chrom');
+cv.addEventListener('mousemove', e => {
+  const r = cv.getBoundingClientRect(), t = GEO.T(e.clientX - r.left);
+  let best = null; S.peaks.forEach(p => { const d = Math.abs(p.tR - t); if (d < Math.max(0.15, p.sig * 4) && (!best || d < best.d)) best = { d, p }; });
+  if (best) { OCE.tip(`<b>${best.p.m.name}</b><br>t<sub>R</sub> ${best.p.tR.toFixed(2)} min${S.mode.endsWith('ms') ? ' · click for spectrum' : ''}`, e.clientX, e.clientY); cv.style.cursor = 'pointer'; }
+  else { OCE.tip(`${t.toFixed(2)} min`, e.clientX, e.clientY); cv.style.cursor = 'crosshair'; }
+});
+cv.addEventListener('mouseleave', () => OCE.tip(null));
+cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), t = GEO.T(e.clientX - r.left); let best = null; S.peaks.forEach(p => { const d = Math.abs(p.tR - t); if (d < Math.max(0.15, p.sig * 4) && (!best || d < best.d)) best = { d, p }; }); if (best) pickPeak(best.p.m.id); });
+window.addEventListener('resize', draw); window.addEventListener('oce-redraw', draw);
+outputs(); setMode(S.mode);
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

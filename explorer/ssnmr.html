@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solid-state NMR · OrgChem Instruments Explorer</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="m-nmr">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>OCE.nav('ssnmr')</script>
+
+<div class="wrap">
+  <div class="pagehead"><div class="grow">
+    <span class="kicker">Spectroscopy · Solid-state NMR</span>
+    <h1>Spin it at the magic angle</h1>
+    <p>In powders every crystallite points a different way, so each carbon gives a broad <b>powder pattern</b> (chemical-shift anisotropy). Spin the sample fast at 54.74° and the pattern collapses into a sharp line plus <b>spinning sidebands</b>. This is a real numerical simulation over hundreds of crystallite orientations.</p>
+  </div></div>
+
+  <div class="grid-mod">
+    <aside class="side">
+      <div class="card pad ctrl">
+        <p class="label" style="margin:0">Experiment</p>
+        <div class="row"><div class="top"><span>MAS rate ν<sub>r</sub></span><output id="vro"></output></div><input type="range" id="vr" min="0" max="30" step="0.5" value="5"></div>
+        <div class="row"><div class="top"><span>Rotor angle θ</span><output id="tho"></output></div><input type="range" id="th" min="0" max="90" step="0.1" value="54.7"></div>
+        <button class="btn ghost" id="magic" style="justify-content:center">Set to magic angle (54.74°)</button>
+        <div class="row"><div class="top"><span>Magnet</span><output id="Bo"></output></div><input type="range" id="B" min="0" max="3" step="1" value="1"></div>
+        <label class="toggle"><input type="checkbox" id="dec" checked> ¹H decoupling</label>
+        <label class="toggle"><input type="checkbox" id="cp" checked> Cross-polarisation (¹H → ¹³C)</label>
+        <label class="toggle"><input type="checkbox" id="sites"> Show individual sites</label>
+      </div>
+      <div class="card pad"><p class="label">Sample</p><div class="molist" id="list"></div></div>
+    </aside>
+    <main class="main">
+      <section class="card pad">
+        <div class="molhead"><div><h2 style="margin:0" id="title"></h2><div class="muted small" id="sub"></div></div><div class="chips" id="chips"></div></div>
+        <div class="spec tall" style="margin-top:8px"><canvas id="spec"></canvas><span class="hint">* = spinning sideband</span></div>
+      </section>
+      <div class="two">
+        <section class="card pad"><h2>Why 54.74°?</h2>
+          <p class="muted small">Anisotropic interactions scale with P₂(cos θ) = (3cos²θ − 1)/2. Under fast spinning only this average survives — and it is zero at the magic angle.</p>
+          <div class="spec"><canvas id="p2" style="height:200px"></canvas></div>
+          <div class="callout" id="p2txt" style="margin-top:8px"></div>
+        </section>
+        <section class="card pad"><h2>What you are seeing</h2><div class="clues" id="notes"></div>
+          <p class="small muted" style="margin-top:10px">See the probe and rotor in 3D: <a href="instruments.html?i=ssnmr">3D lab → MAS probe</a></p></section>
+      </div>
+      <section class="card pad">
+        <h2>Shielding tensors used</h2>
+        <table class="tbl" id="tbl" style="cursor:default"></table>
+        <p class="small muted" style="margin-top:8px">Principal components δ₁₁ ≥ δ₂₂ ≥ δ₃₃ (ppm, approximate literature values). δ<sub>iso</sub> = (δ₁₁+δ₂₂+δ₃₃)/3 is what solution NMR measures.</p>
+      </section>
+    </main>
+  </div>
+</div>
+<footer><div class="wrap">Simulation: powder average over ~800 orientations, exact time-domain integration of the CSA under sample rotation, Fourier transformed. Dipolar couplings are approximated as extra line broadening. Tensor values are approximate.</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const SAMPLES = [
+  { id: 'gly', name: 'Glycine (α-polymorph)', sub: '⁺H₃N–CH₂–COO⁻ · the standard for CP-MAS setup', sites: [
+    { n: 'COO⁻', d: [246, 180, 104], H: 0, c: '#db2777' }, { n: 'CH₂', d: [61, 46, 24], H: 2, c: '#2563eb' }] },
+  { id: 'hmb', name: 'Hexamethylbenzene', sub: 'C₆(CH₃)₆ · large aromatic CSA vs small methyl CSA', sites: [
+    { n: 'aromatic C', d: [242, 141, 13], H: 0, c: '#7c3aed', w: 1 }, { n: 'CH₃', d: [26, 26, 0], H: 3, c: '#059669', w: 1 }] },
+  { id: 'ada', name: 'Adamantane', sub: 'C₁₀H₁₆ · plastic crystal, tiny CSA — chemical-shift reference', sites: [
+    { n: 'CH₂', d: [42, 38, 35.5], H: 2, c: '#2563eb', w: 6 }, { n: 'CH', d: [33, 29.5, 26], H: 1, c: '#d97706', w: 4 }] },
+  { id: 'aceto', name: "4'-Methoxyacetophenone (solid)", sub: 'Compare with its solution spectrum in the NMR module', sites: [
+    { n: 'C=O', d: [282, 211, 98], H: 0, c: '#db2777' }, { n: 'C–OMe', d: [228, 172, 90], H: 0, c: '#7c3aed' }, { n: 'ArCH', d: [222, 140, 30], H: 1, c: '#0891b2', w: 2 },
+    { n: 'OCH₃', d: [75, 58, 33], H: 3, c: '#059669' }, { n: 'C(O)CH₃', d: [40, 30, 9], H: 3, c: '#d97706' }] }
+];
+const FIELDS = [[300, 75.5], [400, 100.6], [600, 150.9], [800, 201.2]];
+let SAMPLE = SAMPLES[0];
+
+/* orientations: Fibonacci sphere × γ */
+const ORI = (() => { const o = [], N = 110, G = 8; for (let i = 0; i < N; i++) { const z = 1 - 2 * (i + 0.5) / N, b = Math.acos(z), a = (i * 2.399963) % (2 * Math.PI); for (let g = 0; g < G; g++) o.push([a, b, 2 * Math.PI * g / G]); } return o; })();
+function rot(a, b, g) { // ZYZ Euler
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+  return [[ca * cb * cg - sa * sg, -ca * cb * sg - sa * cg, ca * sb], [sa * cb * cg + ca * sg, -sa * cb * sg + ca * cg, sa * sb], [-sb * cg, sb * sg, cb]];
+}
+function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]];[im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) { const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j], vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci, vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } } } }
+
+/* simulate one site → spectrum (array over Hz offsets from carrier) */
+const NPT = 4096, SW = 160000, DT = 1 / SW; // Hz
+const SPH = (() => { const o = [], N = 30000; for (let i = 0; i < N; i++) { const z = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - z * z), a = i * 2.399963229728653; o.push([r * Math.cos(a), r * Math.sin(a), z]); } return o; })();
+function simStatic(site, nu0, lbHz) {
+  const off = 130, d = site.d.map(x => (x - off) * nu0), h = new Float64Array(NPT), df = SW / NPT;
+  SPH.forEach(b => { const f = d[0] * b[0] * b[0] + d[1] * b[1] * b[1] + d[2] * b[2] * b[2]; const k = Math.round(f / df + NPT / 2); if (k >= 0 && k < NPT) h[k] += 1; });
+  const w = Math.max(lbHz, 150) / 2 / df, R = Math.ceil(w * 8), ker = []; for (let j = -R; j <= R; j++) ker.push(1 / (1 + (j / w) ** 2));
+  const spec = new Float64Array(NPT); const norm = 1 / (SPH.length * Math.PI * w) * NPT / 6;
+  for (let k = 0; k < NPT; k++) { if (!h[k]) continue; for (let j = -R; j <= R; j++) { const kk = k + j; if (kk >= 0 && kk < NPT) spec[kk] += h[k] * ker[j + R] * norm; } }
+  return { spec, off };
+}
+function simSite(site, nu0, vr, theta, lbHz) {
+  if (vr === 0) return simStatic(site, nu0, lbHz);
+  const re = new Float64Array(NPT), im = new Float64Array(NPT);
+  const TR = { s1: new Float64Array(NPT), c1: new Float64Array(NPT), s2: new Float64Array(NPT), c2: new Float64Array(NPT) };
+  for (let n = 0; n < NPT; n++) { const p = 2 * Math.PI * vr * n * DT; TR.s1[n] = Math.sin(p); TR.c1[n] = Math.cos(p) - 1; TR.s2[n] = Math.sin(2 * p); TR.c2[n] = Math.cos(2 * p) - 1; }
+  const st = Math.sin(theta), ct = Math.cos(theta), off = 130; // carrier at 130 ppm
+  const d = site.d.map(x => (x - off) * nu0); // Hz in PAS
+  for (const [a, b, g] of ORI) {
+    const R = rot(a, b, g);
+    // δ(ψ) = Σ_i d_i (R^T u)_i²  with u = (st cosψ, st sinψ, ct)
+    const val = psi => { const u = [st * Math.cos(psi), st * Math.sin(psi), ct]; let s = 0; for (let i = 0; i < 3; i++) { const c = R[0][i] * u[0] + R[1][i] * u[1] + R[2][i] * u[2]; s += d[i] * c * c; } return s; };
+    let c0 = 0, c1 = 0, s1 = 0, c2 = 0, s2 = 0; const K = 8;
+    for (let k = 0; k < K; k++) { const p = 2 * Math.PI * k / K, v = val(p); c0 += v / K; c1 += 2 * v * Math.cos(p) / K; s1 += 2 * v * Math.sin(p) / K; c2 += 2 * v * Math.cos(2 * p) / K; s2 += 2 * v * Math.sin(2 * p) / K; }
+      const w = 2 * Math.PI * vr;
+    for (let n = 0; n < NPT; n++) {
+      const t = n * DT; let ph;
+      if (vr === 0) ph = (c0 + c1 + c2) * t; // static: ψ = 0
+      else ph = c0 * t + (c1 * TR.s1[n] - s1 * TR.c1[n]) / w + (c2 * TR.s2[n] - s2 * TR.c2[n]) / (2 * w);
+      const A = 2 * Math.PI * ph; re[n] += Math.cos(A); im[n] += Math.sin(A);
+    }
+  }
+  for (let n = 0; n < NPT; n++) { const e = Math.exp(-Math.PI * lbHz * n * DT); re[n] *= e / ORI.length; im[n] *= e / ORI.length; }
+  re[0] *= 0.5; im[0] *= 0.5;
+  fft(re, im);
+  const spec = new Float64Array(NPT); // reorder: freq = k*SW/N, wrap negatives
+  for (let k = 0; k < NPT; k++) { const kk = (k + NPT / 2) % NPT; spec[k] = re[kk]; }
+  return { spec, off };
+}
+let RES = null, timer = null;
+function compute() {
+  const vr = +$('vr').value * 1000, th = +$('th').value * Math.PI / 180, [mhz, nu0] = FIELDS[+$('B').value];
+  const dec = $('dec').checked, cp = $('cp').checked;
+  RES = SAMPLE.sites.map(s => {
+    let lb = 60 + (s.w || 0) * 10;
+    if (!dec && s.H) lb += (s.H === 3 ? 2500 : 4500) / (1 + vr / 6000);
+    if (!dec && !s.H) lb += 600 / (1 + vr / 6000);
+    const r = simSite(s, nu0, vr, th, lb);
+    const scale = cp ? (s.H ? 1 : 0.55) * 3 : 1; // CP boosts protonated sites
+    return { s, spec: r.spec.map(v => v * scale), off: r.off };
+  });
+  RES.nu0 = nu0; RES.vr = vr; draw();
+}
+function schedule() { outputs(); clearTimeout(timer); timer = setTimeout(compute, 120); }
+function draw() {
+  if (!RES) return;
+  const cv = $('spec'), { ctx, W, H } = OCE.canvas(cv);
+  const ink = OCE.css('--ink'), ink3 = OCE.css('--ink3'), line = OCE.css('--line');
+  const padL = 18, padR = 18, padT = 30, padB = 40, hi = 320, lo = -60, nu0 = RES.nu0;
+  const X = p => padL + (hi - p) / (hi - lo) * (W - padL - padR), base = H - padB;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(padL, base + .5); ctx.lineTo(W - padR, base + .5); ctx.stroke();
+  ctx.fillStyle = ink3; ctx.font = '11.5px ' + OCE.css('--mono'); ctx.textAlign = 'center';
+  for (let v = -50; v <= 300; v += 50) { ctx.fillText(v, X(v), base + 18); }
+  ctx.fillText('δ ¹³C (ppm)', W - padR - 40, base + 33);
+  const ppmOf = k => RES[0].off + (k - NPT / 2) * SW / NPT / nu0;
+  const tot = new Float64Array(NPT); RES.forEach(r => r.spec.forEach((v, k) => tot[k] += v));
+  let mx = 0; for (let k = 0; k < NPT; k++) { const p = ppmOf(k); if (p < hi && p > lo) mx = Math.max(mx, tot[k]); }
+  const Y = v => base - v / mx * (base - padT) * 0.95;
+  const path = (arr, col, lw, fill) => { ctx.beginPath(); let st = false; for (let k = NPT - 1; k >= 0; k--) { const p = ppmOf(k); if (p > hi || p < lo) continue; const x = X(p), y = Y(arr[k]); st ? ctx.lineTo(x, y) : (ctx.moveTo(x, y), st = true); } ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); };
+  if ($('sites').checked) RES.forEach(r => path(r.spec, OCE.alpha(r.s.c, .8), 1.2));
+  path(tot, ink, 1.4);
+  // iso labels + sideband markers
+  ctx.font = '600 11px ' + OCE.css('--mono');
+  RES.forEach(r => {
+    const iso = r.s.d.reduce((a, b) => a + b) / 3;
+    ctx.fillStyle = r.s.c; ctx.textAlign = 'center';
+    const kIso = Math.round((iso - r.off) * nu0 / (SW / NPT) + NPT / 2);
+    const yIso = Y(tot[Math.max(0, Math.min(NPT - 1, kIso))]);
+    ctx.fillText(r.s.n, X(iso), Math.max(padT - 6, yIso - 8));
+    if (RES.vr > 0 && Math.abs(+$('th').value - 54.74) < 3) for (let n = -6; n <= 6; n++) { if (!n) continue; const p = iso + n * RES.vr / nu0; if (p > hi || p < lo) continue; const k = Math.round((p - r.off) * nu0 / (SW / NPT) + NPT / 2); if (k < 0 || k >= NPT) continue; const v = r.spec[k]; if (v < mx * 0.04) continue; ctx.fillText('*', X(p), Y(tot[k]) - 4); }
+  });
+  notes(); p2();
+}
+function p2() {
+  const cv = $('p2'), { ctx, W, H } = OCE.canvas(cv), th = +$('th').value;
+  const ink3 = OCE.css('--ink3'), line = OCE.css('--line'), acc = OCE.css('--accent');
+  const pl = 34, pr = 12, pt = 12, pb = 28, X = a => pl + a / 90 * (W - pl - pr), Y = v => pt + (1 - (v + 0.5) / 1.5) * (H - pt - pb);
+  ctx.clearRect(0, 0, W, H); ctx.strokeStyle = line; [-0.5, 0, 0.5, 1].forEach(v => { ctx.beginPath(); ctx.moveTo(pl, Y(v)); ctx.lineTo(W - pr, Y(v)); ctx.stroke(); });
+  ctx.fillStyle = ink3; ctx.font = '11px ' + OCE.css('--mono'); ctx.textAlign = 'right'; [-0.5, 0, 0.5, 1].forEach(v => ctx.fillText(v, pl - 5, Y(v) + 4));
+  ctx.textAlign = 'center'; [0, 30, 54.74, 90].forEach(a => ctx.fillText(a === 54.74 ? '54.74°' : a + '°', X(a), H - 8));
+  ctx.beginPath(); for (let a = 0; a <= 90; a += 0.5) { const c = Math.cos(a * Math.PI / 180), v = (3 * c * c - 1) / 2; a ? ctx.lineTo(X(a), Y(v)) : ctx.moveTo(X(a), Y(v)); } ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1;
+  const c = Math.cos(th * Math.PI / 180), v = (3 * c * c - 1) / 2;
+  ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(X(th), Y(v), 6, 0, 7); ctx.fill();
+  $('p2txt').innerHTML = `At θ = <b>${th.toFixed(2)}°</b>, P₂ = <b>${v.toFixed(3)}</b> → under fast spinning the anisotropic broadening is scaled to ${Math.abs(v * 100).toFixed(0)} % of its static width${Math.abs(v) < 0.01 ? ' — it vanishes.' : '.'}`;
+}
+function notes() {
+  const vr = +$('vr').value, th = +$('th').value, ma = Math.abs(th - 54.74) < 0.3, [mhz] = FIELDS[+$('B').value];
+  const span = Math.max(...SAMPLE.sites.map(s => (s.d[0] - s.d[2]) * FIELDS[+$('B').value][1])) / 1000;
+  const n = [];
+  if (vr === 0) n.push('Static sample: each site is a powder pattern spanning δ₁₁…δ₃₃. The shape encodes the full 3D shielding tensor.');
+  else if (!ma) n.push(`Spinning, but off the magic angle: lines are only partially narrowed (scaled by P₂ = ${((3 * Math.cos(th * Math.PI / 180) ** 2 - 1) / 2).toFixed(2)}).`);
+  else if (vr * 1000 < span * 1000) n.push(`Spinning (${vr} kHz) slower than the widest anisotropy (~${span.toFixed(0)} kHz at ${mhz} MHz): the pattern breaks into a centreband plus sidebands spaced exactly ν<sub>r</sub> apart. Their envelope still traces the powder pattern.`);
+  else n.push(`Spinning faster than the anisotropy (~${span.toFixed(0)} kHz): sidebands fade, leaving sharp isotropic lines — a “solution-like” spectrum.`);
+  n.push(`Higher field makes the CSA larger in Hz (it scales with B₀), so you need faster spinning to suppress sidebands. Try 800 MHz.`);
+  n.push($('dec').checked ? '¹H decoupling removes C–H dipolar couplings (tens of kHz). Turn it off: protonated carbons broaden dramatically.' : 'No decoupling: strong ¹³C–¹H dipolar couplings broaden CH, CH₂ and CH₃ signals. Quaternary carbons (C=O) are much less affected.');
+  n.push($('cp').checked ? 'Cross-polarisation transfers ¹H magnetisation to ¹³C (up to ×4 gain) and lets you repeat scans at the faster ¹H relaxation rate. Protonated carbons gain most → intensities are not quantitative.' : 'Direct polarisation: intensities are quantitative only with long recycle delays (¹³C T₁ in solids can be minutes).');
+  $('notes').innerHTML = n.map((t, i) => `<div class="clue"><span class="i">${i + 1}</span><div>${t}</div></div>`).join('');
+}
+function outputs() {
+  $('vro').textContent = +$('vr').value ? (+$('vr').value).toFixed(1) + ' kHz' : 'static'; $('tho').textContent = (+$('th').value).toFixed(2) + '°';
+  $('Bo').textContent = FIELDS[+$('B').value][0] + ' MHz (¹³C ' + FIELDS[+$('B').value][1].toFixed(0) + ' MHz)';
+}
+function pick(s) {
+  SAMPLE = s; $('title').textContent = s.name; $('sub').textContent = s.sub;
+  $('chips').innerHTML = `<span class="chip acc">¹³C CP-MAS</span><span class="chip">${s.sites.length} sites</span>`;
+  $('list').innerHTML = SAMPLES.map(x => `<button class="mol ${x === s ? 'on' : ''}" data-id="${x.id}"><span class="n">${x.name}</span><span class="t">${x.sub.split('·')[0]}</span></button>`).join('');
+  $('list').querySelectorAll('.mol').forEach(b => b.onclick = () => pick(SAMPLES.find(x => x.id === b.dataset.id)));
+  $('tbl').innerHTML = '<thead><tr><th>Site</th><th>δ₁₁</th><th>δ₂₂</th><th>δ₃₃</th><th>δ<sub>iso</sub></th><th>span Ω</th><th>attached H</th></tr></thead><tbody>' + s.sites.map(x => `<tr><td><span class="sw" style="background:${x.c}"></span>${x.n}</td>${x.d.map(v => `<td class="mono">${v}</td>`).join('')}<td class="mono">${(x.d.reduce((a, b) => a + b) / 3).toFixed(1)}</td><td class="mono">${x.d[0] - x.d[2]}</td><td>${x.H}</td></tr>`).join('') + '</tbody>';
+  schedule();
+}
+['vr', 'th', 'B'].forEach(id => $(id).oninput = schedule);
+['dec', 'cp'].forEach(id => $(id).onchange = schedule); $('sites').onchange = draw;
+$('magic').onclick = () => { $('th').value = 54.74; schedule(); };
+window.addEventListener('resize', draw); window.addEventListener('oce-redraw', draw);
+outputs(); pick(SAMPLES[0]);
+</script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>
