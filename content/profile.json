@@ -21,14 +21,24 @@
       "text": "Google Scholar"
     },
     {
+      "label": "ORCID",
+      "url": "https://orcid.org/0000-0002-1362-3819",
+      "text": "0000-0002-1362-3819"
+    },
+    {
+      "label": "Scopus",
+      "url": "https://www.scopus.com/authid/detail.uri?authorId=55820484600",
+      "text": "55820484600"
+    },
+    {
+      "label": "ResearcherID",
+      "url": "https://www.webofscience.com/wos/author/record/I-3519-2012",
+      "text": "I-3519-2012"
+    },
+    {
       "label": "GitHub",
       "url": "https://github.com/ruzx",
       "text": "github.com/ruzx"
-    },
-    {
-      "label": "ORCID",
-      "url": "",
-      "text": ""
     }
   ],
   "interests": [
