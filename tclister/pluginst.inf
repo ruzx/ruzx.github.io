@@ -1,0 +1,5 @@
+[plugininstall]
+description=ChemEdit: view and edit chemical structures (CDXML, CDX, MOL, SDF, RXN, KET, SMILES, ChemEdit SVG) in Lister and Quick View
+type=wlx
+file=chemedit.wlx
+defaultdir=ChemEdit

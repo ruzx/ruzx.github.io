@@ -1,0 +1,59 @@
+# Builds the Total Commander Lister plugin (chemedit.wlx + chemedit.wlx64) and packs wlx_chemedit.zip,
+# which Total Commander installs by itself when the zip is opened (Enter on it in a panel).
+#   Actions tab → "Total Commander plugin" → Run workflow → download wlx_chemedit from the finished run
+name: Total Commander plugin
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the web app (pwa/app)
+        shell: bash
+        run: |
+          npm ci
+          node pwa/build.mjs
+
+      - name: Get the WebView2 SDK
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2 -OutFile wv2.zip
+          Expand-Archive wv2.zip -DestinationPath wv2
+
+      - name: Build 64-bit and 32-bit plugin
+        shell: pwsh
+        run: |
+          cmake -S tclister -B build64 -A x64   -DWEBVIEW2_DIR="$PWD/wv2"
+          cmake --build build64 --config Release
+          cmake -S tclister -B build32 -A Win32 -DWEBVIEW2_DIR="$PWD/wv2"
+          cmake --build build32 --config Release
+
+      - name: Pack
+        shell: pwsh
+        run: |
+          $d = "dist/wlx_chemedit"
+          New-Item -ItemType Directory -Force $d | Out-Null
+          Copy-Item build64/Release/chemedit.wlx64, build32/Release/chemedit.wlx $d
+          Copy-Item tclister/pluginst.inf, tclister/chemedit.ini $d
+          Copy-Item tclister/README.md "$d/readme.md"
+          Copy-Item LICENSE $d
+          Copy-Item -Recurse pwa/app "$d/app"
+          Compress-Archive -Path "$d/*" -DestinationPath dist/wlx_chemedit.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wlx_chemedit
+          path: dist/wlx_chemedit.zip
