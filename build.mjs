@@ -129,7 +129,7 @@ const appCard = (a) => `<a class="app" href="${esc(a.url)}"><img src="${esc(a.ic
 const generated = new Set(["cv", "blog", "research", "teaching", ...LANGS.map((l) => l.code)]);
 const pageNames = existsSync(join(root, "content/pages")) ? readdirSync(join(root, "content/pages")).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, "")) : [];
 // cv/, research/, teaching/ only get their index.html rewritten, so files you keep there (e.g. the ChemDraw scheme) survive a build
-for (const d of ["blog", ...pageNames]) if (!["chemedit", "chemgame", "explorer", "arcade", "assets", "content", ".well-known"].includes(d)) rmSync(join(OUT, d), { recursive: true, force: true });
+for (const d of ["blog", ...pageNames]) if (!["chemedit", "chemgame", "explorer", "mechanisms", "arcade", "assets", "content", ".well-known"].includes(d)) rmSync(join(OUT, d), { recursive: true, force: true });
 writeFileSync(join(OUT, ".nojekyll"), ""); // no Jekyll: serve the files exactly as built
 
 // posts
@@ -277,9 +277,14 @@ write("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>${esc(P.name)} — blog</title><link>${SITE_URL}/blog/</link><description>${esc(P.title)}</description>
 ${posts.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE_URL}/blog/${p.slug}/</link><guid>${SITE_URL}/blog/${p.slug}/</guid><pubDate>${new Date(p.date + "T12:00:00Z").toUTCString()}</pubDate><description>${esc(p.excerpt)}</description></item>`).join("\n")}
 </channel></rss>`);
+const mechanismPages = (() => { // the reaction pages of the mechanism site (mechanisms/assets/data.js lists them)
+  const f = join(root, "mechanisms/assets/data.js");
+  if (!existsSync(f)) return [];
+  try { const s = readFileSync(f, "utf8"); return ["/mechanisms/", ...JSON.parse(s.slice(s.indexOf("=") + 1).trim().replace(/;$/, "")).reactions.map((r) => `/mechanisms/${r.slug}/`)]; } catch { return []; }
+})();
 const explorerPages = existsSync(join(root, "explorer")) ? ["/explorer/", ...readdirSync(join(root, "explorer")).filter((f) => f.endsWith(".html") && f !== "index.html" && f !== "roadmap.html").map((f) => `/explorer/${f}`)] : [];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...LANGS.map((l) => `/${l.code}/`), "/research/", "/teaching/", "/cv/", "/blog/", "/chemedit/", "/chemgame/", ...explorerPages, ...pages.map((p) => `/${p}/`), ...posts.map((p) => `/blog/${p.slug}/`)].map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join("")}</urlset>`);
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...LANGS.map((l) => `/${l.code}/`), "/research/", "/teaching/", "/cv/", "/blog/", "/chemedit/", "/chemgame/", ...explorerPages, ...mechanismPages, ...pages.map((p) => `/${p}/`), ...posts.map((p) => `/blog/${p.slug}/`)].map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join("")}</urlset>`);
 write("404.html", page({ title: "Not found", path: "/404.html", body: `<h1>Page not found</h1><p><a href="/">Back to the home page</a></p>` }));
 
 // redirects for moved pages: content/redirects.json  { "/old/path/": "/new/path/" }
@@ -297,4 +302,4 @@ if (CI) {
   mkdirSync(site);
   for (const e of readdirSync(root)) if (![".git", ".github", "node_modules", "_site"].includes(e)) cpSync(join(root, e), join(site, e), { recursive: true });
 }
-console.log(`Built: index.html, cv/, blog/ (${posts.length} post${posts.length === 1 ? "" : "s"}), feed.xml, sitemap.xml · apps: ${["chemedit", "chemgame", "explorer"].filter((a) => existsSync(join(root, a))).join(", ") || "none"}`);
+console.log(`Built: index.html, cv/, blog/ (${posts.length} post${posts.length === 1 ? "" : "s"}), feed.xml, sitemap.xml · apps: ${["chemedit", "chemgame", "explorer", "mechanisms"].filter((a) => existsSync(join(root, a))).join(", ") || "none"}`);

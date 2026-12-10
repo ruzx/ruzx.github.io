@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practice · Arrow by Arrow</title>
+<meta name="description" content="Practise organic mechanisms with spaced retrieval">
+<meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arrow by Arrow">
+<link rel="stylesheet" href="./assets/app.css">
+<script src="./assets/data.js"></script>
+<script src="./assets/srs.js"></script>
+<script src="./assets/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./index.html"><img src="./assets/icon.svg" alt=""><span>Arrow by Arrow</span></a>
+  <nav class="nav">
+    <a href="https://ruzx.github.io/" title="Ruzal Sitdikov · main website"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Ruzal Sitdikov</span></a>
+    <a href="./index.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l3.6 2.1M8.4 14.7l3.6 2.1"/></svg><span class="lbl">Mechanisms</span></a>
+    <a href="./review.html" aria-current="page"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Practice</span><span class="badge" data-due-badge></span></a>
+    <button class="ibtn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="menu" class="rv">
+    <h1 style="font-size:clamp(30px,4vw,42px)">Practice</h1>
+    <p class="sub" id="menuSub"></p>
+    <div class="goal" style="margin-top:14px"><span>Today</span><div class="bar"><i id="goalBar" style="width:0"></i></div><span class="tnum" id="goalN"></span></div>
+    <div class="modes">
+      <button class="mode" type="button" data-mode="due"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span><span><b>Due cards</b><span>Questions you are about to forget, mixed across reactions.</span></span><span class="num" id="mDue">0</span></button>
+      <button class="mode" type="button" data-mode="new"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span><b>New cards</b><span>Up to 10 you have not seen yet.</span></span><span class="num" id="mNew">0</span></button>
+      <button class="mode" type="button" data-mode="weak"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><span><b>Weak spots</b><span>Cards you missed or are likely to forget.</span></span><span class="num" id="mWeak">0</span></button>
+      <button class="mode" type="button" data-mode="mix"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span><span><b>Mixed test</b><span>Ten random cards from everything, like an exam.</span></span><span class="num">10</span></button>
+    </div>
+
+    <h2 style="font-size:22px;margin-top:34px">Your recall, by reaction</h2>
+    <p class="note" style="margin-top:0">Each reaction has up to four electron pairs ●● ●●. They fill as your memory of its cards gets more stable (FSRS estimate), and empty again if you stop practising.</p>
+    <div id="bench" style="margin-top:6px"></div>
+
+    <details class="more"><summary>How practice works</summary>
+      <ul>
+        <li><b>Retrieval practice:</b> answering from memory strengthens it more than re-watching or re-reading.</li>
+        <li><b>Spacing (FSRS scheduler):</b> each card comes back just before you would forget it: minutes after a miss, then days, weeks, months.</li>
+        <li><b>Successive relearning:</b> a missed card returns later in the same session until you get it right once.</li>
+        <li><b>Interleaving:</b> reactions are mixed, so you practise telling SN1 from SN2 or E1 from E2, not just recalling one.</li>
+        <li><b>Pretesting and prediction:</b> try a reaction's questions before its video, and use "pause after each step" to predict the next arrow.</li>
+        <li><b>Feedback with reasons:</b> every answer shows why, with a link back to the step in the video.</li>
+      </ul>
+      <p>Progress stays in this browser. <button class="linkbtn" type="button" id="exp">Download progress</button> · <label class="linkbtn">Load progress<input type="file" id="imp" accept=".json,application/json" hidden></label> · <button class="linkbtn" type="button" id="rst">Reset</button></p>
+    </details>
+  </section>
+
+  <section id="sess" class="rv" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><button class="ibtn" type="button" id="quit">← Back</button><span class="note tnum" id="cnt" style="margin:0"></span></div>
+    <div class="prog"><i id="bar" style="width:0"></i></div>
+    <article class="card flash" id="flash"></article>
+    <p class="kbd">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer · then <kbd>H</kbd> hard, <kbd>Space</kbd> good, <kbd>E</kbd> easy</p>
+  </section>
+</div></main>
+<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Practice progress stays in this browser.</span><span>Made by <a href="https://ruzx.github.io/">Ruzal Sitdikov</a></span></div></footer>
+<script src="assets/review.js"></script>
+</body>
+</html>

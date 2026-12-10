@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suzuki–Miyaura Coupling · mechanism · Arrow by Arrow</title>
+<meta name="description" content="Pd-catalysed C–C bond formation from aryl halides and boronic acids">
+<meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arrow by Arrow">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/data.js"></script>
+<script src="../assets/srs.js"></script>
+<script src="../assets/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt=""><span>Arrow by Arrow</span></a>
+  <nav class="nav">
+    <a href="https://ruzx.github.io/" title="Ruzal Sitdikov · main website"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Ruzal Sitdikov</span></a>
+    <a href="../index.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l3.6 2.1M8.4 14.7l3.6 2.1"/></svg><span class="lbl">Mechanisms</span></a>
+    <a href="../review.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Practice</span><span class="badge" data-due-badge></span></a>
+    <button class="ibtn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+
+<main>
+<header class="band lattice"><div class="wrap">
+  <p class="crumbs"><a href="../index.html">Mechanisms</a> · <span id="series"></span></p>
+  <div class="rhead"><span id="tile"></span><div>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+  </div></div>
+  <div class="eq" id="equation"></div>
+  <div class="rhero">
+    <div>
+      <video id="vid" src="video.mp4" poster="poster.jpg" controls playsinline muted preload="metadata"></video>
+      <div class="vctl">
+        <button class="chip" type="button" id="pauseStep" aria-pressed="false" title="Stop before each step so you can predict the next arrow">Pause before each step</button>
+        <button class="chip" type="button" id="speed">Speed 1×</button>
+        <a class="textlink" href="#quizS" id="pretest" style="font-size:14px;margin-left:4px">Try the questions first</a>
+      </div>
+      <div class="legend"><span><i class="dot" style="background:var(--nu)"></i>electron source (nucleophile)</span><span><i class="dot" style="background:var(--el)"></i>electron sink (electrophile)</span><span><i class="dot" style="background:var(--acc)"></i>curly arrow = one electron pair</span></div>
+    </div>
+    <aside class="card">
+      <ol class="steps" id="steps"></ol>
+      <div class="now" aria-live="polite"><h3 id="nowH"></h3><p id="nowT"></p></div>
+    </aside>
+  </div>
+</div></header>
+
+<section class="band" id="model" hidden><div class="wrap">
+  <h2 id="mH">The key step in 3D</h2>
+  <p class="sub" id="mT"></p>
+  <div class="three">
+    <div>
+      <div id="mol" aria-label="Rotatable 3D model of the reaction path"></div>
+      <div class="ctl"><button class="btn sm" id="play" type="button">Play</button>
+        <input type="range" id="slide" min="0" max="0" value="0" aria-label="Reaction progress"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px;font-size:17px">Bond lengths along the path</h3>
+      <div class="fig"><svg id="es"></svg></div>
+      <p style="margin:10px 0 0;font-variant-numeric:tabular-nums"><b id="dR"></b></p>
+      <p class="note" id="eN"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="quizS" hidden><div class="wrap">
+  <h2>Check yourself</h2>
+  <p class="sub">Answer from memory before looking back at the video. <span class="score" id="score"></span></p>
+  <div class="quiz" id="quiz"></div>
+  <div class="qfoot"><span id="lvl"></span><a class="textlink" id="train" href="#">Practise this reaction</a><span id="trainN"></span></div>
+</div></section>
+
+<section class="band" id="varS" hidden><div class="wrap">
+  <h2>Variations</h2>
+  <p class="sub">Same activation idea, other reagents and products. Each card links to the key paper.</p>
+  <div id="scopeW" hidden><table class="stack" id="scope"><thead><tr><th>Substrate</th><th>Pathway</th><th>Stereochemistry</th></tr></thead><tbody></tbody></table></div>
+  <div class="vars" id="vars"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="card mk" id="mkC" hidden><h2 style="font-size:24px">Common mistake</h2><div id="mk"></div></div>
+  <div class="card"><h2 style="font-size:24px">Key points</h2><ol class="keys" id="keys"></ol></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="card"><p id="ref" style="margin:0"></p><p class="note" id="note3d">3D path: computed with GFN2-xTB (driven scan); orbitals in the video are cartoons.</p></div>
+  <nav class="pn" style="margin-top:18px" id="pn"></nav>
+</div></section>
+</main>
+<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Practice progress stays in this browser.</span><span>Made by <a href="https://ruzx.github.io/">Ruzal Sitdikov</a></span></div></footer>
+<script type="application/json" id="data">{"slug": "suzuki", "kind": "mechanism", "series": "Cross-coupling (Pd)", "rank": 99, "title": "Suzuki–Miyaura Coupling", "subtitle": "Pd-catalysed C–C bond formation from aryl halides and boronic acids", "equation": "Ar–Br  +  Ar′B(OH)₂   →   Ar–Ar′     [Pd(PPh₃)₄, base]", "hook": "How do you join two aromatic rings with palladium?", "steps": ["Oxidative addition", "Ligand exchange", "Transmetalation", "Reductive elimination", "Product"], "stages": [{"step": 1, "heading": "Oxidative addition", "text": "Pd⁰ inserts into the C–Br bond. Pd gives two electrons and is oxidised to PdII."}, {"step": 1, "heading": "Aryl-PdII bromide", "text": "Pd now holds the aryl group and the bromide. Next, the base enters."}, {"step": 2, "heading": "Ligand exchange", "text": "Hydroxide from the base replaces bromide on Pd. A Pd–OH bond is the key to transmetalation."}, {"step": 3, "heading": "Pd–O–B bridge", "text": "The Pd–OH oxygen attacks the empty p orbital of the boronic acid and forms a boronate."}, {"step": 3, "heading": "Transmetalation", "text": "The aryl group moves from boron to palladium. Boron leaves as B(OH)₃."}, {"step": 4, "heading": "Reductive elimination", "text": "The two cis aryl groups couple and form the new C–C bond. PdII is reduced back to Pd⁰."}, {"step": 5, "heading": "Biaryl product", "text": "Ar–Ar′ is released and Pd(PPh₃)₂ re-enters the cycle. It is a catalyst, used at 1–5 mol%."}], "chapters": [{"t": 0.0, "name": "Intro", "stage": null}, {"t": 2.2, "name": "Oxidative addition", "stage": 1}, {"t": 9.03, "name": "Ligand exchange", "stage": 3}, {"t": 12.97, "name": "Transmetalation", "stage": 4}, {"t": 23.17, "name": "Reductive elimination", "stage": 6}, {"t": 27.8, "name": "Product", "stage": 7}, {"t": 29.3, "name": "Common mistake", "stage": null}, {"t": 34.1, "name": "Key points", "stage": null}, {"t": 37.4, "name": "Original papers", "stage": null}], "duration": 41.7, "quiz": [{"q": "Which step turns Pd⁰ into Pdᴵᴵ?", "options": ["Oxidative addition", "Transmetalation", "Reductive elimination"], "answer": 0, "why": "Pd⁰ inserts into the C–Br bond and gives two electrons: Pd⁰ → Pdᴵᴵ.", "id": "suzuki:q:072cb43f"}, {"q": "Why is a base needed?", "options": ["It makes Pd–OH (or a boronate) so the aryl group can move from boron to Pd", "It reduces Pdᴵᴵ back to Pd⁰", "It removes HBr from the product"], "answer": 0, "why": "Under typical conditions Pd–OH reacts with the neutral boronic acid through a Pd–O–B bridge (Carrow & Hartwig 2011).", "id": "suzuki:q:eddc0ef5"}, {"q": "What must be true just before reductive elimination?", "options": ["The two aryl groups are cis on Pd", "The two aryl groups are trans on Pd", "Pd is already Pd⁰"], "answer": 0, "why": "Only neighbouring (cis) groups can join; trans complexes first isomerise.", "id": "suzuki:q:dbc2e272"}, {"q": "Which aryl halide usually reacts fastest in oxidative addition?", "options": ["Ar–Cl", "Ar–Br", "Ar–I"], "answer": 2, "why": "The weaker the C–X bond, the easier Pd inserts: I > Br > OTf >> Cl.", "id": "suzuki:q:e6a193c6"}], "mistake": {"wrong": "The aryl group jumps from boron to palladium on its own, no base needed.", "right": "The base makes Pd–OH (or a boronate); only then can the aryl group move from boron to palladium.", "say": "A common mistake: leaving out the base. Without it there is no Pd O B bridge and no transmetalation."}, "takeaways": ["Pd⁰ / PdII cycle: oxidative addition, ligand exchange, transmetalation, reductive elimination.", "The base is essential: it gives Pd–OH (or a boronate), which lets the aryl group transfer from boron.", "The two aryl groups must be cis on Pd before they couple.", "Boron by-products are non-toxic and the reaction tolerates water and most functional groups."], "reference": "N. Miyaura, K. Yamada, A. Suzuki, Tetrahedron Lett. 1979, 20, 3437 · doi:10.1016/S0040-4039(01)95429-2", "doi": "10.1016/S0040-4039(01)95429-2", "references": ["N. Miyaura, K. Yamada, A. Suzuki, Tetrahedron Lett. 1979, 20, 3437 · doi:10.1016/S0040-4039(01)95429-2 (first report)", "N. Miyaura, A. Suzuki, J. Chem. Soc., Chem. Commun. 1979, 866 · doi:10.1039/C39790000866 (aryl halides)", "N. Miyaura, A. Suzuki, Chem. Rev. 1995, 95, 2457 · doi:10.1021/cr00039a007 (review)", "B. P. Carrow, J. F. Hartwig, J. Am. Chem. Soc. 2011, 133, 2116 · doi:10.1021/ja1108326 (Pd–OH transmetalation pathway)"], "variations": [], "scope": [], "paths": [], "mb": 6.8, "symbol": "Pd", "group": 3, "num": 11, "prev": {"slug": "aldol", "title": "Aldol Condensation"}, "next": {"slug": "cuaac", "title": "CuAAC Click Reaction"}}</script>
+<script src="../assets/reaction.js"></script>
+</body>
+</html>

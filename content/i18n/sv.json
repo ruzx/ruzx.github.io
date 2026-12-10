@@ -53,6 +53,10 @@
     "OrgChem Instruments Explorer": {
       "tagline": "Interaktiva lektioner i spektroskopi, analys och syntes",
       "text": "Simulerad NMR, fastfas-NMR, IR, EPR, MS, kromatografi och cyklisk voltammetri att experimentera med; ett 3D-labb, en syntesverktygslåda, en kunskapskarta med läslista, okända prover och utskrivbara arbetsblad. Körs i webbläsaren, ingen installation."
+    },
+    "Arrow by Arrow": {
+      "tagline": "Animerade reaktionsmekanismer i organisk kemi",
+      "text": "Korta animationer av reaktionsmekanismer i organisk kemi, från grunderna med elektronpilar, SN1/SN2 och E1/E2 till Appel-, Mitsunobu-, aldol-, Suzuki- och klickreaktioner. Varje reaktion har en steglista, en roterbar 3D-modell, frågor att testa sig själv med, det vanliga misstaget och originalartiklarna. Fungerar offline. (På engelska.)"
     }
   },
   "periods": [

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reagent: Sodium Hydride · mechanism · Arrow by Arrow</title>
+<meta name="description" content="NaH, a strong base that is (almost) never a nucleophile">
+<meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arrow by Arrow">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/data.js"></script>
+<script src="../assets/srs.js"></script>
+<script src="../assets/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt=""><span>Arrow by Arrow</span></a>
+  <nav class="nav">
+    <a href="https://ruzx.github.io/" title="Ruzal Sitdikov · main website"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Ruzal Sitdikov</span></a>
+    <a href="../index.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l3.6 2.1M8.4 14.7l3.6 2.1"/></svg><span class="lbl">Mechanisms</span></a>
+    <a href="../review.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Practice</span><span class="badge" data-due-badge></span></a>
+    <button class="ibtn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+
+<main>
+<header class="band lattice"><div class="wrap">
+  <p class="crumbs"><a href="../index.html">Mechanisms</a> · <span id="series"></span></p>
+  <div class="rhead"><span id="tile"></span><div>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+  </div></div>
+  <div class="eq" id="equation"></div>
+  <div class="rhero">
+    <div>
+      <video id="vid" src="video.mp4" poster="poster.jpg" controls playsinline muted preload="metadata"></video>
+      <div class="vctl">
+        <button class="chip" type="button" id="pauseStep" aria-pressed="false" title="Stop before each step so you can predict the next arrow">Pause before each step</button>
+        <button class="chip" type="button" id="speed">Speed 1×</button>
+        <a class="textlink" href="#quizS" id="pretest" style="font-size:14px;margin-left:4px">Try the questions first</a>
+      </div>
+      <div class="legend"><span><i class="dot" style="background:var(--nu)"></i>electron source (nucleophile)</span><span><i class="dot" style="background:var(--el)"></i>electron sink (electrophile)</span><span><i class="dot" style="background:var(--acc)"></i>curly arrow = one electron pair</span></div>
+    </div>
+    <aside class="card">
+      <ol class="steps" id="steps"></ol>
+      <div class="now" aria-live="polite"><h3 id="nowH"></h3><p id="nowT"></p></div>
+    </aside>
+  </div>
+</div></header>
+
+<section class="band" id="model" hidden><div class="wrap">
+  <h2 id="mH">The key step in 3D</h2>
+  <p class="sub" id="mT"></p>
+  <div class="three">
+    <div>
+      <div id="mol" aria-label="Rotatable 3D model of the reaction path"></div>
+      <div class="ctl"><button class="btn sm" id="play" type="button">Play</button>
+        <input type="range" id="slide" min="0" max="0" value="0" aria-label="Reaction progress"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px;font-size:17px">Bond lengths along the path</h3>
+      <div class="fig"><svg id="es"></svg></div>
+      <p style="margin:10px 0 0;font-variant-numeric:tabular-nums"><b id="dR"></b></p>
+      <p class="note" id="eN"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="quizS" hidden><div class="wrap">
+  <h2>Check yourself</h2>
+  <p class="sub">Answer from memory before looking back at the video. <span class="score" id="score"></span></p>
+  <div class="quiz" id="quiz"></div>
+  <div class="qfoot"><span id="lvl"></span><a class="textlink" id="train" href="#">Practise this reaction</a><span id="trainN"></span></div>
+</div></section>
+
+<section class="band" id="varS" hidden><div class="wrap">
+  <h2>Variations</h2>
+  <p class="sub">Same activation idea, other reagents and products. Each card links to the key paper.</p>
+  <div id="scopeW" hidden><table class="stack" id="scope"><thead><tr><th>Substrate</th><th>Pathway</th><th>Stereochemistry</th></tr></thead><tbody></tbody></table></div>
+  <div class="vars" id="vars"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="card mk" id="mkC" hidden><h2 style="font-size:24px">Common mistake</h2><div id="mk"></div></div>
+  <div class="card"><h2 style="font-size:24px">Key points</h2><ol class="keys" id="keys"></ol></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="card"><p id="ref" style="margin:0"></p><p class="note" id="note3d">3D path: computed with GFN2-xTB (driven scan); orbitals in the video are cartoons.</p></div>
+  <nav class="pn" style="margin-top:18px" id="pn"></nav>
+</div></section>
+</main>
+<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Practice progress stays in this browser.</span><span>Made by <a href="https://ruzx.github.io/">Ruzal Sitdikov</a></span></div></footer>
+<script type="application/json" id="data">{"slug": "reagent_nah", "kind": "reagent", "series": "Reagents", "rank": 99, "title": "Reagent: Sodium Hydride", "subtitle": "NaH, a strong base that is (almost) never a nucleophile", "equation": "R–OH  +  NaH   →   R–O⁻Na⁺  +  H₂↑", "hook": "Why does NaH deprotonate but not attack carbon?", "steps": ["Deprotonate", "H₂ leaves"], "stages": [{"step": 1, "heading": "Hydride is the base", "text": "The hydride ion (H⁻) carries a lone pair. It takes the O–H proton; the O–H electrons stay on oxygen."}, {"step": 2, "heading": "H₂ escapes: no way back", "text": "H₂ (pKa ≈ 36) bubbles out of the flask, so the deprotonation is complete and irreversible. Left behind: sodium benzyloxide, ready for SN2 or acylation."}], "chapters": [{"t": 0.0, "name": "Intro", "stage": null}, {"t": 5.4, "name": "Deprotonate", "stage": 1}, {"t": 17.2, "name": "H₂ leaves", "stage": 2}, {"t": 26.3, "name": "Common mistake", "stage": null}, {"t": 35.27, "name": "Key points", "stage": null}, {"t": 41.73, "name": "Original papers", "stage": null}], "duration": 46.03, "quiz": [{"q": "What gas forms when NaH deprotonates an alcohol?", "options": ["H₂", "O₂", "CH₄"], "answer": 0, "why": "H⁻ + H⁺ → H₂.", "id": "reagent_nah:q:45a8029c"}, {"q": "Which reagent reduces a ketone to an alcohol?", "options": ["NaBH₄", "NaH", "NaOH"], "answer": 0, "why": "Borohydride delivers hydride from a B–H bond to the C=O carbon; NaH only removes protons.", "id": "reagent_nah:q:3ece7da2"}], "mistake": {"wrong": "NaH reduces a ketone or does SN2 on R–X, like a hydride reagent.", "right": "NaH is a base, not a hydride donor: use NaBH₄/LiAlH₄ to deliver H⁻ to carbon.", "say": "A common mistake is treating sodium hydride like sodium borohydride. Sodium hydride is a base. It removes protons; it does not reduce carbonyls."}, "takeaways": ["NaH = Na⁺ H⁻: hydride is a strong base (H₂ has pKa ≈ 36).", "It removes O–H, N–H and acidic C–H (malonates, ketones) protons; H₂ gas leaves, so the step is irreversible.", "H⁻ from NaH is a poor nucleophile (small, hard, insoluble salt): it does not reduce C=O like NaBH₄ or LiAlH₄.", "Used before Williamson ether synthesis, alkylations and acylations. Handle under N₂; it reacts with water to give H₂."], "reference": "", "doi": null, "references": ["A. W. Williamson, Phil. Mag. 1850, 37, 350 · doi:10.1080/14786445008646627 (alkoxide + alkyl iodide; NaH is today's way to make the alkoxide)"], "variations": [], "scope": [], "paths": [], "mb": 2.0, "symbol": "NaH", "group": 5, "num": 13, "prev": {"slug": "cuaac", "title": "CuAAC Click Reaction"}, "next": null}</script>
+<script src="../assets/reaction.js"></script>
+</body>
+</html>

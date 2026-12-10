@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aldol Condensation · mechanism · Arrow by Arrow</title>
+<meta name="description" content="Base-catalysed: two aldehydes → an α,β-unsaturated aldehyde">
+<meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arrow by Arrow">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/data.js"></script>
+<script src="../assets/srs.js"></script>
+<script src="../assets/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt=""><span>Arrow by Arrow</span></a>
+  <nav class="nav">
+    <a href="https://ruzx.github.io/" title="Ruzal Sitdikov · main website"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Ruzal Sitdikov</span></a>
+    <a href="../index.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l3.6 2.1M8.4 14.7l3.6 2.1"/></svg><span class="lbl">Mechanisms</span></a>
+    <a href="../review.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Practice</span><span class="badge" data-due-badge></span></a>
+    <button class="ibtn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+
+<main>
+<header class="band lattice"><div class="wrap">
+  <p class="crumbs"><a href="../index.html">Mechanisms</a> · <span id="series"></span></p>
+  <div class="rhead"><span id="tile"></span><div>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+  </div></div>
+  <div class="eq" id="equation"></div>
+  <div class="rhero">
+    <div>
+      <video id="vid" src="video.mp4" poster="poster.jpg" controls playsinline muted preload="metadata"></video>
+      <div class="vctl">
+        <button class="chip" type="button" id="pauseStep" aria-pressed="false" title="Stop before each step so you can predict the next arrow">Pause before each step</button>
+        <button class="chip" type="button" id="speed">Speed 1×</button>
+        <a class="textlink" href="#quizS" id="pretest" style="font-size:14px;margin-left:4px">Try the questions first</a>
+      </div>
+      <div class="legend"><span><i class="dot" style="background:var(--nu)"></i>electron source (nucleophile)</span><span><i class="dot" style="background:var(--el)"></i>electron sink (electrophile)</span><span><i class="dot" style="background:var(--acc)"></i>curly arrow = one electron pair</span></div>
+    </div>
+    <aside class="card">
+      <ol class="steps" id="steps"></ol>
+      <div class="now" aria-live="polite"><h3 id="nowH"></h3><p id="nowT"></p></div>
+    </aside>
+  </div>
+</div></header>
+
+<section class="band" id="model" hidden><div class="wrap">
+  <h2 id="mH">The key step in 3D</h2>
+  <p class="sub" id="mT"></p>
+  <div class="three">
+    <div>
+      <div id="mol" aria-label="Rotatable 3D model of the reaction path"></div>
+      <div class="ctl"><button class="btn sm" id="play" type="button">Play</button>
+        <input type="range" id="slide" min="0" max="0" value="0" aria-label="Reaction progress"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px;font-size:17px">Bond lengths along the path</h3>
+      <div class="fig"><svg id="es"></svg></div>
+      <p style="margin:10px 0 0;font-variant-numeric:tabular-nums"><b id="dR"></b></p>
+      <p class="note" id="eN"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="quizS" hidden><div class="wrap">
+  <h2>Check yourself</h2>
+  <p class="sub">Answer from memory before looking back at the video. <span class="score" id="score"></span></p>
+  <div class="quiz" id="quiz"></div>
+  <div class="qfoot"><span id="lvl"></span><a class="textlink" id="train" href="#">Practise this reaction</a><span id="trainN"></span></div>
+</div></section>
+
+<section class="band" id="varS" hidden><div class="wrap">
+  <h2>Variations</h2>
+  <p class="sub">Same activation idea, other reagents and products. Each card links to the key paper.</p>
+  <div id="scopeW" hidden><table class="stack" id="scope"><thead><tr><th>Substrate</th><th>Pathway</th><th>Stereochemistry</th></tr></thead><tbody></tbody></table></div>
+  <div class="vars" id="vars"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="card mk" id="mkC" hidden><h2 style="font-size:24px">Common mistake</h2><div id="mk"></div></div>
+  <div class="card"><h2 style="font-size:24px">Key points</h2><ol class="keys" id="keys"></ol></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="card"><p id="ref" style="margin:0"></p><p class="note" id="note3d">3D path: computed with GFN2-xTB (driven scan); orbitals in the video are cartoons.</p></div>
+  <nav class="pn" style="margin-top:18px" id="pn"></nav>
+</div></section>
+</main>
+<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Practice progress stays in this browser.</span><span>Made by <a href="https://ruzx.github.io/">Ruzal Sitdikov</a></span></div></footer>
+<script type="application/json" id="data">{"slug": "aldol", "kind": "mechanism", "series": "Carbonyl chemistry", "rank": 99, "title": "Aldol Condensation", "subtitle": "Base-catalysed: two aldehydes → an α,β-unsaturated aldehyde", "equation": "2 CH₃CHO   →   CH₃CH=CHCHO  +  H₂O      [NaOH, Δ]", "hook": "How do two small aldehydes become one bigger molecule?", "steps": ["Enolate", "C–C bond", "Protonation", "Enolisation", "E1cB", "Product"], "stages": [{"step": 1, "heading": "Enolate formation", "text": "Hydroxide removes an acidic α-hydrogen. The C–H electrons form the C=C, and the C=O π electrons move onto oxygen."}, {"step": 2, "heading": "C–C bond formation", "text": "The enolate's nucleophilic α-carbon attacks the carbonyl carbon of a second aldehyde."}, {"step": 3, "heading": "Protonation", "text": "The alkoxide takes a proton from water. This gives the aldol (β-hydroxy aldehyde) and regenerates hydroxide."}, {"step": 4, "heading": "Second enolisation", "text": "On heating, hydroxide removes the remaining α-hydrogen of the aldol. This step is the start of the condensation."}, {"step": 5, "heading": "E1cB elimination", "text": "The enolate pushes out hydroxide from the β-carbon. This forms the conjugated C=C of the enal."}, {"step": 6, "heading": "(E)-Crotonaldehyde", "text": "An α,β-unsaturated aldehyde, E-configured and conjugated. Overall: 2 CH₃CHO → CH₃CH=CHCHO + H₂O."}], "chapters": [{"t": 0.0, "name": "Intro", "stage": null}, {"t": 2.2, "name": "Enolate", "stage": 1}, {"t": 7.0, "name": "C–C bond", "stage": 2}, {"t": 14.5, "name": "Protonation", "stage": 3}, {"t": 18.93, "name": "Enolisation", "stage": 4}, {"t": 23.43, "name": "E1cB", "stage": 5}, {"t": 28.43, "name": "Product", "stage": 6}, {"t": 29.93, "name": "Common mistake", "stage": null}, {"t": 34.73, "name": "Key points", "stage": null}, {"t": 38.03, "name": "Original papers", "stage": null}], "duration": 42.33, "quiz": [{"q": "Which hydrogen does hydroxide remove first?", "options": ["An α-hydrogen (next to C=O)", "The aldehyde C–H", "An O–H of water"], "answer": 0, "why": "The α-C–H is acidic (pKa ≈ 17) because the enolate is stabilised by the C=O.", "id": "aldol:q:0cbeeb87"}, {"q": "What is the product of the addition step?", "options": ["A β-hydroxy aldehyde (the aldol)", "An α,β-unsaturated aldehyde", "A carboxylic acid"], "answer": 0, "why": "The enolate adds to C=O; after protonation you get 3-hydroxybutanal, the 'ald-ol'.", "id": "aldol:q:6bed35f7"}, {"q": "How is water lost on heating?", "options": ["E1cB via the enolate", "E2 with hydroxide as base on the OH group", "E1 via a carbocation"], "answer": 0, "why": "Under basic conditions the enolate pushes out HO⁻ from the β-carbon: E1cB.", "id": "aldol:q:3f4b1544"}, {"q": "Why is the (E)-enal formed?", "options": ["It is conjugated and less crowded, so more stable", "Hydroxide only attacks from one side", "The Z isomer cannot exist"], "answer": 0, "why": "The condensation is reversible enough to give the thermodynamic, conjugated E product.", "id": "aldol:q:19eb428a"}], "mistake": {"wrong": "Hydroxide attacks the C=O carbon, as in hydration, to start the aldol.", "right": "Hydroxide removes an α-hydrogen. The enolate is the nucleophile; the second aldehyde's C=O carbon is the electrophile.", "say": "A common mistake: letting hydroxide attack the carbonyl. In the aldol, hydroxide is the base that makes the enolate."}, "takeaways": ["Hydroxide makes a nucleophilic enolate from the α-C–H (pK_a ≈ 17).", "The enolate adds to a second C=O and gives a β-hydroxy carbonyl (the aldol).", "On heating, E1cB loses HO⁻ to give the conjugated (E)-enal.", "Base is regenerated, so the reaction is base-catalysed."], "reference": "A. Wurtz, Bull. Soc. Chim. Paris 1872, 17, 436", "doi": null, "references": ["A. Wurtz, Bull. Soc. Chim. Paris 1872, 17, 436 (discovery of the aldol)", "A. Wurtz, J. Prakt. Chem. 1872, 5, 457 · doi:10.1002/prac.18720050148", "A. Borodin, Ber. Dtsch. Chem. Ges. 1873, 6, 982 (independent discovery)"], "variations": [], "scope": [], "paths": [], "mb": 2.5, "symbol": "Ald", "group": 2, "num": 10, "prev": {"slug": "williamson", "title": "Williamson Ether Synthesis"}, "next": {"slug": "suzuki", "title": "Suzuki–Miyaura Coupling"}}</script>
+<script src="../assets/reaction.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mitsunobu Reaction · mechanism · Arrow by Arrow</title>
+<meta name="description" content="Alcohol + acid → ester with inversion, using PPh₃ and DEAD">
+<meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arrow by Arrow">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/data.js"></script>
+<script src="../assets/srs.js"></script>
+<script src="../assets/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt=""><span>Arrow by Arrow</span></a>
+  <nav class="nav">
+    <a href="https://ruzx.github.io/" title="Ruzal Sitdikov · main website"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Ruzal Sitdikov</span></a>
+    <a href="../index.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l3.6 2.1M8.4 14.7l3.6 2.1"/></svg><span class="lbl">Mechanisms</span></a>
+    <a href="../review.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Practice</span><span class="badge" data-due-badge></span></a>
+    <button class="ibtn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+
+<main>
+<header class="band lattice"><div class="wrap">
+  <p class="crumbs"><a href="../index.html">Mechanisms</a> · <span id="series"></span></p>
+  <div class="rhead"><span id="tile"></span><div>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+  </div></div>
+  <div class="eq" id="equation"></div>
+  <div class="rhero">
+    <div>
+      <video id="vid" src="video.mp4" poster="poster.jpg" controls playsinline muted preload="metadata"></video>
+      <div class="vctl">
+        <button class="chip" type="button" id="pauseStep" aria-pressed="false" title="Stop before each step so you can predict the next arrow">Pause before each step</button>
+        <button class="chip" type="button" id="speed">Speed 1×</button>
+        <a class="textlink" href="#quizS" id="pretest" style="font-size:14px;margin-left:4px">Try the questions first</a>
+      </div>
+      <div class="legend"><span><i class="dot" style="background:var(--nu)"></i>electron source (nucleophile)</span><span><i class="dot" style="background:var(--el)"></i>electron sink (electrophile)</span><span><i class="dot" style="background:var(--acc)"></i>curly arrow = one electron pair</span></div>
+    </div>
+    <aside class="card">
+      <ol class="steps" id="steps"></ol>
+      <div class="now" aria-live="polite"><h3 id="nowH"></h3><p id="nowT"></p></div>
+    </aside>
+  </div>
+</div></header>
+
+<section class="band" id="model" hidden><div class="wrap">
+  <h2 id="mH">The key step in 3D</h2>
+  <p class="sub" id="mT"></p>
+  <div class="three">
+    <div>
+      <div id="mol" aria-label="Rotatable 3D model of the reaction path"></div>
+      <div class="ctl"><button class="btn sm" id="play" type="button">Play</button>
+        <input type="range" id="slide" min="0" max="0" value="0" aria-label="Reaction progress"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px;font-size:17px">Bond lengths along the path</h3>
+      <div class="fig"><svg id="es"></svg></div>
+      <p style="margin:10px 0 0;font-variant-numeric:tabular-nums"><b id="dR"></b></p>
+      <p class="note" id="eN"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="quizS" hidden><div class="wrap">
+  <h2>Check yourself</h2>
+  <p class="sub">Answer from memory before looking back at the video. <span class="score" id="score"></span></p>
+  <div class="quiz" id="quiz"></div>
+  <div class="qfoot"><span id="lvl"></span><a class="textlink" id="train" href="#">Practise this reaction</a><span id="trainN"></span></div>
+</div></section>
+
+<section class="band" id="varS" hidden><div class="wrap">
+  <h2>Variations</h2>
+  <p class="sub">Same activation idea, other reagents and products. Each card links to the key paper.</p>
+  <div id="scopeW" hidden><table class="stack" id="scope"><thead><tr><th>Substrate</th><th>Pathway</th><th>Stereochemistry</th></tr></thead><tbody></tbody></table></div>
+  <div class="vars" id="vars"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="card mk" id="mkC" hidden><h2 style="font-size:24px">Common mistake</h2><div id="mk"></div></div>
+  <div class="card"><h2 style="font-size:24px">Key points</h2><ol class="keys" id="keys"></ol></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="card"><p id="ref" style="margin:0"></p><p class="note" id="note3d">3D path: computed with GFN2-xTB (driven scan); orbitals in the video are cartoons.</p></div>
+  <nav class="pn" style="margin-top:18px" id="pn"></nav>
+</div></section>
+</main>
+<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Practice progress stays in this browser.</span><span>Made by <a href="https://ruzx.github.io/">Ruzal Sitdikov</a></span></div></footer>
+<script type="application/json" id="data">{"slug": "mitsunobu", "kind": "mechanism", "series": "Substitution (SN1 / SN2)", "rank": 99, "title": "Mitsunobu Reaction", "subtitle": "Alcohol + acid → ester with inversion, using PPh₃ and DEAD", "equation": "R–OH  +  R′CO₂H   →   R′CO₂–R     [PPh₃, DEAD]", "hook": "How do you make an ester AND invert the stereocentre?", "steps": ["Activate PPh₃", "Deprotonate acid", "O–P bond", "SN2 at carbon", "Product"], "stages": [{"step": 1, "heading": "PPh₃ adds to DEAD", "text": "The phosphorus lone pair attacks one N of the N=N bond. The π electrons move to the other N, which becomes negative (stabilised by its ester)."}, {"step": 2, "heading": "Betaine takes the acid proton", "text": "The P⁺/N⁻ betaine is a strong base. Its N⁻ removes the O–H proton of the carboxylic acid (pKa < 11 is needed)."}, {"step": 3, "heading": "Alcohol attacks P⁺", "text": "The alcohol oxygen attacks the phosphonium. The P–N bond breaks and the hydrazide nitrogen keeps the electron pair."}, {"step": 3, "heading": "Proton transfer", "text": "The hydrazide N⁻ takes the O–H proton. DEAD has now become the reduced hydrazine, E–NH–NH–E."}, {"step": 4, "heading": "SN2 at carbon", "text": "The carboxylate attacks carbon from the back side. The C–O bond breaks and Ph₃P=O leaves: the strong P=O bond drives the reaction."}, {"step": 5, "heading": "Ester, inverted", "text": "The new C–O bond is on the opposite face: the stereocentre is inverted. By-products: Ph₃P=O and the hydrazine (often hard to remove)."}], "chapters": [{"t": 0.0, "name": "Intro", "stage": null}, {"t": 8.73, "name": "Activate PPh₃", "stage": 1}, {"t": 19.53, "name": "Deprotonate acid", "stage": 2}, {"t": 29.3, "name": "O–P bond", "stage": 3}, {"t": 42.6, "name": "SN2 at carbon", "stage": 5}, {"t": 55.9, "name": "Product", "stage": 6}, {"t": 60.97, "name": "Common mistake", "stage": null}, {"t": 69.1, "name": "Key points", "stage": null}, {"t": 75.37, "name": "Original papers", "stage": null}], "duration": 79.67, "quiz": [{"q": "Where does the alcohol oxygen end up?", "options": ["In Ph₃P=O", "In the ester", "In the hydrazine"], "answer": 0, "why": "The alcohol O binds to P; the carboxylate O makes the new C–O bond.", "id": "mitsunobu:q:ac885d8a"}, {"q": "What happens at the alcohol's stereocentre?", "options": ["Inversion", "Retention", "Racemisation"], "answer": 0, "why": "The C–O bond is formed by SN2 with the carboxylate.", "id": "mitsunobu:q:9c703777"}, {"q": "What is reduced in the reaction?", "options": ["DEAD (N=N → NH–NH)", "PPh₃", "The alcohol"], "answer": 0, "why": "PPh₃ is oxidised to Ph₃P=O, DEAD is reduced to the hydrazine.", "id": "mitsunobu:q:56e3ca30"}], "mistake": {"wrong": "The alcohol oxygen ends up in the ester (as in Fischer esterification), so the configuration is kept.", "right": "In the Mitsunobu reaction the alcohol O goes to phosphorus; the ester O comes from the acid, so the carbon is inverted.", "say": "A common mistake is keeping the alcohol oxygen in the ester. Here the alcohol oxygen ends up on phosphorus, and the carbon is inverted."}, "takeaways": ["PPh₃ + DEAD form a betaine that deprotonates the acid (pronucleophile pKa below ~11–13).", "The alcohol oxygen ends up on phosphorus: OH becomes the excellent leaving group Ph₃P=O.", "The carboxylate does SN2 at carbon, so the stereocentre is cleanly inverted.", "DEAD is reduced (to the hydrazine) and PPh₃ is oxidised (to Ph₃P=O): a redox condensation, like Appel."], "reference": "O. Mitsunobu, M. Yamada, Bull. Chem. Soc. Jpn. 1967, 40, 2380 · doi:10.1246/bcsj.40.2380", "doi": "10.1246/bcsj.40.2380", "references": ["O. Mitsunobu, M. Yamada, Bull. Chem. Soc. Jpn. 1967, 40, 2380 · doi:10.1246/bcsj.40.2380 (first report)", "O. Mitsunobu, Synthesis 1981, 1 · doi:10.1055/s-1981-29317 (review)", "K. C. K. Swamy, N. N. B. Kumar, E. Balaraman, K. V. P. P. Kumar, Chem. Rev. 2009, 109, 2551 · doi:10.1021/cr800278z (review)", "D. L. Hughes, R. A. Reamer, J. J. Bergan, E. J. J. Grabowski, J. Am. Chem. Soc. 1988, 110, 6487 · doi:10.1021/ja00227a032 (mechanism)", "D. Camp, I. D. Jenkins, J. Org. Chem. 1989, 54, 3045 · doi:10.1021/jo00274a016 (mechanism: phosphoranes, oxyphosphonium salts)"], "variations": [{"name": "DIAD instead of DEAD", "reagents": "PPh₃, DIAD", "product": "same", "note": "safer, more common today", "ref": "Swamy et al., Chem. Rev. 2009", "doi": "10.1021/cr800278z"}, {"name": "Fukuyama–Mitsunobu", "reagents": "nosyl amide, PPh₃, DEAD", "product": "secondary amines", "note": "N-nucleophile, then remove Ns", "ref": "Swamy et al., Chem. Rev. 2009", "doi": "10.1021/cr800278z"}], "scope": [["Primary, secondary alcohol", "SN2", "clean inversion"], ["Tertiary alcohol", "usually fails", "—"], ["Nucleophile pKa < ~11–13", "acids, phenols, imides, HN₃, thiols", "pKa too high: the betaine attacks instead"]], "paths": [], "mb": 2.5, "symbol": "Mi", "group": 1, "num": 8, "prev": {"slug": "finkelstein", "title": "Finkelstein Reaction"}, "next": {"slug": "williamson", "title": "Williamson Ether Synthesis"}}</script>
+<script src="../assets/reaction.js"></script>
+</body>
+</html>

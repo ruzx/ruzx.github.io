@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E1 Elimination · mechanism · Arrow by Arrow</title>
+<meta name="description" content="Two steps: the leaving group leaves first, then a β-proton is lost">
+<meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arrow by Arrow">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/data.js"></script>
+<script src="../assets/srs.js"></script>
+<script src="../assets/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt=""><span>Arrow by Arrow</span></a>
+  <nav class="nav">
+    <a href="https://ruzx.github.io/" title="Ruzal Sitdikov · main website"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Ruzal Sitdikov</span></a>
+    <a href="../index.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l3.6 2.1M8.4 14.7l3.6 2.1"/></svg><span class="lbl">Mechanisms</span></a>
+    <a href="../review.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Practice</span><span class="badge" data-due-badge></span></a>
+    <button class="ibtn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+
+<main>
+<header class="band lattice"><div class="wrap">
+  <p class="crumbs"><a href="../index.html">Mechanisms</a> · <span id="series"></span></p>
+  <div class="rhead"><span id="tile"></span><div>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+  </div></div>
+  <div class="eq" id="equation"></div>
+  <div class="rhero">
+    <div>
+      <video id="vid" src="video.mp4" poster="poster.jpg" controls playsinline muted preload="metadata"></video>
+      <div class="vctl">
+        <button class="chip" type="button" id="pauseStep" aria-pressed="false" title="Stop before each step so you can predict the next arrow">Pause before each step</button>
+        <button class="chip" type="button" id="speed">Speed 1×</button>
+        <a class="textlink" href="#quizS" id="pretest" style="font-size:14px;margin-left:4px">Try the questions first</a>
+      </div>
+      <div class="legend"><span><i class="dot" style="background:var(--nu)"></i>electron source (nucleophile)</span><span><i class="dot" style="background:var(--el)"></i>electron sink (electrophile)</span><span><i class="dot" style="background:var(--acc)"></i>curly arrow = one electron pair</span></div>
+    </div>
+    <aside class="card">
+      <ol class="steps" id="steps"></ol>
+      <div class="now" aria-live="polite"><h3 id="nowH"></h3><p id="nowT"></p></div>
+    </aside>
+  </div>
+</div></header>
+
+<section class="band" id="model" hidden><div class="wrap">
+  <h2 id="mH">The key step in 3D</h2>
+  <p class="sub" id="mT"></p>
+  <div class="three">
+    <div>
+      <div id="mol" aria-label="Rotatable 3D model of the reaction path"></div>
+      <div class="ctl"><button class="btn sm" id="play" type="button">Play</button>
+        <input type="range" id="slide" min="0" max="0" value="0" aria-label="Reaction progress"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px;font-size:17px">Bond lengths along the path</h3>
+      <div class="fig"><svg id="es"></svg></div>
+      <p style="margin:10px 0 0;font-variant-numeric:tabular-nums"><b id="dR"></b></p>
+      <p class="note" id="eN"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="quizS" hidden><div class="wrap">
+  <h2>Check yourself</h2>
+  <p class="sub">Answer from memory before looking back at the video. <span class="score" id="score"></span></p>
+  <div class="quiz" id="quiz"></div>
+  <div class="qfoot"><span id="lvl"></span><a class="textlink" id="train" href="#">Practise this reaction</a><span id="trainN"></span></div>
+</div></section>
+
+<section class="band" id="varS" hidden><div class="wrap">
+  <h2>Variations</h2>
+  <p class="sub">Same activation idea, other reagents and products. Each card links to the key paper.</p>
+  <div id="scopeW" hidden><table class="stack" id="scope"><thead><tr><th>Substrate</th><th>Pathway</th><th>Stereochemistry</th></tr></thead><tbody></tbody></table></div>
+  <div class="vars" id="vars"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="card mk" id="mkC" hidden><h2 style="font-size:24px">Common mistake</h2><div id="mk"></div></div>
+  <div class="card"><h2 style="font-size:24px">Key points</h2><ol class="keys" id="keys"></ol></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="card"><p id="ref" style="margin:0"></p><p class="note" id="note3d">3D path: computed with GFN2-xTB (driven scan); orbitals in the video are cartoons.</p></div>
+  <nav class="pn" style="margin-top:18px" id="pn"></nav>
+</div></section>
+</main>
+<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Practice progress stays in this browser.</span><span>Made by <a href="https://ruzx.github.io/">Ruzal Sitdikov</a></span></div></footer>
+<script type="application/json" id="data">{"slug": "e1", "kind": "mechanism", "series": "Basics: curly arrows, substitution, elimination", "rank": 4, "title": "E1 Elimination", "subtitle": "Two steps: the leaving group leaves first, then a β-proton is lost", "equation": "(CH₃)₂CBrCH₂CH₃   →   (CH₃)₂C=CHCH₃  +  HBr", "hook": "How does a carbocation turn into an alkene?", "steps": ["Ionisation", "Lose β-H", "Alkene"], "stages": [{"step": 1, "heading": "Ionisation (slow)", "text": "As in SN1, the C–Br bond breaks first and bromide leaves with both electrons. This slow step sets the rate: rate = k[R–X]."}, {"step": 2, "heading": "Loss of a β-proton", "text": "Water removes an H from a carbon NEXT to C⁺. The C–H electrons swing into the empty p orbital and become the C=C π bond."}, {"step": 3, "heading": "2-Methylbut-2-ene", "text": "The more substituted (Zaitsev) alkene is the main product. Losing an H from a CH₃ instead gives some 2-methylbut-1-ene."}], "chapters": [{"t": 0.0, "name": "Intro", "stage": null}, {"t": 5.4, "name": "Ionisation", "stage": 1}, {"t": 15.93, "name": "Lose β-H", "stage": 2}, {"t": 28.73, "name": "Alkene", "stage": 3}, {"t": 35.87, "name": "Common mistake", "stage": null}, {"t": 43.3, "name": "Key points", "stage": null}, {"t": 48.8, "name": "Original papers", "stage": null}], "duration": 53.1, "quiz": [{"q": "Which step of E1 is rate-determining?", "options": ["Ionisation (C–Br breaks)", "Loss of the β-H", "Both together"], "answer": 0, "why": "Forming the carbocation is the slow step; deprotonation is fast.", "id": "e1:q:588402fa"}, {"q": "Main product from 2-bromo-2-methylbutane (E1)?", "options": ["2-methylbut-2-ene", "2-methylbut-1-ene", "3-methylbut-1-ene"], "answer": 0, "why": "Zaitsev: the trisubstituted alkene is the more stable one.", "id": "e1:q:199df3a0"}, {"q": "What does E1 share with SN1?", "options": ["The carbocation intermediate", "A concerted transition state", "Backside attack"], "answer": 0, "why": "Both start with ionisation, so they often compete.", "id": "e1:q:fbfcce04"}], "mistake": {"wrong": "Drawing the base attacking the C⁺ carbon (that is SN1), or removing an H from C⁺ itself.", "right": "For E1 the base removes an H on a carbon NEXT to C⁺; the arrow from that C–H bond goes to the C–C⁺ bond.", "say": "A common mistake is attacking the carbocation carbon. For elimination, the base takes a hydrogen from the next carbon."}, "takeaways": ["Step 1 (ionisation) is slow and rate-determining: rate = k[R–X], unimolecular (E1).", "A weak base (water, alcohol) removes a β-H from the carbocation; its C–H electrons form the π bond.", "The more substituted alkene (Zaitsev) is the major product; carbocations may also rearrange first.", "E1 competes with SN1 (same carbocation); heat favours E1."], "reference": "E. D. Hughes, C. K. Ingold, A. D. Scott, J. Chem. Soc. 1937, 1271 · doi:10.1039/JR9370001271", "doi": "10.1039/JR9370001271", "references": ["E. D. Hughes, C. K. Ingold, J. Chem. Soc. 1935, 244 · doi:10.1039/JR9350000244 (E1 and E2 named)", "E. D. Hughes, C. K. Ingold, A. D. Scott, J. Chem. Soc. 1937, 1271 · doi:10.1039/JR9370001271 (unimolecular olefin formation)"], "variations": [], "scope": [], "paths": [], "mb": 2.4, "symbol": "E1", "group": 0, "num": 5, "prev": {"slug": "e2", "title": "E2 Elimination"}, "next": {"slug": "appel", "title": "Appel Reaction"}}</script>
+<script src="../assets/reaction.js"></script>
+</body>
+</html>

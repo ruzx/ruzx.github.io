@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CuAAC Click Reaction · mechanism · Arrow by Arrow</title>
+<meta name="description" content="Copper(I)-catalysed azide–alkyne cycloaddition: the 1,4-triazole, every time">
+<meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arrow by Arrow">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/data.js"></script>
+<script src="../assets/srs.js"></script>
+<script src="../assets/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt=""><span>Arrow by Arrow</span></a>
+  <nav class="nav">
+    <a href="https://ruzx.github.io/" title="Ruzal Sitdikov · main website"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Ruzal Sitdikov</span></a>
+    <a href="../index.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l3.6 2.1M8.4 14.7l3.6 2.1"/></svg><span class="lbl">Mechanisms</span></a>
+    <a href="../review.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Practice</span><span class="badge" data-due-badge></span></a>
+    <button class="ibtn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+
+<main>
+<header class="band lattice"><div class="wrap">
+  <p class="crumbs"><a href="../index.html">Mechanisms</a> · <span id="series"></span></p>
+  <div class="rhead"><span id="tile"></span><div>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+  </div></div>
+  <div class="eq" id="equation"></div>
+  <div class="rhero">
+    <div>
+      <video id="vid" src="video.mp4" poster="poster.jpg" controls playsinline muted preload="metadata"></video>
+      <div class="vctl">
+        <button class="chip" type="button" id="pauseStep" aria-pressed="false" title="Stop before each step so you can predict the next arrow">Pause before each step</button>
+        <button class="chip" type="button" id="speed">Speed 1×</button>
+        <a class="textlink" href="#quizS" id="pretest" style="font-size:14px;margin-left:4px">Try the questions first</a>
+      </div>
+      <div class="legend"><span><i class="dot" style="background:var(--nu)"></i>electron source (nucleophile)</span><span><i class="dot" style="background:var(--el)"></i>electron sink (electrophile)</span><span><i class="dot" style="background:var(--acc)"></i>curly arrow = one electron pair</span></div>
+    </div>
+    <aside class="card">
+      <ol class="steps" id="steps"></ol>
+      <div class="now" aria-live="polite"><h3 id="nowH"></h3><p id="nowT"></p></div>
+    </aside>
+  </div>
+</div></header>
+
+<section class="band" id="model" hidden><div class="wrap">
+  <h2 id="mH">The key step in 3D</h2>
+  <p class="sub" id="mT"></p>
+  <div class="three">
+    <div>
+      <div id="mol" aria-label="Rotatable 3D model of the reaction path"></div>
+      <div class="ctl"><button class="btn sm" id="play" type="button">Play</button>
+        <input type="range" id="slide" min="0" max="0" value="0" aria-label="Reaction progress"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px;font-size:17px">Bond lengths along the path</h3>
+      <div class="fig"><svg id="es"></svg></div>
+      <p style="margin:10px 0 0;font-variant-numeric:tabular-nums"><b id="dR"></b></p>
+      <p class="note" id="eN"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="quizS" hidden><div class="wrap">
+  <h2>Check yourself</h2>
+  <p class="sub">Answer from memory before looking back at the video. <span class="score" id="score"></span></p>
+  <div class="quiz" id="quiz"></div>
+  <div class="qfoot"><span id="lvl"></span><a class="textlink" id="train" href="#">Practise this reaction</a><span id="trainN"></span></div>
+</div></section>
+
+<section class="band" id="varS" hidden><div class="wrap">
+  <h2>Variations</h2>
+  <p class="sub">Same activation idea, other reagents and products. Each card links to the key paper.</p>
+  <div id="scopeW" hidden><table class="stack" id="scope"><thead><tr><th>Substrate</th><th>Pathway</th><th>Stereochemistry</th></tr></thead><tbody></tbody></table></div>
+  <div class="vars" id="vars"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="card mk" id="mkC" hidden><h2 style="font-size:24px">Common mistake</h2><div id="mk"></div></div>
+  <div class="card"><h2 style="font-size:24px">Key points</h2><ol class="keys" id="keys"></ol></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="card"><p id="ref" style="margin:0"></p><p class="note" id="note3d">3D path: computed with GFN2-xTB (driven scan); orbitals in the video are cartoons.</p></div>
+  <nav class="pn" style="margin-top:18px" id="pn"></nav>
+</div></section>
+</main>
+<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Practice progress stays in this browser.</span><span>Made by <a href="https://ruzx.github.io/">Ruzal Sitdikov</a></span></div></footer>
+<script type="application/json" id="data">{"slug": "cuaac", "kind": "mechanism", "series": "Click chemistry & cycloadditions", "rank": 99, "title": "CuAAC Click Reaction", "subtitle": "Copper(I)-catalysed azide–alkyne cycloaddition: the 1,4-triazole, every time", "equation": "phenylacetylene  +  Bn–N₃   →   1-benzyl-4-phenyl-1,2,3-triazole      [CuSO₄ + Na ascorbate, H₂O/tBuOH, rt]", "hook": "Why does copper make the azide–alkyne reaction fast and give only one isomer?", "steps": ["Cu acetylide", "Azide binds Cu", "First C–N bond", "Ring contraction", "Protonation", "Triazole"], "stages": [{"step": 1, "heading": "Copper acetylide", "text": "Cu(I) binds the alkyne and makes its C–H more acidic. A base removes the proton; the C–H electrons now hold Cu: a copper acetylide."}, {"step": 2, "heading": "Azide binds copper", "text": "The azide coordinates to copper through its substituted nitrogen (N1). This holds it next to the acetylide."}, {"step": 3, "heading": "First C–N bond", "text": "The terminal azide nitrogen (N3) attacks the β-carbon of the acetylide (C4). The C–C π electrons move onto copper, and N1=N2 electrons move onto N1: a six-membered copper ring."}, {"step": 4, "heading": "Ring contraction", "text": "The six-membered copper ring contracts: the Cu–N1 electrons form the N1–C5 bond and the Cu=C5 π electrons return to copper. The triazole ring is closed."}, {"step": 5, "heading": "Protonation", "text": "Et₃NH⁺ (or water) protonates the C–Cu bond. The triazole is released and Cu(I) goes back into the cycle."}, {"step": 6, "heading": "1,4-Disubstituted 1,2,3-triazole", "text": "Only the 1,4-isomer forms, at room temperature, in water, in high yield. The thermal Huisgen reaction needs heat and gives a 1,4/1,5 mixture."}], "chapters": [{"t": 0.0, "name": "Intro", "stage": null}, {"t": 2.4, "name": "Cu acetylide", "stage": 1}, {"t": 9.5, "name": "Azide binds Cu", "stage": 2}, {"t": 15.5, "name": "First C–N bond", "stage": 3}, {"t": 26.0, "name": "Ring contraction", "stage": 4}, {"t": 33.0, "name": "Protonation", "stage": 5}, {"t": 39.8, "name": "Triazole", "stage": 6}, {"t": 42.8, "name": "Common mistake", "stage": null}, {"t": 47.6, "name": "Key points", "stage": null}, {"t": 52.4, "name": "Original papers", "stage": null}], "duration": 56.7, "quiz": [{"q": "Which isomer does the CuAAC reaction give?", "options": ["1,4-disubstituted 1,2,3-triazole", "1,5-disubstituted 1,2,3-triazole", "A 1:1 mixture of 1,4 and 1,5"], "answer": 0, "why": "The copper acetylide carbon ends up bonded to N1, which places the alkyne substituent at C4. (Ru catalysts give the 1,5-isomer.)", "id": "cuaac:q:b4b25d2c"}, {"q": "Why do internal alkynes (R–C≡C–R) not react in CuAAC?", "options": ["They cannot form a copper acetylide", "They are too electron-rich", "They are not soluble in water"], "answer": 0, "why": "The terminal C–H is replaced by C–Cu; without it there is no copper acetylide.", "id": "cuaac:q:a148c8f6"}, {"q": "Which azide nitrogen forms the first C–N bond?", "options": ["N3, the terminal nitrogen", "N1, the nitrogen carrying R", "N2, the central nitrogen"], "answer": 0, "why": "N1 binds copper; the terminal N3 attacks the β-carbon (C4) of the acetylide.", "id": "cuaac:q:4359b637"}, {"q": "Why is SPAAC (strained cyclooctyne) used in living cells instead of CuAAC?", "options": ["Copper is toxic to cells", "Azides do not exist in cells", "CuAAC needs high temperature"], "answer": 0, "why": "Ring strain makes the alkyne reactive enough without copper (Bertozzi).", "id": "cuaac:q:9dbe6506"}], "mistake": {"wrong": "Drawing it as a one-step, concerted [3+2] cycloaddition like the thermal Huisgen reaction.", "right": "With copper the reaction is stepwise: Cu acetylide → azide binds Cu → first C–N bond (N3 to C4) → ring contraction → protonation.", "say": "A common mistake is to draw the copper reaction as one concerted cycloaddition. With copper it goes step by step, through a copper acetylide and a copper ring."}, "takeaways": ["Click chemistry (Sharpless 2001): simple, high-yielding, modular reactions that work in water and air. Nobel Prize 2022 (Bertozzi, Meldal, Sharpless).", "Copper(I) turns the slow thermal Huisgen 1,3-dipolar cycloaddition into a stepwise reaction that is about 10⁷ times faster.", "Only terminal alkynes react: the C–H must be replaced by Cu (copper acetylide).", "Regioselective: only the 1,4-disubstituted 1,2,3-triazole forms (thermal Huisgen gives 1,4 + 1,5).", "Two copper atoms take part (Worrell, Malik, Fokin 2013); one is drawn here for clarity.", "In living cells copper is toxic, so Bertozzi used strained cyclooctynes instead (SPAAC, copper-free click)."], "reference": "V. V. Rostovtsev, L. G. Green, V. V. Fokin, K. B. Sharpless, Angew. Chem. Int. Ed. 2002, 41, 2596 · doi:10.1002/1521-3773(20020715)41:14<2596::AID-ANIE2596>3.0.CO;2-4", "doi": "10.1002/1521-3773(20020715)41:14<2596::AID-ANIE2596>3.0.CO;2-4", "references": ["V. V. Rostovtsev, L. G. Green, V. V. Fokin, K. B. Sharpless, Angew. Chem. Int. Ed. 2002, 41, 2596 · doi:10.1002/1521-3773(20020715)41:14<2596::AID-ANIE2596>3.0.CO;2-4 (CuAAC)", "C. W. Tornøe, C. Christensen, M. Meldal, J. Org. Chem. 2002, 67, 3057 · doi:10.1021/jo011148j (CuAAC on solid phase, independently)", "F. Himo et al., J. Am. Chem. Soc. 2005, 127, 210 · doi:10.1021/ja0471525 (stepwise mechanism, DFT)", "B. T. Worrell, J. A. Malik, V. V. Fokin, Science 2013, 340, 457 · doi:10.1126/science.1229506 (two Cu atoms)"], "variations": [], "scope": [["Terminal alkyne + organic azide, Cu(I)", "CuAAC (stepwise)", "1,4-triazole only"], ["Terminal or internal alkyne, Ru catalyst", "RuAAC", "1,5-triazole"], ["Strained cyclooctyne + azide, no metal", "SPAAC (in cells)", "both regio-isomers, fast at 37 °C"]], "paths": [], "mb": 4.7, "symbol": "Cu", "group": 4, "num": 12, "prev": {"slug": "suzuki", "title": "Suzuki–Miyaura Coupling"}, "next": {"slug": "reagent_nah", "title": "Reagent: Sodium Hydride"}}</script>
+<script src="../assets/reaction.js"></script>
+</body>
+</html>

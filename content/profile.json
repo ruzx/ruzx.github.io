@@ -70,6 +70,13 @@
       "icon": "/assets/explorer-icon.svg",
       "tagline": "Interactive spectroscopy, analysis & synthesis lessons",
       "text": "Simulated NMR, solid-state NMR, IR, EPR, MS, chromatography and cyclic voltammetry you can play with; a 3D lab, a synthesis toolbox, a knowledge map with a reading list, unknowns and printable handouts. Runs in the browser, no installation."
+    },
+    {
+      "name": "Arrow by Arrow",
+      "url": "/mechanisms/",
+      "icon": "/mechanisms/assets/icon.svg",
+      "tagline": "Animated organic reaction mechanisms",
+      "text": "Short animations of organic reaction mechanisms, from curly-arrow basics, SN1/SN2 and E1/E2 to the Appel, Mitsunobu, aldol, Suzuki and click reactions. Each reaction has a step list, a rotatable 3D model, questions to check yourself, the common mistake and the original papers. Works offline."
     }
   ],
   "competencies": [

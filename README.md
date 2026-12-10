@@ -9,6 +9,8 @@ Personal site of Ruzal Sitdikov: profile, CV, blog, plus two free educational we
 | `/blog/` | Blog + RSS (`/feed.xml`) | `content/posts/*.md` |
 | `/chemedit/` | ChemEdit: structure editor + ELN (PWA) | built from the `chemeditnew` repo |
 | `/chemgame/` | ChemGame: organic chemistry learning games (PWA) | built from the `chemeditnew` repo |
+| `/explorer/` | OrgChem Instruments Explorer | copied by `npm run explorer` |
+| `/mechanisms/` | Arrow by Arrow: animated reaction mechanisms (PWA) | copied by `npm run mechanisms` from `Obsidian/S_O/Common/Organic chemsitry mechanism animations/site` |
 
 ## How it is published
 
@@ -23,6 +25,7 @@ So after every change: **build → commit → push.**
 npm run build      # regenerate the pages after editing content/
 npm run dev        # build + preview at http://localhost:8080
 npm run site       # rebuild ChemEdit + ChemGame from chemeditnew, copy them here, rebuild pages
+npm run mechanisms # copy the mechanism-animation site (site/ only, never the kit) into mechanisms/, rebuild pages
 ```
 
 `npm run site` finds `chemeditnew` automatically: next to this folder, in `~/projectstest/` or in `~/Documents/GitHub/`. If it's somewhere else, run `set CHEMEDIT_DIR=C:\path\to\chemeditnew` first.
