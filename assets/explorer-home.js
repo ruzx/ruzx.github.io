@@ -1,14 +1,42 @@
-// Added by sync-explorer.mjs: a small "back to the main site" link inside the Explorer's top bar.
+// Added by sync-explorer.mjs: a small "back to the main site" link inside the Explorer's top bar,
+// and on the synthesis page a link from a method card to the matching mechanism animation (/mechanisms/).
 (function () {
   function add() {
     var bar = document.querySelector(".topbar .in");
     if (!bar || bar.querySelector(".site-home")) return;
     var a = document.createElement("a");
-    a.className = "site-home"; a.href = "/teaching/"; a.title = "Ruzal Sitdikov — all teaching tools";
+    a.className = "site-home"; a.href = "/teaching/"; a.title = "All teaching tools";
     a.textContent = "← ruzx.github.io";
     a.style.cssText = "font-size:12.5px;color:var(--ink3);text-decoration:none;white-space:nowrap;margin-left:10px";
     var themes = bar.querySelector(".themes");
     bar.insertBefore(a, themes || null);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+  // synthesis-card id → [mechanism page, title]
+  var MECH = {
+    sn2: [["sn2", "SN2"], ["williamson", "Williamson ether synthesis"], ["mitsunobu", "Mitsunobu reaction"]],
+    aldol: [["aldol", "Aldol reaction"]],
+    suzuki: [["suzuki", "Suzuki coupling"]]
+  };
+  function mech() {
+    var box = document.getElementById("mbox");
+    if (!box || typeof SYN === "undefined") return;
+    new MutationObserver(function () {
+      var h = box.querySelector("h2");
+      if (!h || box.querySelector(".mech-link")) return;
+      var r = SYN.filter(function (x) { return x.title === h.textContent; })[0];
+      var list = r && MECH[r.id];
+      if (!list) return;
+      var p = document.createElement("p");
+      p.className = "mech-link"; p.style.cssText = "margin:14px 0 0;font-size:14px";
+      p.append("▶ Watch the mechanism: ");
+      list.forEach(function (m, i) {
+        var a = document.createElement("a"); a.href = "/mechanisms/" + m[0] + "/"; a.textContent = m[1];
+        if (i) p.append(" · ");
+        p.append(a);
+      });
+      box.append(p);
+    }).observe(box, { childList: true });
+  }
+  function init() { add(); mech(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

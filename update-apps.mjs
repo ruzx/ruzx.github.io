@@ -1,6 +1,6 @@
 // npm run site — rebuild ChemEdit + Molecule Arcade from the chemeditnew repo, copy them here and rebuild the pages.
 // Finds chemeditnew automatically; or set CHEMEDIT_DIR=path\to\chemeditnew.
-import { existsSync } from "fs";
+import { existsSync, readFileSync, writeFileSync } from "fs";
 import { execFileSync } from "child_process";
 import { join, dirname, resolve } from "path";
 import { homedir } from "os";
@@ -14,3 +14,7 @@ if (!src) {
 }
 console.log("Using apps from " + src);
 execFileSync(process.execPath, [join(src, "tools", "publish-site.mjs"), here], { stdio: "inherit" });
+
+// links from ChemGame to the other teaching tools on this site (ChemGame itself is not changed in chemeditnew)
+const cg = join(here, "chemgame", "index.html"), TAG = '<script src="/assets/chemgame-links.js" defer></script>';
+if (existsSync(cg)) { const h = readFileSync(cg, "utf8"); if (!h.includes(TAG)) writeFileSync(cg, h.replace(/<\/body>/i, TAG + "\n</body>")); }

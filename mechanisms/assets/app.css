@@ -211,3 +211,5 @@ footer.site a{color:var(--muted)}
 @keyframes shake{20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
 .shake{animation:shake .28s}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.tlinks{display:flex;flex-wrap:wrap;gap:8px}
+.mode.primary{border-color:var(--acc)}

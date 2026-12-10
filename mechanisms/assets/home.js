@@ -8,11 +8,9 @@ function strip() {
   const ids = D.cards.map(c => c.id), s = SRS.stats(ids), box = $('strip');
   box.replaceChildren(); box.hidden = false;
   const a = el('a', 'textlink'); a.href = 'review.html';
-  if (s.due) { box.append(el('span', null, `Practice: ${s.due} card${s.due > 1 ? 's' : ''} due`)); a.href = 'review.html?start=due'; a.textContent = 'Practise now'; }
-  else if (s.seen) { box.append(el('span', null, 'Practice: nothing due')); a.textContent = 'Open practice'; }
-  else { box.append(el('span', null, 'Answer the questions under any video and they come back later for spaced practice.')); a.textContent = 'How it works'; }
+  box.append(el('span', null, 'Answer the questions under any video and they come back later for practice.'));
+  a.href = 'review.html?start=today'; a.textContent = s.seen ? 'Practise now' : 'Start practice';
   box.append(a);
-  if (s.seen) { const t = el('span', 'note tnum', `today ${SRS.todayCount()} / 10`); t.style.margin = 0; box.append(el('span', 'sep'), t); }
 }
 
 function render() {

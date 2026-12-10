@@ -28,7 +28,7 @@ const missing = [];
 for (const s of slugs) {
   if (!existsSync(join(src, s, "index.html"))) { missing.push(s); continue; }
   mkdirSync(join(out, s));
-  for (const f of ["index.html", "video.mp4", "poster.jpg"]) if (existsSync(join(src, s, f))) cpSync(join(src, s, f), join(out, s, f));
+  for (const f of ["index.html", "video.mp4", "poster.jpg", "animation.gif", "worksheet.html"]) if (existsSync(join(src, s, f))) cpSync(join(src, s, f), join(out, s, f));
 }
 
 const noLink = ["index.html", "review.html", ...slugs.map((s) => `${s}/index.html`)]

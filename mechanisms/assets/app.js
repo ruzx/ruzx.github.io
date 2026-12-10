@@ -30,12 +30,6 @@
   let dataP;
   const data = () => dataP || (dataP = window.ABA_DATA ? Promise.resolve(window.ABA_DATA)       // assets/data.js (works from file:// too)
   : fetch(root + 'assets/data.js').then(r => r.text()).then(t => JSON.parse(t.slice(t.indexOf('=') + 1).trim().replace(/;$/, ''))));
-  const badge = () => data().then(D => {
-    const n = window.SRS ? SRS.due(D.cards.map(c => c.id)).length : 0;
-    document.querySelectorAll('[data-due-badge]').forEach(b => { b.textContent = n ? String(n) : ''; });
-  }).catch(() => {});
-  addEventListener('srs-change', badge);
-  addEventListener('DOMContentLoaded', badge);
 
   // offline: service worker at the site root (works in any sub-folder)
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {

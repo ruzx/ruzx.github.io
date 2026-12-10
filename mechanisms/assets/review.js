@@ -1,9 +1,10 @@
-/* Practice page: interleaved retrieval practice with FSRS spacing and successive relearning. */
+/* Practice page: interleaved retrieval practice; FSRS spacing and successive relearning run in the background
+   (the page never shows due counts or intervals: students just press Start). */
 {
 const $ = id => document.getElementById(id);
 const {el, shuffle, toast, tile, dots, LV} = App;
 const params = new URLSearchParams(location.search);
-const GOAL = 10;
+const SESSION = 10;
 let D, rx = {}, idsOf = {};
 
 // interleave: spread cards so the same reaction does not come twice in a row when avoidable
@@ -27,6 +28,15 @@ function pick(mode) {
   }
   if (mode === 'weak') return interleave(all.filter(c => { const k = SRS.card(c.id); return k && (k.state === 'learn' || k.lapses || SRS.R(k) < 0.85); })).slice(0, 20);
   if (mode === 'mix') return interleave(shuffle(all).slice(0, 10));
+  if (mode === 'today') {                       // due first (most forgotten first), then weak, then new; mixed
+    const R = c => { const k = SRS.card(c.id); return k ? SRS.R(k) : 1; };
+    const due = all.filter(c => { const k = SRS.card(c.id); return k && k.due <= now; }).sort((a, b) => R(a) - R(b));
+    const taken = new Set(due.slice(0, SESSION).map(c => c.id)), out = due.slice(0, SESSION);
+    pick('weak').forEach(c => { if (out.length < SESSION && !taken.has(c.id)) { out.push(c); taken.add(c.id); } });
+    pick('new').forEach(c => { if (out.length < SESSION && !taken.has(c.id)) { out.push(c); taken.add(c.id); } });
+    if (out.length < 4) shuffle(all.filter(c => !taken.has(c.id))).slice(0, SESSION - out.length).forEach(c => out.push(c));
+    return interleave(out);
+  }
   if (mode.startsWith('r:')) {
     const s = mode.slice(2), mine = all.filter(c => c.slug === s);
     const due = mine.filter(c => { const k = SRS.card(c.id); return !k || k.due <= now; });
@@ -36,10 +46,10 @@ function pick(mode) {
 }
 
 // ---------- session
-let queue = [], pos = 0, firstOk = 0, firstSeen = new Set(), retry = {}, cur = null, phase = 'ask', prev = null, before = {};
+let queue = [], pos = 0, firstOk = 0, firstSeen = new Set(), retry = {}, cur = null, phase = 'ask', before = {};
 function start(mode, label) {
   queue = pick(mode); pos = 0; firstOk = 0; firstSeen = new Set(); retry = {};
-  if (!queue.length) { toast(mode === 'due' ? 'Nothing is due right now.' : 'No cards for that yet.'); return showMenu(); }
+  if (!queue.length) { toast('No questions for that yet.'); return showMenu(); }
   before = {}; D.reactions.forEach(r => { before[r.slug] = SRS.groupLevel(idsOf[r.slug]); });
   $('menu').hidden = true; $('sess').hidden = false; scrollTo(0, 0);
   history.replaceState(null, '', location.pathname + (label ? '?' + label : ''));
@@ -65,7 +75,6 @@ function next() {
     opts.append(b); return b;
   });
   f.append(opts);
-  prev = SRS.preview(cur.id);
 }
 function answer(i, bs, order) {
   if (phase !== 'ask') return; phase = 'rate';
@@ -77,17 +86,17 @@ function answer(i, bs, order) {
     f.classList.add('shake');
     SRS.grade(cur.id, 1);
     if ((retry[cur.id] || 0) < 3) { retry[cur.id] = (retry[cur.id] || 0) + 1; queue.splice(Math.min(queue.length, pos + 3), 0, cur); }
-    const row = el('p', 'note'); row.append('It comes back in a few cards. ');
+    const row = el('p', 'note'); row.append('You will see this one again shortly. ');
     const w = el('a', 'textlink', 'Rewatch the mechanism'); w.href = `${cur.slug}/index.html`; row.append(w);
     const go = el('button', 'btn sm', 'Continue'); go.type = 'button'; go.style.marginTop = '12px'; go.onclick = () => { pos++; next(); };
     f.append(row, go); go.focus({preventScroll: true});
   } else {
     const rate = el('div', 'rate');
-    [[2, 'Hard'], [3, 'Good'], [4, 'Easy']].forEach(([g, name]) => {
+    [[2, 'Unsure'], [3, 'Fairly sure'], [4, 'Sure']].forEach(([g, name]) => {
       const b = el('button', g === 3 ? 'good' : null); b.type = 'button';
-      b.append(name, el('small', null, prev[g])); b.onclick = () => rateIt(g); rate.append(b);
+      b.append(name); b.onclick = () => rateIt(g); rate.append(b);
     });
-    f.append(el('p', 'note', 'How easily did it come to mind? (sets when you see it again)'), rate);
+    f.append(el('p', 'note', 'How sure were you?'), rate);
     rate.children[1].focus({preventScroll: true});
   }
 }
@@ -98,13 +107,13 @@ function finish() {
   const n = firstSeen.size, box = el('div', 'done-card');
   box.append(el('h2', null, `${firstOk} of ${n} right first time`));
   const missed = n - firstOk;
-  box.append(el('p', 'sub', missed === 1 ? 'The one you missed was practised again until correct; it comes back soon.' : missed ? `The ${missed} you missed were practised again until correct; they come back soon.` : 'Clean run. These cards now wait longer before they come back.'));
+  box.append(el('p', 'sub', missed ? 'The ones you missed came back until you got them right.' : 'Clean run.'));
   const ups = el('div', 'ups');
   D.reactions.forEach(r => {
     const now = SRS.groupLevel(idsOf[r.slug]);
     if (now > before[r.slug]) { const d = el('div'); d.append(tile(r, 'sm'), r.title, dots(now, r.group), el('span', 'note', LV[now])); ups.append(d); }
   });
-  if (ups.children.length) box.append(el('p', 'note', 'Recall level went up:'), ups);
+  if (ups.children.length) box.append(el('p', 'note', 'Going up:'), ups);
   const row = el('div'); row.style.marginTop = '20px';
   const back = el('button', 'btn sm', 'Done'); back.type = 'button'; back.onclick = showMenu;
   row.append(back); box.append(row); f.append(box); back.focus();
@@ -123,19 +132,11 @@ addEventListener('keydown', e => {
 
 // ---------- menu
 function menu() {
-  const ids = D.cards.map(c => c.id), s = SRS.stats(ids), weak = pick('weak').length;
-  $('mDue').textContent = s.due; $('mNew').textContent = Math.min(10, s.total - s.seen); $('mWeak').textContent = weak;
-  document.querySelector('[data-mode=due]').setAttribute('aria-disabled', String(!s.due));
-  document.querySelector('[data-mode=new]').setAttribute('aria-disabled', String(s.total === s.seen));
-  document.querySelector('[data-mode=weak]').setAttribute('aria-disabled', String(!weak));
-  $('menuSub').textContent = s.due ? `${s.due} card${s.due > 1 ? 's' : ''} due, about ${Math.max(1, Math.round(s.due * 12 / 60))} min.`
-    : s.seen ? `Nothing due. ${s.seen} of ${s.total} cards started.` : 'Short, regular sessions of recall work better than long ones before an exam.';
-  const t = SRS.todayCount(); $('goalN').textContent = `${t} / ${GOAL}`; $('goalBar').style.width = Math.min(100, 100 * t / GOAL) + '%';
   const b = $('bench'); b.replaceChildren();
   D.reactions.forEach(r => {
-    const mine = idsOf[r.slug], seen = SRS.seen(mine).length, lv = SRS.groupLevel(mine);
+    const mine = idsOf[r.slug], lv = SRS.groupLevel(mine);
     const row = el('div', 'brow'), a = el('a', null, r.title); a.href = `${r.slug}/index.html`;
-    const mid = el('div'); mid.append(a, el('br'), el('span', 'note', seen ? `${seen} of ${mine.length} cards started` : `${mine.length} cards`));
+    const mid = el('div'); mid.append(a, el('br'), el('span', 'note', `${mine.length} questions`));
     mid.lastChild.style.margin = 0;
     const go = el('button', 'chip', 'Practise'); go.type = 'button'; go.onclick = () => start('r:' + r.slug, 'r=' + r.slug);
     row.append(tile(r, 'sm'), mid, dots(lv, r.group), go); b.append(row);

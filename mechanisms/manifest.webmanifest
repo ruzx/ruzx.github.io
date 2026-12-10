@@ -31,8 +31,8 @@
  ],
  "shortcuts": [
   {
-   "name": "Review due cards",
-   "url": "review.html?start=due",
+   "name": "Practice",
+   "url": "review.html?start=today",
    "icons": [
     {
      "src": "assets/icons/icon-192.png",

@@ -83,7 +83,7 @@ const NAV = [["/", "Home"], ["/research/", "Research"], ["/teaching/", "Teaching
 const I18N_DIR = join(root, "content/i18n");
 const LANGS = existsSync(I18N_DIR) ? readdirSync(I18N_DIR).filter((f) => f.endsWith(".json")).map((f) => ({ code: f.replace(/\.json$/, ""), ...JSON.parse(readFileSync(join(I18N_DIR, f), "utf8")) })) : [];
 const GC = P.analytics?.goatcounter?.trim(); // privacy-friendly visitor statistics, off while empty
-function page({ title, desc = P.summary, path, body, cls = "", head = "", lang = "en", nav = NAV, langLinks = "" }) {
+function page({ title, desc = P.summary, path, body, cls = "", head = "", lang = "en", nav = NAV, langLinks = "", image = "" }) {
   const full = title ? `${title} · ${P.name}` : `${P.name} — ${P.title}`;
   return `<!doctype html>
 <html lang="${lang}">
@@ -96,8 +96,8 @@ function page({ title, desc = P.summary, path, body, cls = "", head = "", lang =
 <meta property="og:description" content="${esc(desc.slice(0, 200))}">
 <meta property="og:url" content="${SITE_URL}${path}">
 <meta property="og:type" content="${path === "/" ? "profile" : "website"}">
-${P.photo ? `<meta property="og:image" content="${SITE_URL}${esc(P.photo)}">
-` : ""}<meta name="twitter:card" content="summary">
+${image || P.photo ? `<meta property="og:image" content="${SITE_URL}${esc(image || P.photo)}">
+` : ""}<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">
 <link rel="canonical" href="${SITE_URL}${path}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${esc(P.name)} — blog" href="/feed.xml">
@@ -252,7 +252,7 @@ write("blog/index.html", page({ title: "Blog", path: "/blog/", body: `
 ${allTags.length ? `<ul class="tags">${allTags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
 <ul class="posts">${posts.map(postItem).join("") || "<li>No posts yet.</li>"}</ul>` }));
 for (const p of posts) {
-  write(`blog/${p.slug}/index.html`, page({ title: p.title, desc: p.excerpt || p.title, path: `/blog/${p.slug}/`, body: `
+  write(`blog/${p.slug}/index.html`, page({ title: p.title, desc: p.excerpt || p.title, path: `/blog/${p.slug}/`, image: p.image || "", body: `
 <article class="post">
   <header><h1>${esc(p.title)}</h1><p class="muted"><time datetime="${p.date}">${fmtDate(p.date)}</time>${p.tags.length ? " · " + p.tags.map(esc).join(", ") : ""}</p></header>
   ${p.html}

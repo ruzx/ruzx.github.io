@@ -1,16 +1,18 @@
 /* Service worker (written by build_site.py; do not edit site/sw.js by hand).
    Pages, styles, scripts, cards and posters are pre-cached per version; videos go to a separate
    cache when first played or via "Save all videos offline", and are served with byte ranges. */
-const VERSION = '62ee6b9f63';
+const VERSION = '87602719b5';
 const CORE_CACHE = 'aba-core-' + VERSION, MEDIA = 'aba-media';
 const CORE = [
 "./",
 "aldol/",
 "aldol/index.html",
 "aldol/poster.jpg",
+"aldol/worksheet.html",
 "appel/",
 "appel/index.html",
 "appel/poster.jpg",
+"appel/worksheet.html",
 "assets/3Dmol-min.js",
 "assets/app.css",
 "assets/app.js",
@@ -31,39 +33,50 @@ const CORE = [
 "cuaac/",
 "cuaac/index.html",
 "cuaac/poster.jpg",
+"cuaac/worksheet.html",
 "curly_arrows/",
 "curly_arrows/index.html",
 "curly_arrows/poster.jpg",
+"curly_arrows/worksheet.html",
 "e1/",
 "e1/index.html",
 "e1/poster.jpg",
+"e1/worksheet.html",
 "e2/",
 "e2/index.html",
 "e2/poster.jpg",
+"e2/worksheet.html",
 "finkelstein/",
 "finkelstein/index.html",
 "finkelstein/poster.jpg",
+"finkelstein/worksheet.html",
 "index.html",
 "manifest.webmanifest",
 "mitsunobu/",
 "mitsunobu/index.html",
 "mitsunobu/poster.jpg",
+"mitsunobu/worksheet.html",
 "reagent_nah/",
 "reagent_nah/index.html",
 "reagent_nah/poster.jpg",
+"reagent_nah/worksheet.html",
 "review.html",
 "sn1/",
 "sn1/index.html",
 "sn1/poster.jpg",
+"sn1/worksheet.html",
 "sn2/",
 "sn2/index.html",
 "sn2/poster.jpg",
+"sn2/worksheet.html",
 "suzuki/",
 "suzuki/index.html",
 "suzuki/poster.jpg",
+"suzuki/worksheet.html",
 "williamson/",
 "williamson/index.html",
-"williamson/poster.jpg"
+"williamson/poster.jpg",
+"williamson/worksheet.html"
 ];
 const VIDEOS = ["curly_arrows/video.mp4", "sn2/video.mp4", "sn1/video.mp4", "e2/video.mp4", "e1/video.mp4", "appel/video.mp4", "finkelstein/video.mp4", "mitsunobu/video.mp4", "williamson/video.mp4", "aldol/video.mp4", "suzuki/video.mp4", "cuaac/video.mp4", "reagent_nah/video.mp4"];
 const BASE = new URL('./', self.location).href;
