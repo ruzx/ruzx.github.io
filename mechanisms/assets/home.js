@@ -36,7 +36,7 @@ function render() {
       const meta = el('div', 'meta');
       meta.append(el('span', null, `${r.steps} step${r.steps === 1 ? '' : 's'}`));
       if (r.has3d) meta.append(el('span', null, '3D model'));
-      if (SRS.seen(ids).length) meta.append(dots(SRS.groupLevel(ids), r.group));
+      if (SRS.seen(ids).length) meta.append(dots(SRS.groupLevel(ids), r.group, r.slug));
       t.append(meta); c.append(tile(r), t); a.append(ph, c); grid.append(a);
     });
     g.append(grid); box.append(g);

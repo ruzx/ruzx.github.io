@@ -86,7 +86,7 @@ function answer(i, bs, order) {
     f.classList.add('shake');
     SRS.grade(cur.id, 1);
     if ((retry[cur.id] || 0) < 3) { retry[cur.id] = (retry[cur.id] || 0) + 1; queue.splice(Math.min(queue.length, pos + 3), 0, cur); }
-    const row = el('p', 'note'); row.append('You will see this one again shortly. ');
+    const row = el('p', 'note'); row.append('Have another look at the explanation. ');
     const w = el('a', 'textlink', 'Rewatch the mechanism'); w.href = `${cur.slug}/index.html`; row.append(w);
     const go = el('button', 'btn sm', 'Continue'); go.type = 'button'; go.style.marginTop = '12px'; go.onclick = () => { pos++; next(); };
     f.append(row, go); go.focus({preventScroll: true});
@@ -107,13 +107,13 @@ function finish() {
   const n = firstSeen.size, box = el('div', 'done-card');
   box.append(el('h2', null, `${firstOk} of ${n} right first time`));
   const missed = n - firstOk;
-  box.append(el('p', 'sub', missed ? 'The ones you missed came back until you got them right.' : 'Clean run.'));
+  box.append(el('p', 'sub', missed ? 'Every question answered in the end. Nice work.' : 'Clean run!'));
   const ups = el('div', 'ups');
   D.reactions.forEach(r => {
     const now = SRS.groupLevel(idsOf[r.slug]);
-    if (now > before[r.slug]) { const d = el('div'); d.append(tile(r, 'sm'), r.title, dots(now, r.group), el('span', 'note', LV[now])); ups.append(d); }
+    if (now > before[r.slug]) { const d = el('div'); d.append(tile(r, 'sm'), r.title, dots(now, r.group, r.slug)); ups.append(d); }
   });
-  if (ups.children.length) box.append(el('p', 'note', 'Going up:'), ups);
+  if (ups.children.length) box.append(el('p', 'note', 'Progress:'), ups);
   const row = el('div'); row.style.marginTop = '20px';
   const back = el('button', 'btn sm', 'Done'); back.type = 'button'; back.onclick = showMenu;
   row.append(back); box.append(row); f.append(box); back.focus();
@@ -139,7 +139,7 @@ function menu() {
     const mid = el('div'); mid.append(a, el('br'), el('span', 'note', `${mine.length} questions`));
     mid.lastChild.style.margin = 0;
     const go = el('button', 'chip', 'Practise'); go.type = 'button'; go.onclick = () => start('r:' + r.slug, 'r=' + r.slug);
-    row.append(tile(r, 'sm'), mid, dots(lv, r.group), go); b.append(row);
+    row.append(tile(r, 'sm'), mid, dots(lv, r.group, r.slug), go); b.append(row);
   });
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => start(b.dataset.mode, 'start=' + b.dataset.mode)));

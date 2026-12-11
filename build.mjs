@@ -112,6 +112,7 @@ ${path === "/" || LANGS.some((l) => path === `/${l.code}/`) ? [`<link rel="alter
 ${body}
 </main>
 <footer class="foot"><div class="wrap">© ${new Date().getFullYear()} ${esc(P.name)} · <a href="/feed.xml">RSS</a> · <a href="/privacy/">Privacy</a></div></footer>
+<script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
 ${GC ? `<script data-goatcounter="https://${esc(GC)}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n` : ""}</body>
 </html>`;
 }

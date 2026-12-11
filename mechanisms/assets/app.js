@@ -49,9 +49,16 @@
 
   // periodic-table style tile for a reaction, and recall level as electron pairs (0-4 dots, two pairs)
   const tile = (r, cls = '') => { const t = el('span', `el g${r.group % 6} ${cls}`); t.append(el('small', null, String(r.num)), r.symbol); t.setAttribute('aria-hidden', 'true'); return t; };
-  const LV = ['not started', 'just missed', 'learning', 'getting solid', 'long-term'];
-  const dots = (lv, group) => {
-    const w = el('span', `ep g${(group || 0) % 6}`); w.title = `Recall level ${lv} of 4: ${LV[lv]}`;
+  // Progress only ever goes up on screen (best level reached), so a missed answer never takes dots away.
+  // The scheduling itself stays hidden: no level names, no due counts.
+  const LV = ['', '', '', '', ''];
+  const best = (key, lv) => {
+    try { const m = JSON.parse(localStorage.getItem('aba-best') || '{}'); if (lv > (m[key] || 0)) { m[key] = lv; localStorage.setItem('aba-best', JSON.stringify(m)); } return Math.max(lv, m[key] || 0); }
+    catch { return lv; }
+  };
+  const dots = (lv, group, key) => {
+    if (key) lv = best(key, lv);
+    const w = el('span', `ep g${(group || 0) % 6}`); w.title = 'Progress'; w.setAttribute('aria-label', `progress ${lv} of 4`);
     for (let p = 0; p < 2; p++) { const s = el('span'); for (let k = 0; k < 2; k++) s.append(el('i', 2 * p + k < lv ? 'on' : null)); w.append(s); }
     return w;
   };

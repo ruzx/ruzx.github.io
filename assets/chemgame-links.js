@@ -17,5 +17,9 @@
     grid.parentElement.insertBefore(p, grid.nextSibling);
   }
   function init() { add(); new MutationObserver(add).observe(document.body, { childList: true, subtree: true }); }
+  if (!document.querySelector('script[src*="report.js"]')) {     // "Found a mistake?" button
+    var r = document.createElement("script"); r.src = "/assets/report.js"; r.defer = true;
+    r.dataset.to = "ruzal@kth.se"; r.dataset.repo = "ruzx/ruzx.github.io"; document.head.appendChild(r);
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

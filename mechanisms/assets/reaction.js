@@ -153,7 +153,7 @@ if (D.quiz && D.quiz.length) {
         if (!ok) c.classList.add('shake');
         const had = SRS.card(q.id);
         const card = SRS.grade(q.id, ok ? (had ? 3 : 2) : 1);
-        sched.textContent = 'Saved for practice'; sched.hidden = false;
+        
       });
       c.append(b); return b;
     });
@@ -162,7 +162,7 @@ if (D.quiz && D.quiz.length) {
   $('train').href = '../review.html?r=' + encodeURIComponent(D.slug);
   const foot = () => App.data().then(X => {
     const ids = X.cards.filter(k => k.slug === D.slug).map(k => k.id), seen = SRS.seen(ids).length, lv = SRS.groupLevel(ids);
-    $('lvl').replaceChildren(); if (seen) $('lvl').append(dots(lv, D.group), ' ' + LV[lv]);
+    $('lvl').replaceChildren(); if (seen) $('lvl').append(dots(lv, D.group, D.slug));
     $('trainN').textContent = `${ids.length} questions`;
   }).catch(() => {});
   foot(); addEventListener('srs-change', foot);
