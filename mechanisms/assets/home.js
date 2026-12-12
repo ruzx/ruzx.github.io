@@ -8,8 +8,8 @@ function strip() {
   const ids = D.cards.map(c => c.id), s = SRS.stats(ids), box = $('strip');
   box.replaceChildren(); box.hidden = false;
   const a = el('a', 'textlink'); a.href = 'review.html';
-  box.append(el('span', null, 'Answer the questions under any video and they come back later for practice.'));
-  a.href = 'review.html?start=today'; a.textContent = s.seen ? 'Practise now' : 'Start practice';
+  box.append(el('span', null, 'Answer the questions under any video and they come back later in the quiz.'));
+  a.href = 'review.html?start=today'; a.textContent = s.seen ? 'Quiz me' : 'Start a quiz';
   box.append(a);
 }
 
@@ -29,7 +29,7 @@ function render() {
     list.forEach(r => {
       const ids = D.cards.filter(c => c.slug === r.slug).map(c => c.id);
       const a = el('a', `rc g${r.group % 6}`); a.href = `${r.slug}/index.html`;
-      const ph = el('div', 'ph'), img = el('img'); img.src = `${r.slug}/poster.jpg`; img.alt = ''; img.loading = 'lazy'; ph.append(img);
+      const ph = el('div', 'ph'), img = el('img'); img.src = `${r.slug}/thumb.jpg`; img.onerror = () => { img.onerror = null; img.src = `${r.slug}/poster.jpg`; }; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 480; img.height = 270; ph.append(img);
       if (r.duration) ph.append(el('span', 'pill', `▶ ${Math.round(r.duration)} s`));
       const c = el('div', 'c'), t = el('div', 't');
       t.append(el('h3', null, r.title), el('p', 's', r.subtitle));

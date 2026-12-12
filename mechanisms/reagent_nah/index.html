@@ -25,6 +25,7 @@
 <script src="../assets/srs.js"></script>
 <script src="../assets/app.js"></script>
 <script src="../assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+<script src="/assets/family.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -32,7 +33,7 @@
   <nav class="nav">
     <a href="https://ruzx.github.io/" title="Main site"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Main site</span></a>
     <a href="../index.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l3.6 2.1M8.4 14.7l3.6 2.1"/></svg><span class="lbl">Mechanisms</span></a>
-    <a href="../review.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Practice</span></a>
+    <a href="../review.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Quiz</span></a>
     <button class="ibtn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
   </nav>
 </div></header>
@@ -84,7 +85,15 @@
   <h2>Check yourself</h2>
   <p class="sub">Answer from memory before looking back at the video. <span class="score" id="score"></span></p>
   <div class="quiz" id="quiz"></div>
-  <div class="qfoot"><span id="lvl"></span><a class="textlink" id="train" href="#">Practise this reaction</a><span id="trainN"></span></div>
+  <div class="qfoot"><span id="lvl"></span><a class="textlink" id="train" href="#">More questions on this reaction</a><span id="trainN"></span></div>
+</div></section>
+
+<section class="band" id="labS" hidden><div class="wrap">
+  <div class="card lab">
+    <div><h2 style="margin:0 0 6px">Now draw it yourself</h2>
+    <p class="sub" style="margin:0">In Arrow Lab you push these arrows yourself, step by step. A worked example first, hints whenever you want them, no penalty for mistakes.</p></div>
+    <a class="btn primary" id="labA" href="#">✎ Draw the arrows</a>
+  </div>
 </div></section>
 
 <section class="band" id="varS" hidden><div class="wrap">
@@ -116,7 +125,7 @@
   <nav class="pn" style="margin-top:18px" id="pn"></nav>
 </div></section>
 </main>
-<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Practice progress stays in this browser.</span></div></footer>
+<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Quiz progress stays in this browser.</span></div></footer>
 <script type="application/json" id="data">{"slug": "reagent_nah", "kind": "reagent", "series": "Reagents", "rank": 99, "title": "Reagent: Sodium Hydride", "subtitle": "NaH, a strong base that is (almost) never a nucleophile", "equation": "R–OH  +  NaH   →   R–O⁻Na⁺  +  H₂↑", "hook": "Why does NaH deprotonate but not attack carbon?", "steps": ["Deprotonate", "H₂ leaves"], "stages": [{"step": 1, "heading": "Hydride is the base", "text": "The hydride ion (H⁻) carries a lone pair. It takes the O–H proton; the O–H electrons stay on oxygen."}, {"step": 2, "heading": "H₂ escapes: no way back", "text": "H₂ (pKa ≈ 36) bubbles out of the flask, so the deprotonation is complete and irreversible. Left behind: sodium benzyloxide, ready for SN2 or acylation."}], "chapters": [{"t": 0.0, "name": "Intro", "stage": null}, {"t": 5.4, "name": "Deprotonate", "stage": 1}, {"t": 17.2, "name": "H₂ leaves", "stage": 2}, {"t": 26.3, "name": "Common mistake", "stage": null}, {"t": 35.27, "name": "Key points", "stage": null}, {"t": 41.73, "name": "Original papers", "stage": null}], "duration": 46.03, "quiz": [{"q": "What gas forms when NaH deprotonates an alcohol?", "options": ["H₂", "O₂", "CH₄"], "answer": 0, "why": "H⁻ + H⁺ → H₂.", "id": "reagent_nah:q:45a8029c"}, {"q": "Which reagent reduces a ketone to an alcohol?", "options": ["NaBH₄", "NaH", "NaOH"], "answer": 0, "why": "Borohydride delivers hydride from a B–H bond to the C=O carbon; NaH only removes protons.", "id": "reagent_nah:q:3ece7da2"}], "mistake": {"wrong": "NaH reduces a ketone or does SN2 on R–X, like a hydride reagent.", "right": "NaH is a base, not a hydride donor: use NaBH₄/LiAlH₄ to deliver H⁻ to carbon.", "say": "A common mistake is treating sodium hydride like sodium borohydride. Sodium hydride is a base. It removes protons; it does not reduce carbonyls."}, "takeaways": ["NaH = Na⁺ H⁻: hydride is a strong base (H₂ has pKa ≈ 36).", "It removes O–H, N–H and acidic C–H (malonates, ketones) protons; H₂ gas leaves, so the step is irreversible.", "H⁻ from NaH is a poor nucleophile (small, hard, insoluble salt): it does not reduce C=O like NaBH₄ or LiAlH₄.", "Used before Williamson ether synthesis, alkylations and acylations. Handle under N₂; it reacts with water to give H₂."], "reference": "", "doi": null, "references": ["A. W. Williamson, Phil. Mag. 1850, 37, 350 · doi:10.1080/14786445008646627 (alkoxide + alkyl iodide; NaH is today's way to make the alkoxide)"], "variations": [], "scope": [], "paths": [], "mb": 2.0, "symbol": "NaH", "group": 5, "num": 13, "prev": {"slug": "cuaac", "title": "CuAAC Click Reaction"}, "next": null}</script>
 <script src="../assets/reaction.js"></script>
 </body>

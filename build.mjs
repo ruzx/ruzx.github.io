@@ -123,6 +123,12 @@ const linkList = (cls = "links") => `<ul class="${cls}">${P.links.filter((l) => 
 const doiLink = (d) => d ? ` <a class="doi" href="https://doi.org/${esc(d)}">doi:${esc(d)}</a>` : "";
 const authors = (a) => esc(a).replace(/Sitdikov R\.(?: ?R\.)?/g, (m) => `<strong>${m}</strong>`);
 const pub = (p) => `<li>${authors(p.authors)} “${esc(p.title)}”. <em>${esc(p.venue)}</em>, ${p.year}.${doiLink(p.doi)}</li>`;
+// learning apps (with "step" in profile.json) are shown as one path: Watch → Practise → Play; the rest as tools
+const appsBlock = (apps, T, card) => {
+  const steps = apps.filter((a) => a.step), tools = apps.filter((a) => !a.step);
+  return `<ol class="path">${steps.map((a, i) => `<li><span class="path-n">${T.step} ${i + 1} · ${esc(a.step)}${i < steps.length - 1 ? ' <span aria-hidden="true">→</span>' : ""}</span>${card(a)}</li>`).join("")}</ol>
+${tools.length ? `<h3 class="tools-h">${T.tools}</h3><div class="apps">${tools.map(card).join("")}</div>` : ""}`;
+};
 const appCard = (a) => `<a class="app" href="${esc(a.url)}"><img src="${esc(a.icon)}" alt="" width="52" height="52"><div><div class="app-name">${esc(a.name)}</div><div class="app-tag">${esc(a.tagline)}</div><p>${esc(a.text)}</p><span class="app-cta">Open in browser →</span></div></a>`;
 
 // ---------------------------------------------------------------- build
@@ -161,7 +167,8 @@ const appsLd = P.apps.map((a) => ({ "@context": "https://schema.org", "@type": "
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>\n`;
 
 // home
-const EN = { lang: "en", about: "About", cv: "Full CV →", research: "Research", researchMore: "Research overview →", apps: "Educational apps",
+const EN = { lang: "en", about: "About", cv: "Full CV →", research: "Research", researchMore: "Research overview →", apps: "Educational apps", learn: "Learn organic chemistry", step: "Step", tools: "Tools for teaching and lab work",
+  learnIntro: "Three sites that work together: watch a mechanism, push the arrows yourself, then play. Each one links to the next.",
   appsIntro: "Free tools made mainly for teaching and learning chemistry — for students, teachers and anyone curious. They run in the browser and install as offline apps on Windows, macOS, Android and iOS (use the browser's <em>Install</em> or <em>Add to Home Screen</em>).",
   open: "Open in browser →", pubs: "Selected publications", allPubs: "All {n} publications →", blog: "Latest from the blog", allPosts: "All posts →" };
 function homeBody(T, X = {}) {
@@ -185,8 +192,9 @@ ${X.note ? `<p class="lang-note">${esc(X.note)}</p>` : ""}
 ${R ? `<section><h2>${T.research}</h2><p>${esc(vision)}</p>
 <div class="themes mini">${R.themes.map((t, i) => `<a class="theme" href="/research/#${slug(t.title)}"><span class="theme-t">${esc(X.themes?.[i] || t.title)}</span><span class="theme-p">${esc(X.periods?.[i] || t.period)}</span></a>`).join("")}</div>
 <p><a class="btn" href="/research/">${T.researchMore}</a></p></section>` : ""}
-<section><h2>${T.apps}</h2><p class="muted">${T.appsIntro}</p>
-<div class="apps">${apps.map(card).join("")}</div></section>
+<section><h2>${T.learn}</h2><p class="muted">${T.learnIntro}</p>
+${appsBlock(apps, T, card)}
+<p class="muted small">${T.appsIntro}</p></section>
 <section><h2>${T.pubs}</h2><ol class="pubs">${P.publications.filter((p) => p.selected).map(pub).join("")}</ol>
 <p><a href="/cv/#publications">${T.allPubs.replace("{n}", P.publications.length)}</a></p></section>
 ${posts.length ? `<section><h2>${T.blog}</h2><ul class="posts">${posts.slice(0, 3).map(postItem).join("")}</ul><p><a href="/blog/">${T.allPosts}</a></p></section>` : ""}
@@ -217,7 +225,7 @@ ${R.themes.map((t) => `<article class="theme-full" id="${slug(t.title)}">
 ${R.teaching?.length ? `<section><h2>Teaching &amp; supervision</h2><ul class="plain">${R.teaching.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
 <section><h2>Fellowships &amp; grants</h2><ul class="awards">${P.awards.map((a) => `<li><span class="aw-y">${esc(a.year)}</span><span><strong>${esc(a.name)}</strong> — ${esc(a.detail)}</span></li>`).join("")}</ul></section>
 ${R.environments?.length ? `<section><h2>Research environments</h2><p class="muted">Groups I have worked in.</p><ul class="envs">${R.environments.map((e) => `<li><strong>${esc(e.group)}</strong><span>${esc(e.place)}</span></li>`).join("")}</ul></section>` : ""}
-<section><h2>Educational software</h2><div class="apps">${P.apps.map(appCard).join("")}</div></section>
+<section><h2>Educational software</h2>${appsBlock(P.apps, EN, appCard)}</section>
 <p><a href="/cv/#publications">All publications →</a></p>` }));
 
 // CV
@@ -241,7 +249,8 @@ ${renderScheme(P)}
 write("teaching/index.html", page({ title: "Teaching & tools", desc: "Free, open teaching tools for organic and analytical chemistry: " + P.apps.map((a) => a.name).join(", ") + ".", path: "/teaching/", head: appsLd.map(ld).join(""), body: `
 <h1>Teaching &amp; tools</h1>
 <p class="lead">Free tools for students, teachers and anyone learning chemistry. Everything runs in the browser, works offline and keeps your data on your device — use them in lectures, labs and self-study.</p>
-<div class="apps">${P.apps.map(appCard).join("")}</div>
+<h2>${EN.learn}</h2><p class="muted">${EN.learnIntro}</p>
+${appsBlock(P.apps, EN, appCard)}
 ${R?.teaching?.length ? `<section><h2>Teaching &amp; supervision</h2><ul class="plain">${R.teaching.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${existsSync(join(root, "content/pages/teaching-statement.md")) ? `<p><a class="btn" href="/teaching-statement/">Teaching statement →</a></p>` : ""}</section>` : ""}
 <section><h2>Using these in your course</h2><p>You are welcome to use the tools in teaching. Feedback, bug reports and ideas for new modules are very welcome — <a href="${esc(P.links.find((l) => l.url.startsWith("mailto:"))?.url || "/")}">write to me</a> or open an issue on <a href="https://github.com/ruzx">GitHub</a>.</p></section>` }));
 

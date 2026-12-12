@@ -34,10 +34,15 @@
         if (i) p.append(" · ");
         p.append(a);
       });
+      var lab = { sn2: ["sn2", "SN2"] }[r.id];      // mechanisms that Arrow Lab already has
+      if (lab) { var q = document.createElement("a"); q.href = "/arrowlab/play.html?m=" + lab[0]; q.textContent = "draw the " + lab[1] + " arrows yourself"; p.append(" · ✎ ", q); }
       box.append(p);
     }).observe(box, { childList: true });
   }
   function init() { add(); mech(); }
+  if (!document.querySelector('script[src*="family.js"]')) {     // Watch → Practise → Play bar shared by all teaching sites
+    var f = document.createElement("script"); f.src = "/assets/family.js"; f.defer = true; document.head.appendChild(f);
+  }
   if (!document.querySelector('script[src*="report.js"]')) {     // "Found a mistake?" button
     var r = document.createElement("script"); r.src = "/assets/report.js"; r.defer = true;
     r.dataset.to = "ruzal@kth.se"; r.dataset.repo = "ruzx/ruzx.github.io"; document.head.appendChild(r);

@@ -170,6 +170,12 @@ if (D.quiz && D.quiz.length) {
   $('quizS').hidden = true; $('pretest').hidden = true;
 }
 
+// ---- "draw it yourself" in Arrow Lab (site_config.json "arrowlab": which reactions it has)
+{
+  const AL = (window.ABA_DATA && ABA_DATA.site && ABA_DATA.site.arrowlab) || null, m = AL && AL.map && AL.map[D.slug];
+  if (m) { $('labA').href = AL.url + 'play.html?m=' + encodeURIComponent(m); $('labS').hidden = false; }
+}
+
 // ---- variations and scope
 if ((D.variations || []).length) {
   $('varS').hidden = false;

@@ -138,7 +138,7 @@ function menu() {
     const row = el('div', 'brow'), a = el('a', null, r.title); a.href = `${r.slug}/index.html`;
     const mid = el('div'); mid.append(a, el('br'), el('span', 'note', `${mine.length} questions`));
     mid.lastChild.style.margin = 0;
-    const go = el('button', 'chip', 'Practise'); go.type = 'button'; go.onclick = () => start('r:' + r.slug, 'r=' + r.slug);
+    const go = el('button', 'chip', 'Quiz'); go.type = 'button'; go.onclick = () => start('r:' + r.slug, 'r=' + r.slug);
     row.append(tile(r, 'sm'), mid, dots(lv, r.group, r.slug), go); b.append(row);
   });
 }

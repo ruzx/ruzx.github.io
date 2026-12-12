@@ -11,6 +11,8 @@ Personal site of Ruzal Sitdikov: profile, CV, blog, plus two free educational we
 | `/chemgame/` | ChemGame: organic chemistry learning games (PWA) | built from the `chemeditnew` repo |
 | `/explorer/` | OrgChem Instruments Explorer | copied by `npm run explorer` |
 | `/mechanisms/` | Arrow by Arrow: animated reaction mechanisms (PWA) | copied by `npm run mechanisms` from `Obsidian/S_O/Common/Organic chemsitry mechanism animations/site` |
+| `/arrowlab/` | Arrow Lab: draw-the-arrows practice (PWA) | its own repo `ruzx/arrowlab`, served by GitHub Pages at this address (nothing to copy) |
+| `assets/family.js` | the Watch → Practise → Play bar at the top of all teaching sites | edit here; loaded by Arrow by Arrow, Arrow Lab, ChemGame and the Explorer |
 
 ## How it is published
 

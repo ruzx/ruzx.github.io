@@ -25,6 +25,7 @@
 <script src="../assets/srs.js"></script>
 <script src="../assets/app.js"></script>
 <script src="../assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+<script src="/assets/family.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -32,7 +33,7 @@
   <nav class="nav">
     <a href="https://ruzx.github.io/" title="Main site"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Main site</span></a>
     <a href="../index.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l3.6 2.1M8.4 14.7l3.6 2.1"/></svg><span class="lbl">Mechanisms</span></a>
-    <a href="../review.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Practice</span></a>
+    <a href="../review.html"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="lbl">Quiz</span></a>
     <button class="ibtn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
   </nav>
 </div></header>
@@ -84,7 +85,15 @@
   <h2>Check yourself</h2>
   <p class="sub">Answer from memory before looking back at the video. <span class="score" id="score"></span></p>
   <div class="quiz" id="quiz"></div>
-  <div class="qfoot"><span id="lvl"></span><a class="textlink" id="train" href="#">Practise this reaction</a><span id="trainN"></span></div>
+  <div class="qfoot"><span id="lvl"></span><a class="textlink" id="train" href="#">More questions on this reaction</a><span id="trainN"></span></div>
+</div></section>
+
+<section class="band" id="labS" hidden><div class="wrap">
+  <div class="card lab">
+    <div><h2 style="margin:0 0 6px">Now draw it yourself</h2>
+    <p class="sub" style="margin:0">In Arrow Lab you push these arrows yourself, step by step. A worked example first, hints whenever you want them, no penalty for mistakes.</p></div>
+    <a class="btn primary" id="labA" href="#">✎ Draw the arrows</a>
+  </div>
 </div></section>
 
 <section class="band" id="varS" hidden><div class="wrap">
@@ -116,7 +125,7 @@
   <nav class="pn" style="margin-top:18px" id="pn"></nav>
 </div></section>
 </main>
-<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Practice progress stays in this browser.</span></div></footer>
+<footer class="band site"><div class="wrap"><span>Arrow by Arrow · organic reaction mechanisms</span><span>Quiz progress stays in this browser.</span></div></footer>
 <script type="application/json" id="data">{"slug": "aldol", "kind": "mechanism", "series": "Carbonyl chemistry", "rank": 99, "title": "Aldol Condensation", "subtitle": "Base-catalysed: two aldehydes → an α,β-unsaturated aldehyde", "equation": "2 CH₃CHO   →   CH₃CH=CHCHO  +  H₂O      [NaOH, Δ]", "hook": "How do two small aldehydes become one bigger molecule?", "steps": ["Enolate", "C–C bond", "Protonation", "Enolisation", "E1cB", "Product"], "stages": [{"step": 1, "heading": "Enolate formation", "text": "Hydroxide removes an acidic α-hydrogen. The C–H electrons form the C=C, and the C=O π electrons move onto oxygen."}, {"step": 2, "heading": "C–C bond formation", "text": "The enolate's nucleophilic α-carbon attacks the carbonyl carbon of a second aldehyde."}, {"step": 3, "heading": "Protonation", "text": "The alkoxide takes a proton from water. This gives the aldol (β-hydroxy aldehyde) and regenerates hydroxide."}, {"step": 4, "heading": "Second enolisation", "text": "On heating, hydroxide removes the remaining α-hydrogen of the aldol. This step is the start of the condensation."}, {"step": 5, "heading": "E1cB elimination", "text": "The enolate pushes out hydroxide from the β-carbon. This forms the conjugated C=C of the enal."}, {"step": 6, "heading": "(E)-Crotonaldehyde", "text": "An α,β-unsaturated aldehyde, E-configured and conjugated. Overall: 2 CH₃CHO → CH₃CH=CHCHO + H₂O."}], "chapters": [{"t": 0.0, "name": "Intro", "stage": null}, {"t": 2.2, "name": "Enolate", "stage": 1}, {"t": 7.0, "name": "C–C bond", "stage": 2}, {"t": 14.5, "name": "Protonation", "stage": 3}, {"t": 18.93, "name": "Enolisation", "stage": 4}, {"t": 23.43, "name": "E1cB", "stage": 5}, {"t": 28.43, "name": "Product", "stage": 6}, {"t": 29.93, "name": "Common mistake", "stage": null}, {"t": 34.73, "name": "Key points", "stage": null}, {"t": 38.03, "name": "Original papers", "stage": null}], "duration": 42.33, "quiz": [{"q": "Which hydrogen does hydroxide remove first?", "options": ["An α-hydrogen (next to C=O)", "The aldehyde C–H", "An O–H of water"], "answer": 0, "why": "The α-C–H is acidic (pKa ≈ 17) because the enolate is stabilised by the C=O.", "id": "aldol:q:0cbeeb87"}, {"q": "What is the product of the addition step?", "options": ["A β-hydroxy aldehyde (the aldol)", "An α,β-unsaturated aldehyde", "A carboxylic acid"], "answer": 0, "why": "The enolate adds to C=O; after protonation you get 3-hydroxybutanal, the 'ald-ol'.", "id": "aldol:q:6bed35f7"}, {"q": "How is water lost on heating?", "options": ["E1cB via the enolate", "E2 with hydroxide as base on the OH group", "E1 via a carbocation"], "answer": 0, "why": "Under basic conditions the enolate pushes out HO⁻ from the β-carbon: E1cB.", "id": "aldol:q:3f4b1544"}, {"q": "Why is the (E)-enal formed?", "options": ["It is conjugated and less crowded, so more stable", "Hydroxide only attacks from one side", "The Z isomer cannot exist"], "answer": 0, "why": "The condensation is reversible enough to give the thermodynamic, conjugated E product.", "id": "aldol:q:19eb428a"}], "mistake": {"wrong": "Hydroxide attacks the C=O carbon, as in hydration, to start the aldol.", "right": "Hydroxide removes an α-hydrogen. The enolate is the nucleophile; the second aldehyde's C=O carbon is the electrophile.", "say": "A common mistake: letting hydroxide attack the carbonyl. In the aldol, hydroxide is the base that makes the enolate."}, "takeaways": ["Hydroxide makes a nucleophilic enolate from the α-C–H (pK_a ≈ 17).", "The enolate adds to a second C=O and gives a β-hydroxy carbonyl (the aldol).", "On heating, E1cB loses HO⁻ to give the conjugated (E)-enal.", "Base is regenerated, so the reaction is base-catalysed."], "reference": "A. Wurtz, Bull. Soc. Chim. Paris 1872, 17, 436", "doi": null, "references": ["A. Wurtz, Bull. Soc. Chim. Paris 1872, 17, 436 (discovery of the aldol)", "A. Wurtz, J. Prakt. Chem. 1872, 5, 457 · doi:10.1002/prac.18720050148", "A. Borodin, Ber. Dtsch. Chem. Ges. 1873, 6, 982 (independent discovery)"], "variations": [], "scope": [], "paths": [], "mb": 2.5, "symbol": "Ald", "group": 2, "num": 10, "prev": {"slug": "williamson", "title": "Williamson Ether Synthesis"}, "next": {"slug": "suzuki", "title": "Suzuki–Miyaura Coupling"}}</script>
 <script src="../assets/reaction.js"></script>
 </body>

@@ -51,18 +51,28 @@
   ],
   "apps": [
     {
-      "name": "ChemEdit",
-      "url": "/chemedit/",
-      "icon": "/chemedit/icons/icon.svg",
-      "tagline": "Structure editor & lab notebook for teaching",
-      "text": "A free educational tool for students and teachers: draw structures and double-click to edit them again, save them as ordinary files (SVG, Molfile, SDF, CDXML…), and practise keeping a lab notebook with stoichiometry, reaction schemes and a lab book. Works offline; nothing leaves your device."
+      "name": "Arrow by Arrow",
+      "url": "/mechanisms/",
+      "icon": "/mechanisms/assets/icon.svg",
+      "tagline": "Animated organic reaction mechanisms",
+      "text": "Short animations of organic reaction mechanisms, from curly-arrow basics, SN1/SN2 and E1/E2 to the Appel, Mitsunobu, aldol, Suzuki and click reactions. Each reaction has a step list, a rotatable 3D model, questions to check yourself, the common mistake and the original papers. Works offline.",
+      "step": "Watch"
+    },
+    {
+      "name": "Arrow Lab",
+      "url": "/arrowlab/",
+      "icon": "/arrowlab/icons/icon.svg",
+      "step": "Practise",
+      "tagline": "Push the curly arrows yourself",
+      "text": "Mechanism practice as a game: tap a lone pair or a bond, then where the electrons go. Worked examples first, then you take over step by step. Hints instead of penalties, colour-blind-safe colours, the 3D reaction path at the end, plus reagents and products. Works offline."
     },
     {
       "name": "ChemGame",
       "url": "/chemgame/",
       "icon": "/chemgame/icons/icon.svg",
       "tagline": "Organic chemistry learning games",
-      "text": "Four short learning games for organic chemistry courses: link transformations, put synthetic routes in order, draw mystery molecules from clues, and play functional-group bingo. Free, offline, no sign-up."
+      "text": "Four short learning games for organic chemistry courses: link transformations, put synthetic routes in order, draw mystery molecules from clues, and play functional-group bingo. Free, offline, no sign-up.",
+      "step": "Play"
     },
     {
       "name": "OrgChem Instruments Explorer",
@@ -72,11 +82,11 @@
       "text": "Simulated NMR, solid-state NMR, IR, EPR, MS, chromatography and cyclic voltammetry you can play with; a 3D lab, a synthesis toolbox, a knowledge map with a reading list, unknowns and printable handouts. Runs in the browser, no installation."
     },
     {
-      "name": "Arrow by Arrow",
-      "url": "/mechanisms/",
-      "icon": "/mechanisms/assets/icon.svg",
-      "tagline": "Animated organic reaction mechanisms",
-      "text": "Short animations of organic reaction mechanisms, from curly-arrow basics, SN1/SN2 and E1/E2 to the Appel, Mitsunobu, aldol, Suzuki and click reactions. Each reaction has a step list, a rotatable 3D model, questions to check yourself, the common mistake and the original papers. Works offline."
+      "name": "ChemEdit",
+      "url": "/chemedit/",
+      "icon": "/chemedit/icons/icon.svg",
+      "tagline": "Structure editor & lab notebook for teaching",
+      "text": "A free educational tool for students and teachers: draw structures and double-click to edit them again, save them as ordinary files (SVG, Molfile, SDF, CDXML…), and practise keeping a lab notebook with stoichiometry, reaction schemes and a lab book. Works offline; nothing leaves your device."
     }
   ],
   "competencies": [

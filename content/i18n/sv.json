@@ -39,7 +39,11 @@
     "pubs": "Utvalda publikationer",
     "allPubs": "Alla {n} publikationer →",
     "blog": "Senaste blogginläggen",
-    "allPosts": "Alla inlägg →"
+    "allPosts": "Alla inlägg →",
+    "learn": "Lär dig organisk kemi",
+    "learnIntro": "Tre sajter som hänger ihop: se en mekanism, rita pilarna själv och spela sedan. Varje sajt länkar vidare till nästa.",
+    "tools": "Verktyg för undervisning och labb",
+    "step": "Steg"
   },
   "apps": {
     "ChemEdit": {
@@ -48,7 +52,8 @@
     },
     "ChemGame": {
       "tagline": "Lärspel i organisk kemi",
-      "text": "Fyra korta lärspel för kurser i organisk kemi: koppla ihop omvandlingar, lägg syntesvägar i rätt ordning, rita okända molekyler utifrån ledtrådar och spela bingo med funktionella grupper. Gratis, offline, ingen registrering."
+      "text": "Fyra korta lärspel för kurser i organisk kemi: koppla ihop omvandlingar, lägg syntesvägar i rätt ordning, rita okända molekyler utifrån ledtrådar och spela bingo med funktionella grupper. Gratis, offline, ingen registrering.",
+      "step": "Spela"
     },
     "OrgChem Instruments Explorer": {
       "tagline": "Interaktiva lektioner i spektroskopi, analys och syntes",
@@ -56,7 +61,13 @@
     },
     "Arrow by Arrow": {
       "tagline": "Animerade reaktionsmekanismer i organisk kemi",
-      "text": "Korta animationer av reaktionsmekanismer i organisk kemi, från grunderna med elektronpilar, SN1/SN2 och E1/E2 till Appel-, Mitsunobu-, aldol-, Suzuki- och klickreaktioner. Varje reaktion har en steglista, en roterbar 3D-modell, frågor att testa sig själv med, det vanliga misstaget och originalartiklarna. Fungerar offline. (På engelska.)"
+      "text": "Korta animationer av reaktionsmekanismer i organisk kemi, från grunderna med elektronpilar, SN1/SN2 och E1/E2 till Appel-, Mitsunobu-, aldol-, Suzuki- och klickreaktioner. Varje reaktion har en steglista, en roterbar 3D-modell, frågor att testa sig själv med, det vanliga misstaget och originalartiklarna. Fungerar offline. (På engelska.)",
+      "step": "Titta"
+    },
+    "Arrow Lab": {
+      "step": "Öva",
+      "tagline": "Rita de krökta pilarna själv",
+      "text": "Mekanismövning som spel: tryck på ett fritt elektronpar eller en bindning och sedan dit elektronerna går. Först lösta exempel, sedan tar du över steg för steg. Ledtrådar i stället för straff, färger som fungerar vid färgblindhet, 3D-reaktionsvägen på slutet samt reagens och produkter. Fungerar offline."
     }
   },
   "periods": [

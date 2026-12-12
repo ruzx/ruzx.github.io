@@ -213,3 +213,4 @@ footer.site a{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 .tlinks{display:flex;flex-wrap:wrap;gap:8px}
 .mode.primary{border-color:var(--acc)}
+.card.lab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 22px}
