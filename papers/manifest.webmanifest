@@ -1,0 +1,19 @@
+{
+  "name": "Paperflask — new organic chemistry papers",
+  "short_name": "Paperflask",
+  "description": "New organic chemistry papers and preprints, sorted by topic. No account, no ads.",
+  "id": "/papers/",
+  "start_url": "/papers/",
+  "scope": "/papers/",
+  "display": "standalone",
+  "background_color": "#fbfaf8",
+  "theme_color": "#fbfaf8",
+  "lang": "en",
+  "categories": ["education", "news"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

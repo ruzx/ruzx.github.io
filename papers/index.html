@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paperflask — new organic chemistry papers by topic</title>
+<meta name="description" content="New organic chemistry papers and preprints from 34 journals and ChemRxiv, sorted by topic. Pick a topic, read, save. No account, no ads, works offline.">
+<meta property="og:title" content="Paperflask — new organic chemistry papers by topic">
+<meta property="og:description" content="New papers and preprints from 34 journals and ChemRxiv, sorted by topic. No account, no ads.">
+<meta property="og:url" content="https://ruzx.github.io/papers/">
+<meta property="og:image" content="https://ruzx.github.io/papers/icons/icon-512.png">
+<link rel="canonical" href="https://ruzx.github.io/papers/">
+<meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Paperflask">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="core.js">
+<link rel="preconnect" href="https://api.crossref.org" crossorigin>
+</head>
+<body>
+<a class="skip" href="#list">Skip to the papers</a>
+<header class="bar">
+  <div class="in">
+    <a class="brand" href="./" aria-label="Paperflask, start page"><img src="icons/icon.svg" alt="" width="30" height="30"><span>Paperflask</span></a>
+    <label class="find"><span class="vh">Search papers</span>
+      <input id="q" type="search" placeholder="Search title, author or journal" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+    <div class="views" role="group" aria-label="Show">
+      <button id="v-new" aria-pressed="true">New</button><button id="v-saved" aria-pressed="false">Saved <span id="n-saved"></span></button>
+    </div>
+  </div>
+</header>
+<main class="in">
+  <h1 class="vh">New organic chemistry papers by topic</h1>
+  <section id="topics" aria-label="Topics">
+    <p class="ask" id="ask">Tap the topics you follow. The list changes at once and remembers your choice.</p>
+    <div class="chips" id="chips"></div>
+  </section>
+  <div class="tools">
+    <p id="status" role="status" aria-live="polite">Loading papers…</p>
+    <label class="jr"><span class="vh">Journal</span><select id="journal"><option value="">All journals</option></select></label>
+    <button id="install" class="link" hidden>Install as app</button>
+  </div>
+  <div id="savedbar" class="savedbar" hidden>
+    <button id="bib">Export .bib</button><button id="ris">Export .ris</button><span>for Zotero, EndNote or LaTeX</span>
+  </div>
+  <div id="list" tabindex="-1"></div>
+  <div id="more" aria-hidden="true"></div>
+  <noscript><p>Paperflask needs JavaScript to load the papers.</p></noscript>
+</main>
+<footer class="foot"><div class="in">
+  <p>Titles and abstracts come from <a href="https://www.crossref.org/" rel="noopener">Crossref</a>. Topics are assigned by keywords, so a paper can now and then land in the wrong one. Your topics and saved papers stay on this device.</p>
+  <p><a href="/teaching/">Teaching &amp; tools</a> · <a href="/privacy/">Privacy</a> <span class="keys">· Keys: <kbd>/</kbd> search, <kbd>j</kbd> <kbd>k</kbd> move, <kbd>s</kbd> save, <kbd>a</kbd> abstract</span></p>
+</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+<script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+</body>
+</html>

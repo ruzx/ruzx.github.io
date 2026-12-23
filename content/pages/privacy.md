@@ -1,9 +1,9 @@
 ---
-title: Privacy policy — ChemEdit and ChemGame
-updated: 2026-11-09
+title: Privacy policy — ChemEdit, ChemGame and Paperflask
+updated: 2026-12-23
 ---
 
-This policy covers the web apps **ChemEdit** (`/chemedit/`) and **ChemGame** (`/chemgame/`) on ruzx.github.io. It also covers their versions in app stores (Google Play, Microsoft Store), which show exactly the same web apps.
+This policy covers the web apps **ChemEdit** (`/chemedit/`) and **ChemGame** (`/chemgame/`) on ruzx.github.io. It also covers **Paperflask** (`/papers/`), and the ChemEdit and ChemGame versions in app stores (Google Play, Microsoft Store), which show exactly the same web apps.
 
 ## In short
 
@@ -20,6 +20,7 @@ You can delete all of this at any time: remove the files from your folder, or cl
 ## Data that leaves your device
 
 - **Optional name lookup (ChemEdit):** when you type a chemical *name* and you are online, that text is sent to the [OPSIN service](https://opsin.ch.cam.ac.uk/) (University of Cambridge) and/or [PubChem](https://pubchem.ncbi.nlm.nih.gov/) (US National Library of Medicine) to get the structure. Nothing else is sent. You can switch this off in ChemEdit → Settings.
+- **Paper lists (Paperflask):** the list, the abstracts and the "Search all years" words are requested from [Crossref](https://www.crossref.org/), which sees your IP address and, for a search, the words you typed. Your topics and saved papers are never sent.
 - **Hosting:** the site is served by GitHub Pages. GitHub may log technical data such as IP addresses for security purposes; see the [GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Camera and files

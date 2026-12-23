@@ -35,7 +35,6 @@
     "researchMore": "Forskningsöversikt (på engelska) →",
     "apps": "Undervisningsappar",
     "appsIntro": "Fria verktyg, främst för undervisning och lärande i kemi – för studenter, lärare och alla nyfikna. De körs i webbläsaren och kan installeras som offlineappar på Windows, macOS, Android och iOS (välj <em>Installera</em> eller <em>Lägg till på hemskärmen</em> i webbläsaren).",
-    "open": "Öppna i webbläsaren →",
     "pubs": "Utvalda publikationer",
     "allPubs": "Alla {n} publikationer →",
     "blog": "Senaste blogginläggen",
@@ -43,7 +42,8 @@
     "learn": "Lär dig organisk kemi",
     "learnIntro": "Tre sajter som hänger ihop: se en mekanism, rita pilarna själv och spela sedan. Varje sajt länkar vidare till nästa.",
     "tools": "Verktyg för undervisning och labb",
-    "step": "Steg"
+    "step": "Steg",
+    "appsMore": "Mer om verktygen (på engelska) →"
   },
   "apps": {
     "ChemEdit": {
@@ -68,6 +68,10 @@
       "step": "Öva",
       "tagline": "Rita de krökta pilarna själv",
       "text": "Mekanismövning som spel: tryck på ett fritt elektronpar eller en bindning och sedan dit elektronerna går. Först lösta exempel, sedan tar du över steg för steg. Ledtrådar i stället för straff, färger som fungerar vid färgblindhet, 3D-reaktionsvägen på slutet samt reagens och produkter. Fungerar offline."
+    },
+    "Paperflask": {
+      "tagline": "Nya artiklar i organisk kemi, ämnesvis",
+      "text": "Nya artiklar från 34 tidskrifter och preprintar från ChemRxiv, sorterade efter ämne. Följ ämnen eller egna ord, spara artiklar och exportera till Zotero eller EndNote. Inget konto behövs."
     }
   },
   "periods": [

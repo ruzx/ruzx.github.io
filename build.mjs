@@ -104,14 +104,15 @@ ${image || P.photo ? `<meta property="og:image" content="${SITE_URL}${esc(image 
 <link rel="stylesheet" href="/assets/site.css">
 ${path === "/" || LANGS.some((l) => path === `/${l.code}/`) ? [`<link rel="alternate" hreflang="en" href="${SITE_URL}/">`, ...LANGS.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${SITE_URL}/${l.code}/">`)].join("\n") + "\n" : ""}${head}</head>
 <body class="${cls}">
+<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap top-in">
   <a class="logo" href="/">${esc(P.name)}</a>
   <nav>${langLinks}${nav.map(([href, label]) => `<a href="${href}"${path === href || (href !== "/" && path.startsWith(href)) ? ' class="on"' : ""}>${label}</a>`).join("")}</nav>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="main">
 ${body}
 </main>
-<footer class="foot"><div class="wrap">© ${new Date().getFullYear()} ${esc(P.name)} · <a href="/feed.xml">RSS</a> · <a href="/privacy/">Privacy</a></div></footer>
+<footer class="foot"><div class="wrap foot-in"><span>© ${new Date().getFullYear()} ${esc(P.name)}</span><span>${P.links.filter((l) => ["Email", "LinkedIn", "Google Scholar", "ORCID"].includes(l.label)).map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join("")}<a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a></span></div></footer>
 <script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
 ${GC ? `<script data-goatcounter="https://${esc(GC)}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n` : ""}</body>
 </html>`;
@@ -120,23 +121,28 @@ ${GC ? `<script data-goatcounter="https://${esc(GC)}.goatcounter.com/count" asyn
 const initials = P.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2);
 const avatar = P.photo ? `<img class="avatar" src="${esc(P.photo)}" alt="${esc(P.name)}">` : `<div class="avatar initials" aria-hidden="true">${esc(initials)}</div>`;
 const linkList = (cls = "links") => `<ul class="${cls}">${P.links.filter((l) => l.url && l.text).map((l) => `<li><a href="${esc(l.url)}"${/^https?:/.test(l.url) ? ' rel="me noopener"' : ""}><span class="lk-l">${esc(l.label)}</span> ${esc(l.text)}</a></li>`).join("")}</ul>`;
+const linkNames = () => `<ul class="links names">${P.links.filter((l) => l.url).map((l) => `<li><a href="${esc(l.url)}"${/^https?:/.test(l.url) ? ' rel="me noopener"' : ""}>${esc(l.label)}</a></li>`).join("")}</ul>`; // home page: names only, the numbers are in the CV
 const doiLink = (d) => d ? ` <a class="doi" href="https://doi.org/${esc(d)}">doi:${esc(d)}</a>` : "";
 const authors = (a) => esc(a).replace(/Sitdikov R\.(?: ?R\.)?/g, (m) => `<strong>${m}</strong>`);
-const pub = (p) => `<li>${authors(p.authors)} “${esc(p.title)}”. <em>${esc(p.venue)}</em>, ${p.year}.${doiLink(p.doi)}</li>`;
+// "RSC Adv. 10, 3960–3966" → RSC Adv. 2020, 10, 3960–3966 (journal in italics, year in bold)
+const venue = (p) => { const m = /^(.*?[^\d,\s]),?\s+(\d[\d,\s–-]*)$/.exec(p.venue); return `<em>${esc(m ? m[1] : p.venue)}</em> <b class="yr">${p.year}</b>${m ? ", " + esc(m[2]) : ""}.`; };
+const pub = (p) => `<li>${authors(p.authors)} “${esc(p.title)}”. ${venue(p)}${doiLink(p.doi)}</li>`;
 // learning apps (with "step" in profile.json) are shown as one path: Watch → Practise → Play; the rest as tools
 const appsBlock = (apps, T, card) => {
   const steps = apps.filter((a) => a.step), tools = apps.filter((a) => !a.step);
   return `<ol class="path">${steps.map((a, i) => `<li><span class="path-n">${T.step} ${i + 1} · ${esc(a.step)}${i < steps.length - 1 ? ' <span aria-hidden="true">→</span>' : ""}</span>${card(a)}</li>`).join("")}</ol>
 ${tools.length ? `<h3 class="tools-h">${T.tools}</h3><div class="apps">${tools.map(card).join("")}</div>` : ""}`;
 };
-const appCard = (a) => `<a class="app" href="${esc(a.url)}"><img src="${esc(a.icon)}" alt="" width="52" height="52"><div><div class="app-name">${esc(a.name)}</div><div class="app-tag">${esc(a.tagline)}</div><p>${esc(a.text)}</p><span class="app-cta">Open in browser →</span></div></a>`;
+// short: icon, name and one line (home page); full: with the description (teaching page)
+const appCard = (a, short) => `<a class="app${short ? " short" : ""}" href="${esc(a.url)}"><span class="app-top"><img src="${esc(a.icon)}" alt="" width="46" height="46"><span><span class="app-name">${esc(a.name)}</span><span class="app-tag">${esc(a.tagline)}</span></span></span>${short ? "" : `<p>${esc(a.text)}</p><span class="app-cta">Open ${esc(a.name)} →</span>`}</a>`;
+const fullCard = (a) => appCard(a), shortCard = (a) => appCard(a, true);
 
 // ---------------------------------------------------------------- build
 // only the generated folders are cleared — sources, apps and your other files stay untouched
 const generated = new Set(["cv", "blog", "research", "teaching", ...LANGS.map((l) => l.code)]);
 const pageNames = existsSync(join(root, "content/pages")) ? readdirSync(join(root, "content/pages")).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, "")) : [];
 // cv/, research/, teaching/ only get their index.html rewritten, so files you keep there (e.g. the ChemDraw scheme) survive a build
-for (const d of ["blog", ...pageNames]) if (!["chemedit", "chemgame", "explorer", "mechanisms", "arcade", "assets", "content", ".well-known"].includes(d)) rmSync(join(OUT, d), { recursive: true, force: true });
+for (const d of ["blog", ...pageNames]) if (!["chemedit", "chemgame", "explorer", "mechanisms", "papers", "arcade", "assets", "content", ".well-known"].includes(d)) rmSync(join(OUT, d), { recursive: true, force: true });
 writeFileSync(join(OUT, ".nojekyll"), ""); // no Jekyll: serve the files exactly as built
 
 // posts
@@ -169,12 +175,12 @@ const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replac
 // home
 const EN = { lang: "en", about: "About", cv: "Full CV →", research: "Research", researchMore: "Research overview →", apps: "Educational apps", learn: "Learn organic chemistry", step: "Step", tools: "Tools for teaching and lab work",
   learnIntro: "Three sites that work together: watch a mechanism, push the arrows yourself, then play. Each one links to the next.",
+  appsMore: "What each tool does →",
   appsIntro: "Free tools made mainly for teaching and learning chemistry — for students, teachers and anyone curious. They run in the browser and install as offline apps on Windows, macOS, Android and iOS (use the browser's <em>Install</em> or <em>Add to Home Screen</em>).",
-  open: "Open in browser →", pubs: "Selected publications", allPubs: "All {n} publications →", blog: "Latest from the blog", allPosts: "All posts →" };
+  pubs: "Selected publications", allPubs: "All {n} publications →", blog: "Latest from the blog", allPosts: "All posts →" };
 function homeBody(T, X = {}) {
   const title = X.title || P.title, summary = X.summary || P.summary, interests = X.interests || P.interests, vision = X.vision || R?.vision;
   const apps = P.apps.map((a) => ({ ...a, ...(X.apps?.[a.name] || {}) }));
-  const card = (a) => appCard(a).replace("Open in browser →", T.open);
   return `
 ${X.note ? `<p class="lang-note">${esc(X.note)}</p>` : ""}
 <section class="hero">
@@ -183,18 +189,18 @@ ${X.note ? `<p class="lang-note">${esc(X.note)}</p>` : ""}
     <h1>${esc(P.name)}</h1>
     <p class="role">${esc(title)}</p>
     <p class="loc">${esc(X.location || P.location)}</p>
-    ${linkList("links inline")}
+    ${linkNames()}
   </div>
 </section>
 <section><h2>${T.about}</h2><p class="lead">${esc(summary)}</p>
 <ul class="tags">${interests.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
 <p><a class="btn" href="/cv/">${T.cv}</a></p></section>
 ${R ? `<section><h2>${T.research}</h2><p>${esc(vision)}</p>
-<div class="themes mini">${R.themes.map((t, i) => `<a class="theme" href="/research/#${slug(t.title)}"><span class="theme-t">${esc(X.themes?.[i] || t.title)}</span><span class="theme-p">${esc(X.periods?.[i] || t.period)}</span></a>`).join("")}</div>
+<div class="themes">${R.themes.map((t, i) => `<a class="theme" href="/research/#${slug(t.title)}"><span class="theme-t">${esc(X.themes?.[i] || t.title)}</span><span class="theme-p">${esc(X.periods?.[i] || t.period)}</span></a>`).join("")}</div>
 <p><a class="btn" href="/research/">${T.researchMore}</a></p></section>` : ""}
 <section><h2>${T.learn}</h2><p class="muted">${T.learnIntro}</p>
-${appsBlock(apps, T, card)}
-<p class="muted small">${T.appsIntro}</p></section>
+${appsBlock(apps, T, shortCard)}
+<p><a class="btn" href="/teaching/">${T.appsMore}</a></p></section>
 <section><h2>${T.pubs}</h2><ol class="pubs">${P.publications.filter((p) => p.selected).map(pub).join("")}</ol>
 <p><a href="/cv/#publications">${T.allPubs.replace("{n}", P.publications.length)}</a></p></section>
 ${posts.length ? `<section><h2>${T.blog}</h2><ul class="posts">${posts.slice(0, 3).map(postItem).join("")}</ul><p><a href="/blog/">${T.allPosts}</a></p></section>` : ""}
@@ -222,11 +228,9 @@ ${R.themes.map((t) => `<article class="theme-full" id="${slug(t.title)}">
   ${t.dois?.length ? `<ol class="pubs small">${t.dois.map((d) => pubByDoi.get(d)).filter(Boolean).map(pub).join("")}</ol>` : ""}
 </article>`).join("")}
 </section>
-${R.teaching?.length ? `<section><h2>Teaching &amp; supervision</h2><ul class="plain">${R.teaching.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
 <section><h2>Fellowships &amp; grants</h2><ul class="awards">${P.awards.map((a) => `<li><span class="aw-y">${esc(a.year)}</span><span><strong>${esc(a.name)}</strong> — ${esc(a.detail)}</span></li>`).join("")}</ul></section>
 ${R.environments?.length ? `<section><h2>Research environments</h2><p class="muted">Groups I have worked in.</p><ul class="envs">${R.environments.map((e) => `<li><strong>${esc(e.group)}</strong><span>${esc(e.place)}</span></li>`).join("")}</ul></section>` : ""}
-<section><h2>Educational software</h2>${appsBlock(P.apps, EN, appCard)}</section>
-<p><a href="/cv/#publications">All publications →</a></p>` }));
+<p class="btns"><a class="btn" href="/cv/#publications">All ${P.publications.length} publications →</a> <a class="btn" href="/teaching/">Teaching &amp; tools →</a></p>` }));
 
 // CV
 const entry = (e, title, sub) => `<article class="entry"><div class="entry-head"><div><h3>${esc(title)}</h3><div class="entry-org">${esc(sub)}</div></div><div class="entry-meta">${esc(e.dates)}<br>${esc(e.place)}</div></div>${e.points?.length ? `<ul>${e.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</article>`;
@@ -236,13 +240,14 @@ write("cv/index.html", page({ title: "CV", path: "/cv/", cls: "cv", body: `
   <div><h1>${esc(P.name)}</h1><p class="role">${esc(P.title)}</p><p class="loc">${esc(P.location)}</p>${linkList("links inline")}</div>
   <button class="btn print-btn" onclick="window.print()">Print / PDF</button>
 </section>
+<nav class="cv-nav" aria-label="Sections">${[["profile", "Profile"], ["competencies", "Competencies"], ["experience", "Experience"], ["education", "Education"], ["publications", "Publications"], ["awards", "Awards"]].map(([id, n]) => `<a href="#${id}">${n}</a>`).join("")}</nav>
 ${renderScheme(P)}
-<section><h2>Profile</h2><p>${esc(P.summary)}</p></section>
-<section><h2>Core competencies</h2><dl class="skills">${P.competencies.map((c) => `<dt>${esc(c.area)}</dt><dd>${esc(c.items)}</dd>`).join("")}</dl></section>
-<section><h2>Experience</h2>${P.experience.map((e) => entry(e, e.role, e.org)).join("")}</section>
-<section><h2>Education</h2>${P.education.map((e) => entry(e, e.degree, e.org)).join("")}</section>
+<section id="profile"><h2>Profile</h2><p>${esc(P.summary)}</p></section>
+<section id="competencies"><h2>Core competencies</h2><dl class="skills">${P.competencies.map((c) => `<dt>${esc(c.area)}</dt><dd>${esc(c.items)}</dd>`).join("")}</dl></section>
+<section id="experience"><h2>Experience</h2>${P.experience.map((e) => entry(e, e.role, e.org)).join("")}</section>
+<section id="education"><h2>Education</h2>${P.education.map((e) => entry(e, e.degree, e.org)).join("")}</section>
 <section id="publications"><h2>Publications</h2><ol class="pubs" reversed>${P.publications.map(pub).join("")}</ol></section>
-<section><h2>Honours &amp; awards</h2><ul class="awards">${P.awards.map((a) => `<li><span class="aw-y">${esc(a.year)}</span><span><strong>${esc(a.name)}</strong> — ${esc(a.detail)}, ${esc(a.place)}</span></li>`).join("")}</ul></section>
+<section id="awards"><h2>Honours &amp; awards</h2><ul class="awards">${P.awards.map((a) => `<li><span class="aw-y">${esc(a.year)}</span><span><strong>${esc(a.name)}</strong> — ${esc(a.detail)}, ${esc(a.place)}</span></li>`).join("")}</ul></section>
 ` }));
 
 // teaching & tools
@@ -250,16 +255,15 @@ write("teaching/index.html", page({ title: "Teaching & tools", desc: "Free, open
 <h1>Teaching &amp; tools</h1>
 <p class="lead">Free tools for students, teachers and anyone learning chemistry. Everything runs in the browser, works offline and keeps your data on your device — use them in lectures, labs and self-study.</p>
 <h2>${EN.learn}</h2><p class="muted">${EN.learnIntro}</p>
-${appsBlock(P.apps, EN, appCard)}
+${appsBlock(P.apps, EN, fullCard)}
+<p class="muted small">${EN.appsIntro}</p>
 ${R?.teaching?.length ? `<section><h2>Teaching &amp; supervision</h2><ul class="plain">${R.teaching.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${existsSync(join(root, "content/pages/teaching-statement.md")) ? `<p><a class="btn" href="/teaching-statement/">Teaching statement →</a></p>` : ""}</section>` : ""}
 <section><h2>Using these in your course</h2><p>You are welcome to use the tools in teaching. Feedback, bug reports and ideas for new modules are very welcome — <a href="${esc(P.links.find((l) => l.url.startsWith("mailto:"))?.url || "/")}">write to me</a> or open an issue on <a href="https://github.com/ruzx">GitHub</a>.</p></section>` }));
 
 // blog
-const allTags = [...new Set(posts.flatMap((p) => p.tags))].sort();
 write("blog/index.html", page({ title: "Blog", path: "/blog/", body: `
 <h1>Blog</h1>
 <p class="muted">Notes on chemistry, electrosynthesis, lab software and teaching. <a href="/feed.xml">RSS feed</a>.</p>
-${allTags.length ? `<ul class="tags">${allTags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
 <ul class="posts">${posts.map(postItem).join("") || "<li>No posts yet.</li>"}</ul>` }));
 for (const p of posts) {
   write(`blog/${p.slug}/index.html`, page({ title: p.title, desc: p.excerpt || p.title, path: `/blog/${p.slug}/`, image: p.image || "", body: `
@@ -294,7 +298,7 @@ const mechanismPages = (() => { // the reaction pages of the mechanism site (mec
 })();
 const explorerPages = existsSync(join(root, "explorer")) ? ["/explorer/", ...readdirSync(join(root, "explorer")).filter((f) => f.endsWith(".html") && f !== "index.html" && f !== "roadmap.html").map((f) => `/explorer/${f}`)] : [];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...LANGS.map((l) => `/${l.code}/`), "/research/", "/teaching/", "/cv/", "/blog/", "/chemedit/", "/chemgame/", ...explorerPages, ...mechanismPages, ...pages.map((p) => `/${p}/`), ...posts.map((p) => `/blog/${p.slug}/`)].map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join("")}</urlset>`);
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...LANGS.map((l) => `/${l.code}/`), "/research/", "/teaching/", "/cv/", "/blog/", "/chemedit/", "/chemgame/", "/arrowlab/", ...(existsSync(join(root, "papers")) ? ["/papers/"] : []), ...explorerPages, ...mechanismPages, ...pages.map((p) => `/${p}/`), ...posts.map((p) => `/blog/${p.slug}/`)].map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join("")}</urlset>`);
 write("404.html", page({ title: "Not found", path: "/404.html", body: `<h1>Page not found</h1><p><a href="/">Back to the home page</a></p>` }));
 
 // redirects for moved pages: content/redirects.json  { "/old/path/": "/new/path/" }
@@ -312,4 +316,4 @@ if (CI) {
   mkdirSync(site);
   for (const e of readdirSync(root)) if (![".git", ".github", "node_modules", "_site"].includes(e)) cpSync(join(root, e), join(site, e), { recursive: true });
 }
-console.log(`Built: index.html, cv/, blog/ (${posts.length} post${posts.length === 1 ? "" : "s"}), feed.xml, sitemap.xml · apps: ${["chemedit", "chemgame", "explorer", "mechanisms"].filter((a) => existsSync(join(root, a))).join(", ") || "none"}`);
+console.log(`Built: index.html, cv/, blog/ (${posts.length} post${posts.length === 1 ? "" : "s"}), feed.xml, sitemap.xml · apps: ${["chemedit", "chemgame", "explorer", "mechanisms", "papers"].filter((a) => existsSync(join(root, a))).join(", ") || "none"}`);

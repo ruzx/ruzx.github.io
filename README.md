@@ -11,6 +11,7 @@ Personal site of Ruzal Sitdikov: profile, CV, blog, plus two free educational we
 | `/chemgame/` | ChemGame: organic chemistry learning games (PWA) | built from the `chemeditnew` repo |
 | `/explorer/` | OrgChem Instruments Explorer | copied by `npm run explorer` |
 | `/mechanisms/` | Arrow by Arrow: animated reaction mechanisms (PWA) | copied by `npm run mechanisms` from `Obsidian/S_O/Common/Organic chemsitry mechanism animations/site` |
+| `/papers/` | Paperflask: new organic chemistry papers by topic (PWA) | edit here; journals and topics are at the top of `papers/core.js` |
 | `/arrowlab/` | Arrow Lab: draw-the-arrows practice (PWA) | its own repo `ruzx/arrowlab`, served by GitHub Pages at this address (nothing to copy) |
 | `assets/family.js` | the Watch → Practise → Play bar at the top of all teaching sites | edit here; loaded by Arrow by Arrow, Arrow Lab, ChemGame and the Explorer |
 
@@ -27,6 +28,7 @@ So after every change: **build → commit → push.**
 npm run build      # regenerate the pages after editing content/
 npm run dev        # build + preview at http://localhost:8080
 npm run site       # rebuild ChemEdit + ChemGame from chemeditnew, copy them here, rebuild pages
+npm run papers     # optional: refresh the paper list that Paperflask shows first
 npm run mechanisms # copy the mechanism-animation site (site/ only, never the kit) into mechanisms/, rebuild pages
 ```
 
@@ -54,5 +56,6 @@ npm run mechanisms # copy the mechanism-animation site (site/ only, never the ki
 
 ## Notes
 
+- Paperflask asks Crossref for new papers directly from the browser; there is no server. After editing its files, change `VERSION` in `papers/sw.js`.
 - Each app has its own service worker and cache. Installed apps update themselves after you push a new build.
 - The phone number and street address from the CV are deliberately not on the public site.

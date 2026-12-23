@@ -87,6 +87,13 @@
       "icon": "/chemedit/icons/icon.svg",
       "tagline": "Structure editor & lab notebook for teaching",
       "text": "A free educational tool for students and teachers: draw structures and double-click to edit them again, save them as ordinary files (SVG, Molfile, SDF, CDXML…), and practise keeping a lab notebook with stoichiometry, reaction schemes and a lab book. Works offline; nothing leaves your device."
+    },
+    {
+      "name": "Paperflask",
+      "url": "/papers/",
+      "icon": "/papers/icons/icon.svg",
+      "tagline": "New organic chemistry papers by topic",
+      "text": "New papers from 34 journals and preprints from ChemRxiv, sorted into topics such as electrochemistry, C–H functionalisation and sulfur chemistry. Follow topics or your own words, save papers, export them to Zotero or EndNote. No account; saved papers and the last list work offline."
     }
   ],
   "competencies": [
