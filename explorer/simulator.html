@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instrument simulator: HPLC and LC/Q-TOF · OrgChem Instruments Explorer</title>
+<meta name="description" content="A working HPLC and LC/Q-TOF in the browser: bench, control software and data analysis. Prepare vials, load methods, calibrate, run gradients, find formulas and solve faults before you touch the real instrument.">
+<link rel="stylesheet" href="assets/sim/sim.css"><link rel="modulepreload" href="assets/vlab/three.min.js">
+</head>
+<body>
+<div id="sim">
+  <div id="top"><a href="index.html">← Explorer</a><h1>Instrument simulator</h1>
+    <div class="seg" role="group" aria-label="View"><button id="vb" class="on">Bench</button><button id="vd">Computer</button></div>
+    <div class="seg" role="group" aria-label="Speed of time"><button data-sp="1">Real time</button><button data-sp="10">×10</button><button data-sp="60">×60</button></div><span id="clock">08:50</span><span class="grow"></span>
+    <label>Help <select id="help"><option value="full">Show me the next step</option><option value="ask">Hints when I ask</option><option value="none">None, like the real one</option></select></label>
+    <button class="tl" id="snd" aria-pressed="false">Sound</button><button class="tl" id="voice" aria-pressed="false">Read aloud</button><button class="tl" id="pc">Tasks</button><button class="tl" id="fs">Full screen</button></div>
+  <main id="stage"><div id="bench"><canvas id="bcv" aria-label="The instrument on the bench. Click a part to work with it."></canvas><nav id="pnav" aria-label="Parts of the instrument"></nav><div id="btip" hidden></div><div id="ppanel" hidden></div></div><div id="deskw"><div id="desk"></div></div><div id="load">Starting the instrument…</div></main>
+  <aside id="coach" aria-live="polite"></aside>
+</div>
+<div id="menu" hidden><div><p style="margin-bottom:10px"><a href="index.html">← Explorer</a></p><h1>Instrument simulator</h1><p>A working HPLC and LC/Q-TOF: the bench, the control software and the data analysis. What you see is calculated from what you do, so wrong settings give wrong results, just like the real one. Choose a flight.</p><div id="mlist"></div><p class="fine">The software is our own, drawn from scratch. Its windows, field names and order of work follow the usual LC/Q-TOF programs, but details differ from the one in your lab. Times, retention and signal sizes are typical values, not reference data. Always follow the instructions of your own lab. On a phone the software is small: a computer or a tablet works better.</p></div></div>
+<script type="module" src="assets/sim/app.js"></script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

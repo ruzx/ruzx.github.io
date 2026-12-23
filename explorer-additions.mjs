@@ -18,13 +18,17 @@ export function applyAdditions(out = join(root, "explorer")) {
       <span class="cat" style="color:var(--unk)">Virtual lab</span><h3>Use the instruments yourself</h3>
       <p>Walk through a 3D lab and run six instruments step by step, from an electrolysis to an accurate mass. On the screen, with 3D glasses or in a VR headset.</p>
       <span class="go" style="color:var(--unk)">Walk in →</span></div></a>\n    `;
+  const simCard = `<a class="card mod" href="simulator.html"><div class="art"><img src="assets/sim-preview.webp" alt="" width="520" height="240" loading="lazy"></div><div class="body">
+      <span class="cat" style="color:var(--unk)">Simulator</span><h3>Fly an HPLC and a Q-TOF</h3>
+      <p>The bench, the control software and the data analysis, all working. Seven training flights, from a first accurate mass to finding a hidden fault.</p>
+      <span class="go" style="color:var(--unk)">Take a seat →</span></div></a>\n    `;
   edit("index.html", [
     // the 3D model on the first page was redrawn 60 times a second, also off screen; now it is a picture and its two scripts are not loaded
     [`<script src="assets/engine3d.js"></script>\n<script src="assets/scenes3d.js"></script>\n`, "", "assets/vlab-preview.webp"],
     [`<canvas data-k="3d"></canvas>`, `<img src="assets/lab-preview.webp" alt="" width="520" height="240" loading="lazy">`],
     [`  .stat{display:flex`, `  .mod .art img{width:100%;height:100%;object-fit:cover;display:block}\n  .stat{display:flex`],
     [`<a class="btn ghost" href="instruments.html">Enter the 3D lab</a>`, `<a class="btn ghost" href="virtual-lab.html">Enter the virtual lab</a>`],
-    [`<a class="card mod" href="nmr.html" style="--accent:var(--nmr)">`, card + `<a class="card mod" href="nmr.html" style="--accent:var(--nmr)">`, `href="virtual-lab.html"><div class="art">`],
+    [`<a class="card mod" href="nmr.html" style="--accent:var(--nmr)">`, simCard + card + `<a class="card mod" href="nmr.html" style="--accent:var(--nmr)">`, `href="simulator.html"><div class="art">`],
     // cards are drawn when they come into view, once per size and theme
     [`function art() {`, `function art(only) {`],
     [`document.querySelectorAll('canvas[data-k]').forEach(cv => {`, `only.forEach(cv => {`],
@@ -50,7 +54,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
     // faces that point away are skipped before the costly part
     [`const n = V.norm(V.cross(V.sub(tri[1], tri[0]), V.sub(tri[2], tri[0])));`, `const n0 = V.cross(V.sub(tri[1], tri[0]), V.sub(tri[2], tri[0])); if (!p.double && V.dot(n0, V.sub(cam.eye, tri[0])) < 0) return;\n          const n = V.norm(n0);`],
   ]);
-  edit("assets/common.js", [[`['instruments.html', '3D lab', '3d'],`, `{ label: '3D lab', items: [['virtual-lab.html', 'Virtual lab: use the instruments', 'vlab'], ['instruments.html', 'Look inside the instruments', '3d']] },`]]);
+  edit("assets/common.js", [[`['instruments.html', '3D lab', '3d'],`, `{ label: '3D lab', items: [['simulator.html', 'Simulator: HPLC and LC/Q-TOF', 'sim'], ['virtual-lab.html', 'Virtual lab: use the instruments', 'vlab'], ['instruments.html', 'Look inside the instruments', '3d']] },`]]);
   // a fixed page background is repainted on every scroll step; a separate fixed layer is not
   edit("assets/style.css", [[`  background-attachment:fixed;\n}`, `}`, `body.hex::before{`],
     [`body.hex h1{`, `body.hex::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:inherit;will-change:transform}\nbody.hex h1{`, `body.hex::before{`],

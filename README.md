@@ -9,7 +9,7 @@ Personal site of Ruzal Sitdikov: profile, CV, blog, plus two free educational we
 | `/blog/` | Blog + RSS (`/feed.xml`) | `content/posts/*.md` |
 | `/chemedit/` | ChemEdit: structure editor + ELN (PWA) | built from the `chemeditnew` repo |
 | `/chemgame/` | ChemGame: organic chemistry learning games (PWA) | built from the `chemeditnew` repo |
-| `/explorer/` | OrgChem Instruments Explorer | copied by `npm run explorer`; the virtual lab and the speed fixes are in `explorer-additions/` and are put back after every copy |
+| `/explorer/` | OrgChem Instruments Explorer | copied by `npm run explorer`; the simulator, the virtual lab and the speed fixes are in `explorer-additions/` and are put back after every copy |
 | `/mechanisms/` | Arrow by Arrow: animated reaction mechanisms (PWA) | copied by `npm run mechanisms` from `Obsidian/S_O/Common/Organic chemsitry mechanism animations/site` |
 | `/papers/` | Paperflask: new organic chemistry papers by topic (PWA) | edit here; journals and topics are at the top of `papers/core.js` |
 | `/lab-tools/` | 3D-printable racks and a rack generator | `content/pages/lab-tools.md`, `assets/lab-tools/` |

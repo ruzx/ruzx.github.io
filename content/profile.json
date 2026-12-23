@@ -79,7 +79,7 @@
       "url": "/explorer/",
       "icon": "/assets/explorer-icon.svg",
       "tagline": "Interactive spectroscopy, analysis & synthesis lessons",
-      "text": "Simulated NMR, solid-state NMR, IR, EPR, MS, chromatography and cyclic voltammetry you can play with; a virtual lab where you run six instruments step by step (screen, 3D glasses or VR headset), 3D cut-aways, a synthesis toolbox, a knowledge map with a reading list, unknowns and printable handouts. Runs in the browser, no installation."
+      "text": "Simulated NMR, solid-state NMR, IR, EPR, MS, chromatography and cyclic voltammetry you can play with; a working HPLC and LC/Q-TOF simulator with bench, control software and data analysis; a virtual lab where you run six instruments step by step (screen, 3D glasses or VR headset), 3D cut-aways, a synthesis toolbox, a knowledge map with a reading list, unknowns and printable handouts. Runs in the browser, no installation."
     },
     {
       "name": "ChemEdit",

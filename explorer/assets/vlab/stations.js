@@ -143,7 +143,7 @@ export const STATIONS = [
   {
     id: "hplc", fov: 56, name: "Run an HPLC sample", kicker: "HPLC with UV detector", minutes: 6,
     goal: "Take the instrument from “ready?” to a chromatogram you can trust, and leave it in good order.",
-    at: [-2.55, -2.85, 0], width: 2.3, more: [["Chromatography simulator", "chromatography.html"], ["HPLC in 3D", "instruments.html?i=hplc"]],
+    at: [-2.55, -2.85, 0], width: 2.3, more: [["Full HPLC simulator with software", "simulator.html?f=pain"], ["Chromatography simulator", "chromatography.html"], ["HPLC in 3D", "instruments.html?i=hplc"]],
     init: () => ({ lamp: false, purge: false, bar: 0, run: 0, vial: false, msg: "Not ready" }),
     build(b) {
       b.bench(2.3);
@@ -200,7 +200,7 @@ export const STATIONS = [
   {
     id: "qtof", fov: 62, name: "Accurate mass", kicker: "LC/Q-TOF mass spectrometer", minutes: 5,
     goal: "Measure an accurate mass of caffeine, and decide whether you may believe it.",
-    at: [0.05, -2.85, 0], width: 2.3, more: [["Mass spectrometry module", "ms.html"], ["Electrospray in 3D", "instruments.html?i=esi"]],
+    at: [0.05, -2.85, 0], width: 2.3, more: [["Full LC/Q-TOF simulator with software", "simulator.html?f=first"], ["Mass spectrometry module", "ms.html"], ["Electrospray in 3D", "instruments.html?i=esi"]],
     init: () => ({ ref: false, tune: 0, run: 0, sample: false, stby: true }),
     build(b) {
       b.bench(2.3);
