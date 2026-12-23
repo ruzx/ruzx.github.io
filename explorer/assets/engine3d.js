@@ -117,7 +117,7 @@
     /* stereo: 'off' | 'anaglyph' (red/cyan glasses) | 'sbs' (side-by-side, cross-eye or phone VR viewer) */
     S.stereo = 'off'; S.eyeSep = 0.065;
     S.render = function () {
-      const rect = S.cv.getBoundingClientRect(), stereo = S.stereo, dpr = stereo === 'anaglyph' ? 1 : (window.devicePixelRatio || 1);
+      const rect = S.cv.getBoundingClientRect(), stereo = S.stereo, dpr = stereo === 'anaglyph' ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
       if (S.cv.width !== Math.round(rect.width * dpr) || S.cv.height !== Math.round(rect.height * dpr)) { S.cv.width = Math.round(rect.width * dpr); S.cv.height = Math.round(rect.height * dpr); }
       const ctx = S.cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const W = rect.width, H = rect.height; ctx.clearRect(0, 0, W, H);
@@ -151,7 +151,8 @@
         const hl = (S.hover === p.id || S.selected === p.id) && p.id;
         const ex = (p.glow ? p.glow(S.t) : 0);
         wt.forEach(tri => {
-          const n = V.norm(V.cross(V.sub(tri[1], tri[0]), V.sub(tri[2], tri[0])));
+          const n0 = V.cross(V.sub(tri[1], tri[0]), V.sub(tri[2], tri[0])); if (!p.double && V.dot(n0, V.sub(cam.eye, tri[0])) < 0) return;
+          const n = V.norm(n0);
           const c = V.mul(V.add(V.add(tri[0], tri[1]), tri[2]), 1 / 3);
           const toCam = V.sub(cam.eye, c); let nd = V.dot(n, toCam);
           if (nd < 0 && !p.double) return;

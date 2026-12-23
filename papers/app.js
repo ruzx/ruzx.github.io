@@ -1,4 +1,4 @@
-import { TOPICS, JOURNALS, PREPRINT, FREE, plain, fetchNew, searchAll, fetchAbstract, merge } from "./core.js";
+import { TOPICS, JOURNALS, PREPRINT, FREE, plain, fetchNew, searchAll, fetchAbstract, merge, pictureOf, isFigure1, fetchPictures } from "./core.js";
 
 const $ = (id) => document.getElementById(id);
 const DAY = 864e5, KEEP = 21 * DAY, FIRST = 14 * DAY, PAGE = 40;
@@ -10,18 +10,20 @@ const store = { // browser storage can be blocked or full; the page then still w
 
 const S = {
   papers: [], topics: new Set(store.get("topics", [])), words: store.get("words", []), saved: store.get("saved", []),
-  view: "new", q: "", journal: "", shown: PAGE, loading: true, error: false, all: null, open: new Map(),
+  view: "new", q: "", journal: "", shown: PAGE, loading: true, error: false, all: null, open: new Map(), pics: store.get("pics", {}), onlyPics: store.get("onlyPics", false), broken: new Set(),
   lastVisit: store.get("newest", 0), // newest paper on the previous visit → the "new since" line
 };
 const norm = (s) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[‐‑–−─]/g, "-");
 const textOf = (p) => p._s ??= norm(plain(p.t) + " " + p.a.join(" ") + " " + p.j);
 const matchWords = (p, q) => norm(q).split(/\s+/).filter(Boolean).every((w) => textOf(p).includes(w));
 const inPick = (p) => !S.topics.size && !S.words.some((w) => w.on) || p.k.some((k) => S.topics.has(k)) || S.words.some((w) => w.on && matchWords(p, w.w));
+const pic = (p) => { const u = pictureOf(p, S.pics); return S.broken.has(u) ? "" : u; };
 const isSaved = (p) => S.saved.some((x) => x.d === p.d);
 
 function current() {
   let l = S.view === "saved" ? S.saved : S.papers;
   if (S.view === "new" && !S.q) l = l.filter(inPick);
+  if (S.onlyPics && S.view === "new" && !S.q) l = l.filter(pic);
   if (S.journal) l = l.filter((p) => p.j === S.journal);
   if (S.q) l = l.filter((p) => matchWords(p, S.q));
   return l;
@@ -37,13 +39,13 @@ function dayName(ms) {
 }
 const names = (a) => a.length > 6 ? a.slice(0, 4).join(", ") + " … " + a.at(-1) : a.join(", ");
 function row(p, dated) {
-  const sv = isSaved(p), ab = S.open.get(p.d);
-  return `<article class="p" data-d="${esc(p.d)}">
-<h2><a href="https://doi.org/${esc(encodeURI(p.d).replace(/#/g, "%23"))}" target="_blank" rel="noopener">${p.t}</a></h2>
+  const sv = isSaved(p), ab = S.open.get(p.d), u = pic(p);
+  return `<article class="p${u ? " has" : ""}" data-d="${esc(p.d)}">
+${u ? `<button class="ga" data-a="pic" aria-label="Enlarge the picture"><img src="${esc(u)}" alt="${isFigure1(u) ? "Figure 1 of the paper" : "Graphical abstract"}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>` : ""}<div class="tx"><h2><a href="https://doi.org/${esc(encodeURI(p.d).replace(/#/g, "%23"))}" target="_blank" rel="noopener">${p.t}</a></h2>
 <p class="meta"><b>${esc(p.j)}</b>${p.j === PREPRINT ? " · preprint" : ""}${dated ? " · " + fmtY.format(p.c) : ""}${FREE.has(p.j) ? ' · <span class="free">free to read</span>' : ""}</p>
 <p class="meta">${esc(names(p.a))}</p>
-<div class="act"><button data-a="save" aria-pressed="${sv}">${sv ? "✓ Saved" : "Save"}</button><button data-a="abs" aria-expanded="${ab !== undefined}">${ab !== undefined ? "Hide abstract" : "Abstract"}</button><button data-a="cite">Copy citation</button></div>
-${ab !== undefined ? `<p class="abs">${ab}</p>` : ""}</article>`;
+${ab === undefined && !u && p.x ? `<p class="pre">${esc(p.x)}</p>` : ""}<div class="act"><button data-a="save" aria-pressed="${sv}">${sv ? "✓ Saved" : "Save"}</button><button data-a="abs" aria-expanded="${ab !== undefined}">${ab !== undefined ? "Hide abstract" : "Abstract"}</button><button data-a="cite">Copy citation</button></div>
+${ab !== undefined ? `<p class="abs">${ab}</p>` : ""}</div></article>`;
 }
 function drawChips() {
   const count = {};
@@ -84,7 +86,7 @@ function empty() {
   if (S.view === "saved") return `<div class="empty"><p>${S.q || S.journal ? "No saved paper matches." : "Nothing saved yet. Press Save under a paper and it will wait for you here, also offline."}</p></div>`;
   if (S.q) return `<div class="empty"><p>No recent paper matches “${esc(S.q)}”.</p></div>`;
   if (S.error && !S.papers.length) return `<div class="empty"><p>The papers could not be loaded. Check your connection, then try again.</p><button class="big" data-retry>Try again</button></div>`;
-  return `<div class="empty"><p>No papers here in the last two weeks. Add another topic${S.journal ? " or choose “All journals”" : ""}.</p></div>`;
+  return `<div class="empty"><p>No papers here in the last two weeks. Add another topic${S.onlyPics ? ", switch off “Only with picture”" : ""}${S.journal ? " or choose “All journals”" : ""}.</p></div>`;
 }
 function searchBlock() {
   const a = S.all;
@@ -106,7 +108,7 @@ function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); 
 
 // ---------------------------------------------------------------- actions
 const find = (d) => S.papers.find((p) => p.d === d) || S.saved.find((p) => p.d === d) || S.all?.list?.find((p) => p.d === d);
-const bare = ({ d, t, a, j, c, k }) => ({ d, t, a, j, c, k });
+const bare = ({ d, t, a, j, c, k, i, x }) => ({ d, t, a, j, c, k, i, x });
 function redraw(d) { // one paper only, so the page does not jump
   document.querySelectorAll(`.p[data-d="${CSS.escape(d)}"]`).forEach((el) => {
     const act = el.contains(document.activeElement) && document.activeElement.dataset.a;
@@ -116,7 +118,7 @@ function redraw(d) { // one paper only, so the page does not jump
 }
 function save(p) {
   const had = isSaved(p);
-  S.saved = had ? S.saved.filter((x) => x.d !== p.d) : [bare(p), ...S.saved];
+  S.saved = had ? S.saved.filter((x) => x.d !== p.d) : [{ ...bare(p), i: pic(p) || undefined }, ...S.saved];
   const ok = store.set("saved", S.saved);
   $("n-saved").textContent = S.saved.length || "";
   if (S.view === "saved" && had) { S.papers.some((x) => x.d === p.d) || S.papers.push(p); draw(); toast("Removed from Saved"); } else redraw(p.d);
@@ -128,6 +130,11 @@ async function abstract(p) {
   let t;
   try { t = await fetchAbstract(p.d) || "The publisher does not share this abstract. Open the title to read it on the journal page."; } catch { t = "The abstract could not be loaded. You may be offline."; }
   if (S.open.has(p.d)) { S.open.set(p.d, t); redraw(p.d); }
+}
+function enlarge(p) {
+  const u = pic(p), d = $("big");
+  d.innerHTML = `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer"><p>${p.t}</p><p class="meta">${isFigure1(u) ? "Figure 1" : "Graphical abstract"}, ${esc(p.j)}</p><form method="dialog"><a href="https://doi.org/${esc(encodeURI(p.d).replace(/#/g, "%23"))}" target="_blank" rel="noopener">Open the paper</a><button>Close</button></form>`;
+  d.showModal();
 }
 const cite = (p) => `${p.a.join(", ")}. ${plain(p.t)}. ${p.j} ${new Date(p.c).getUTCFullYear()}. https://doi.org/${p.d}`;
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("Citation copied"); } catch { toast("Copying is blocked in this browser"); } }
@@ -172,11 +179,19 @@ $("list").addEventListener("click", (e) => {
   if ("all" in b.dataset) return everywhere();
   if ("retry" in b.dataset) return refresh();
   const p = find(b.closest(".p")?.dataset.d); if (!p) return;
-  ({ save, abs: abstract, cite: (x) => copy(cite(x)) })[b.dataset.a]?.(p);
+  ({ save, abs: abstract, pic: enlarge, cite: (x) => copy(cite(x)) })[b.dataset.a]?.(p);
 });
 let qT;
 $("q").addEventListener("input", (e) => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value.trim(); S.shown = PAGE; drawChips(); draw(); }, 90); });
 $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") { clearTimeout(qT); S.q = e.target.value.trim(); drawChips(); if (S.q && S.view === "new") everywhere(); else draw(); } if (e.key === "Escape") { e.target.value = ""; S.q = ""; drawChips(); draw(); } });
+$("list").addEventListener("error", (e) => { // a picture that does not load makes room for the text
+  if (e.target.tagName !== "IMG") return;
+  const d = e.target.closest(".p").dataset.d, p = find(d); if (!p) return;
+  S.broken.add(e.target.getAttribute("src")); redraw(d);
+}, true);
+$("big").addEventListener("click", (e) => { if (e.target === $("big")) $("big").close(); });
+$("pics").checked = S.onlyPics;
+$("pics").addEventListener("change", (e) => { S.onlyPics = e.target.checked; store.set("onlyPics", S.onlyPics); S.shown = PAGE; draw(); });
 $("journal").addEventListener("change", (e) => { S.journal = e.target.value; S.shown = PAGE; draw(); });
 $("v-new").onclick = () => go("new");
 $("v-saved").onclick = () => go("saved");
@@ -194,38 +209,42 @@ addEventListener("keydown", (e) => {
   else if (i >= 0 && (e.key === "s" || e.key === "a")) rows[i].querySelector(`[data-a=${e.key === "s" ? "save" : "abs"}]`).click();
 });
 
-// ---------------------------------------------------------------- loading: own copy → snapshot → Crossref
+// ---------------------------------------------------------------- loading: own copy → collected file → Crossref
+// The collected file is made every few hours by .github/workflows/papers.yml; data/latest.json is the copy that came with the page.
+const COLLECTED = "https://raw.githubusercontent.com/ruzx/ruzx.github.io/papers-data/latest.json";
 const trim = (l) => { const min = Date.now() - KEEP; return l.filter((p) => p.c > min); };
-function take(l) { S.papers = trim(merge(l, S.papers)); }
+function take(l) { const old = new Map(S.papers.map((p) => [p.d, p])); for (const p of l) { p.i ||= old.get(p.d)?.i; } S.papers = trim(merge(l, S.papers)); }
+function addPics(m) { Object.assign(S.pics, m); }
+function show(force) { drawChips(); if (force || scrollY < 400) draw(); else status(current().length); }
+async function collected() {
+  for (const u of S.papers.length ? [COLLECTED] : [COLLECTED, "data/latest.json"]) {
+    try { const r = await fetch(u); if (!r.ok) continue; const j = await r.json(); take(j.papers); addPics(j.pictures || {}); return j.made; } catch { /* next one */ }
+  }
+  return 0;
+}
 let busy = false;
 async function refresh() {
   if (busy) return; busy = true;
   S.loading = true; S.error = false; draw();
+  const made = await collected();
+  drawJournals(); show(!S.papers.length || !store.get("checked", 0));
   // "checked" moves on only after a complete run, so an interrupted one leaves no gap
-  const checked = store.get("checked", 0), start = Date.now();
-  const since = Math.max(start - FIRST, (checked || snap) - DAY);
+  const start = Date.now(), since = Math.max(start - FIRST, Math.max(store.get("checked", 0), made) - DAY);
+  if (start - made > DAY) fetchPictures().then((m) => { addPics(m); show(); });
   try {
-    let got = false;
-    await fetchNew(since, (batch) => { take(batch); if (!got || !$("list").contains(document.activeElement)) { drawChips(); if (scrollY < 400) draw(); else status(current().length); } got = true; });
+    await fetchNew(since, (batch) => { take(batch); show(); });
     store.set("checked", start);
   } catch { S.error = true; }
   S.loading = false; busy = false;
-  store.set("papers", S.papers.map(bare));
+  const have = new Set(S.papers.map((p) => p.d.toLowerCase()));
+  S.pics = Object.fromEntries(Object.entries(S.pics).filter(([d]) => have.has(d)));
+  store.set("papers", S.papers.map(bare)); store.set("pics", S.pics);
   if (S.papers[0]) store.set("newest", S.papers[0].c);
-  drawJournals(); drawChips();
-  if (scrollY < 400) draw(); else status(current().length);
+  drawJournals(); show();
 }
-let snap = 0;
-(async () => {
-  S.papers = trim(store.get("papers", []));
-  if (S.papers.length) { drawJournals(); drawChips(); draw(); }
-  else {
-    try { const r = await (await fetch("data/latest.json")).json(); snap = r.made; take(r.papers); drawJournals(); } catch { /* Crossref fills the list */ }
-    drawChips(); draw();
-  }
-  if (!S.papers.length) snap = 0;
-  await refresh();
-})();
+S.papers = trim(store.get("papers", []));
+if (S.papers.length) { drawJournals(); drawChips(); draw(); } else store.set("checked", 0);
+refresh();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - store.get("checked", 0) > 36e5) refresh(); });
 
 // ---------------------------------------------------------------- app

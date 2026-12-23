@@ -4,6 +4,7 @@ import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync, s
 import { join, dirname } from "path";
 import { homedir } from "os";
 import { fileURLToPath } from "url";
+import { applyAdditions } from "./explorer-additions.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const candidates = [
@@ -18,6 +19,8 @@ const out = join(root, "explorer");
 const skip = new Set(["ROADMAP.md", "roadmap.html", "README.md", ".obsidian", ".git"]); // internal notes stay private
 rmSync(out, { recursive: true, force: true });
 cpSync(src, out, { recursive: true, filter: (p) => !skip.has(p.split(/[\\/]/).pop()) });
+
+applyAdditions(out); // virtual lab and speed changes (explorer-additions/)
 
 const TAG = '<script src="/assets/explorer-home.js" defer></script>';
 let n = 0;

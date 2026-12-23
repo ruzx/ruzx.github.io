@@ -76,11 +76,53 @@ export function toPaper(it, { any = false } = {}) {
   const k = topicsOf(p, plain(cleanAbstract(it.abstract)));
   if (!any && !k.some((x) => x !== "supra") && (BROAD.has(j) || (pre && !/organic|catalysis/i.test(it["group-title"] || "")))) return null;
   const c = any && it.issued?.["date-parts"]?.[0]?.[0] ? Date.UTC(it.issued["date-parts"][0][0], (it.issued["date-parts"][0][1] || 1) - 1, it.issued["date-parts"][0][2] || 1) : Date.parse(it.created?.["date-time"]) || 0;
-  return { d: it.DOI, t, a, j, c, k };
+  const out = { d: it.DOI, t, a, j, c, k };
+  const pii = it.DOI.startsWith("10.1016/") && it["alternative-id"]?.find((x) => /^S[0-9X]{16}$/.test(x));
+  if (pii) out.i = `https://ars.els-cdn.com/content/image/1-s2.0-${pii}-ga1.jpg`;
+  if (!pictureOf(out)) { const x = plain(cleanAbstract(it.abstract)); if (x) out.x = x.length > 260 ? x.slice(0, 260).replace(/\s+\S*$/, "") + " …" : x; } // no picture: a few lines of text instead
+  return out;
+}
+
+// ---- graphical abstracts. The pictures stay on the publishers' servers; Paperflask only stores their addresses.
+// Nature journals and Beilstein: the address follows from the DOI. Elsevier: from the article number (above). ACS, RSC, Wiley, Thieme: from their RSS feeds.
+export const FEEDS = [
+  ...["jacsat", "orlef7", "joceah", "accacs", "acscii", "jaaucr", "chreay", "achre4", "jmcmar", "orgnd7", "oprdfk"].map((x) => `https://pubs.acs.org/rss/${x}/asap.xml`),
+  ...["sc", "cc", "gc", "qo", "ob", "cs"].map((x) => `http://feeds.rsc.org/rss/${x}`),
+  ...["15213773", "15213765", "10990690", "16154169", "21960216"].map((x) => `https://onlinelibrary.wiley.com/feed/${x}/most-recent`),
+  ...["00000083", "00000084"].map((x) => `https://www.thieme-connect.de/rss/thieme/en/10.1055-s-${x}.xml`),
+];
+/** Picture address for a paper, or "" when there is none. found = { doi: address } collected from the feeds. */
+export function pictureOf(p, found = {}) {
+  if (p.i || found[p.d.toLowerCase()]) return p.i || found[p.d.toLowerCase()];
+  let m = /^10\.1038\/(s(\d+)-0(\d\d)-0*(\d+)-\w)$/.exec(p.d);
+  if (m) return `https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2F${m[1]}/MediaObjects/${m[2]}_20${m[3]}_${m[4]}_Fig1_HTML.png`;
+  m = /^10\.3762\/bjoc\.(\d+)\.(\d+)$/.exec(p.d);
+  return m ? `https://www.beilstein-journals.org/bjoc/content/figures/1860-5397-${m[1]}-${m[2]}-graphical-abstract.png` : "";
+}
+export const isFigure1 = (url) => url.includes("springernature"); // these journals have no graphical abstract, so Figure 1 stands in
+const PIC = /https:\/\/(?:(?:[\w-]+\.)?onlinelibrary\.wiley\.com\/cms\/asset\/[\w./-]+\.\w+|www\.thieme-connect\.(?:com|de)\/media\/[\w./-]+\.\w+|(?:acs|rscj)\.silverchair-cdn\.com\/[^\s"'<>]+)/i;
+/** Feed entries (as text) → { doi: address }. */
+export function picturesIn(entries) {
+  const out = {};
+  for (const raw of entries) {
+    const e = decode(decode(raw));
+    const d = /10\.(?:1002|1055|1021|1039)\/[\w.()-]+/.exec(e)?.[0], u = PIC.exec(e)?.[0];
+    if (d && u) out[d.toLowerCase()] = u;
+  }
+  return out;
+}
+/** Newest ten entries of each feed through rss2json.com, for when the collected file is old: a web page may not read the feeds itself. */
+export async function fetchPictures(feeds = FEEDS) {
+  const all = [];
+  for (let i = 0; i < feeds.length; i += 6) all.push(...await Promise.all(feeds.slice(i, i + 6).map(async (f) => {
+    try { const r = await (await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(f))).json(); return picturesIn((r.items || []).map((x) => [x.guid, x.link, x.thumbnail, x.content, x.description].join(" "))); }
+    catch { return {}; }
+  })));
+  return Object.assign({}, ...all);
 }
 
 const API = "https://api.crossref.org/works";
-const SELECT = "DOI,title,author,created,abstract,ISSN,type,container-title,group-title";
+const SELECT = "DOI,title,author,created,abstract,ISSN,type,container-title,group-title,alternative-id";
 const day = (ms) => new Date(ms).toISOString().slice(0, 10);
 // Crossref allows one request at a time and one per second, so all requests wait in one line; what the reader asked for goes first.
 const line = [];

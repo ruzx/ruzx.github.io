@@ -1,0 +1,35 @@
+# Collects new papers and graphical-abstract addresses for /papers/ (Paperflask) every 3 hours.
+# The result goes to the separate branch "papers-data" (always one commit); the main branch is never touched.
+name: Paperflask papers
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["papers/core.js", "papers-snapshot.mjs", ".github/workflows/papers.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: papers
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node papers-snapshot.mjs out/latest.json
+      - name: Save to the papers-data branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b papers-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          git commit -q -m "Papers"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" papers-data

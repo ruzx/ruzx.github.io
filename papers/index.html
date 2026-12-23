@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="modulepreload" href="core.js">
 <link rel="preconnect" href="https://api.crossref.org" crossorigin>
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 </head>
 <body>
 <a class="skip" href="#list">Skip to the papers</a>
@@ -40,6 +41,7 @@
   </section>
   <div class="tools">
     <p id="status" role="status" aria-live="polite">Loading papers…</p>
+    <label class="op"><input id="pics" type="checkbox"> Only with picture</label>
     <label class="jr"><span class="vh">Journal</span><select id="journal"><option value="">All journals</option></select></label>
     <button id="install" class="link" hidden>Install as app</button>
   </div>
@@ -51,9 +53,10 @@
   <noscript><p>Paperflask needs JavaScript to load the papers.</p></noscript>
 </main>
 <footer class="foot"><div class="in">
-  <p>Titles and abstracts come from <a href="https://www.crossref.org/" rel="noopener">Crossref</a>. Topics are assigned by keywords, so a paper can now and then land in the wrong one. Your topics and saved papers stay on this device.</p>
+  <p>Pictures come from the publishers’ own RSS feeds and servers and belong to them. When a paper has none, you see the start of its abstract instead. Titles and abstracts come from <a href="https://www.crossref.org/" rel="noopener">Crossref</a>. Topics are assigned by keywords, so a paper can now and then land in the wrong one. Your topics and saved papers stay on this device.</p>
   <p><a href="/teaching/">Teaching &amp; tools</a> · <a href="/privacy/">Privacy</a> <span class="keys">· Keys: <kbd>/</kbd> search, <kbd>j</kbd> <kbd>k</kbd> move, <kbd>s</kbd> save, <kbd>a</kbd> abstract</span></p>
 </div></footer>
+<dialog id="big" aria-label="Picture"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="app.js"></script>
 <script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>

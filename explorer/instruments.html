@@ -35,7 +35,7 @@
   <div class="pagehead"><div class="grow">
     <span class="kicker">3D lab · Inside the instruments</span>
     <h1>Open up the lab</h1>
-    <p>Instruments, everyday lab equipment and electrochemical cells — rotate, zoom and click every part. Schematic cut-aways (not to scale) with moving parts: spins, ions, photons, vapour, coolant and airflow. Have red/cyan glasses? Switch on the 3D-glasses mode.</p>
+    <p><a href="virtual-lab.html"><b>New: practise in the virtual lab →</b></a> Here you can look inside. Instruments, everyday lab equipment and electrochemical cells — rotate, zoom and click every part. Schematic cut-aways (not to scale) with moving parts: spins, ions, photons, vapour, coolant and airflow. Have red/cyan glasses? Switch on the 3D-glasses mode.</p>
   </div></div>
 
   <div class="grid-mod">
@@ -117,9 +117,14 @@ $('bReset').onclick = () => { Object.assign(scene, { yaw: cur.cam.yaw, pitch: cu
 const CATS = { inst: 'Instruments', lab: 'Lab equipment', ec: 'Electrochemistry' };
 $('list').innerHTML = Object.keys(CATS).map(c => `<p class="label" style="margin:10px 0 4px">${CATS[c]}</p>` + SCENES3D.filter(s => s.cat === c).map(s => `<button class="mol" data-id="${s.id}"><span class="n">${s.name}</span><span class="t"><b>${s.kicker}</b></span></button>`).join('')).join('');
 $('list').querySelectorAll('.mol').forEach(b => b.onclick = () => load(SCENES3D.find(s => s.id === b.dataset.id)));
+let onScreen = true, still = '', stillN = 0, view = '', cost = 0, drew = 0;
+new IntersectionObserver(e => { onScreen = e[0].isIntersecting; }).observe(document.querySelector('.stage'));
 function loop(now) {
+  if (document.hidden || !onScreen) { last = now; requestAnimationFrame(loop); return; }
+  if (drew) { cost = performance.now() - drew; drew = 0; } const v = scene && [scene.yaw, scene.pitch, scene.dist, scene.hover, scene.selected].join(); if (now - last < (v !== view || scene.auto ? 24 : Math.max(60, 3 * cost))) { requestAnimationFrame(loop); return; } view = v; // smooth while you turn it, calmer for the animation alone, most of all on a slow computer
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (scene) { if (playing) scene.t += dt; if (scene.auto) scene.yaw += dt * 0.25; scene.render(); }
+  if (scene) { if (playing) scene.t += dt; if (scene.auto) scene.yaw += dt * 0.25;
+    const k = [scene.yaw, scene.pitch, scene.dist, scene.hover, scene.selected, scene.labels, scene.stereo, scene.t, innerWidth, innerHeight, document.body.className, cur.id].join(); if (k !== still) { still = k; stillN = 0; } if (stillN++ < 3) { drew = performance.now(); scene.render(); } }
   requestAnimationFrame(loop);
 }
 const q = new URLSearchParams(location.search).get('i');

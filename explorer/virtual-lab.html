@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual lab · OrgChem Instruments Explorer</title>
+<meta name="description" content="Walk through a virtual chemistry lab and practise six instruments step by step: electrolysis, cyclic voltammetry, HPLC, accurate mass, dry solvents and vacuum. In the browser, with 3D glasses or a VR headset.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="modulepreload" href="assets/vlab/three.min.js"><link rel="modulepreload" href="assets/vlab/stations.js">
+<style>
+  .vwrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;height:min(760px,calc(100vh - 235px));min-height:500px;overflow:hidden}
+  .vwrap:fullscreen{height:100vh;border-radius:0;background:var(--bg)}
+  #stage{position:relative;min-width:0;height:100%;background:#dfe6ea;overflow:hidden}
+  #vcv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  #vcv:focus-visible{outline:3px solid #ffb020;outline-offset:-3px}
+  #vtip{position:absolute;left:0;top:0;pointer-events:none;background:#141a33;color:#fff;font-size:13.5px;font-weight:600;padding:5px 10px;border-radius:8px;white-space:nowrap}
+  #loading{position:absolute;inset:0;display:grid;place-items:center;color:#39415c;font-weight:600}
+  #gnote{position:absolute;left:12px;bottom:12px;background:#141a33;color:#fff;font-size:13.5px;padding:7px 11px;border-radius:9px;margin:0;max-width:80%}
+  #ret,.ret2,#quit{display:none}
+  #stage.phone{position:fixed;inset:0;z-index:100;height:100%} .phone #quit{display:grid;place-items:center;position:absolute;top:10px;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;border:0;background:#141a33;color:#fff;font-size:18px} .phone #gnote{display:none}
+  .sbs #ret,.sbs .ret2{display:block;position:absolute;top:50%;left:25%;width:26px;height:26px;margin:-13px;border-radius:50%;border:2px solid #ffb020;background:conic-gradient(#ffb020 calc(var(--p,0)*360deg),transparent 0);opacity:.85;pointer-events:none}
+  .sbs .ret2{left:75%;background:none}
+  #task{padding:18px 20px 90px;overflow:auto;background:var(--card);color:var(--ink);font-size:15.5px;border-left:1px solid var(--line)}
+  #task h2{font-size:21px;margin:0 0 10px}
+  .back{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;padding:6px 0;margin-bottom:4px;cursor:pointer}
+  .stlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .stbtn{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:10px 13px;cursor:pointer}
+  .stbtn:hover{border-color:var(--accent)} .stbtn b{display:block;font-weight:640;line-height:1.25} .stbtn small{color:var(--ink2);font-size:13px}
+  .num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px}
+  .bar{height:7px;border-radius:9px;background:var(--bg2);overflow:hidden;margin:2px 0 14px} .bar i{display:block;height:100%;background:var(--accent);border-radius:9px;width:0} .bar.run i{background:#f59e0b}
+  .note{border-radius:12px;padding:11px 13px;margin:0 0 14px;line-height:1.5}
+  .note.ok{background:color-mix(in srgb,#3b82f6 16%,var(--card))} .note.try{background:color-mix(in srgb,#f59e0b 18%,var(--card))}
+  .now{font-size:17.5px;line-height:1.45;font-weight:560;margin:0 0 14px} .cnt{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:3px}
+  .opts1{display:flex;flex-direction:column;gap:9px} .opts1 .opt{font-size:15.5px;min-height:46px}
+  .plist{margin-top:6px;font-size:14px;color:var(--ink2)} .plist summary{cursor:pointer;padding:6px 0} .plist div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px} .plist button{font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer} .plist button:hover{border-color:var(--accent)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .vtools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:12px 0 26px;font-size:14.5px;color:var(--ink2)}
+  .vtools label{display:flex;align-items:center;gap:8px;cursor:pointer} .vtools input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+  .vtools select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:9px;padding:7px 9px}
+  .pagehead{padding:16px 0 12px} .pagehead h1{font-size:30px} .pagehead p{max-width:none}
+  @media (max-width:900px){.vwrap{grid-template-columns:1fr;grid-template-rows:minmax(300px,52vh) auto;height:auto;min-height:0}#stage{height:min(56vh,480px)}#task{border-left:0;border-top:1px solid var(--line);padding-bottom:26px}}
+</style>
+</head>
+<body class="m-unk">
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>OCE.nav('vlab')</script>
+<div class="wrap">
+  <div class="pagehead"><div class="grow">
+    <h1>Virtual lab</h1>
+    <p>Walk up to an instrument and use it, step by step: decide, click, and see what happens. For practice before you stand in front of the real one.</p>
+  </div></div>
+  <section class="card vwrap">
+    <div id="stage">
+      <canvas id="vcv" tabindex="0" aria-label="3D view of the lab. Drag to look around, W A S D to walk, 1 to 6 to go to a station. All tasks can also be done from the panel next to it."></canvas>
+      <div id="loading">Opening the lab…</div>
+      <div id="vtip" hidden></div><p id="gnote" hidden></p><i id="ret"></i><i class="ret2"></i><button id="quit" aria-label="Leave the VR viewer">✕</button>
+    </div>
+    <div id="task" aria-live="polite" tabindex="-1"></div>
+  </section>
+  <div class="vtools">
+    <label>View <select id="glasses"><option value="off">Normal screen</option><option value="ana">Red/cyan 3D glasses</option><option value="sbs">Phone in a VR viewer</option></select></label>
+    <button class="btn" id="vr" hidden>Enter VR headset</button>
+    <label><input type="checkbox" id="hints"> Show me which part</label>
+    <label><input type="checkbox" id="voice"> Read aloud</label>
+    <button class="btn ghost" id="full">Full screen</button>
+    <span id="novr">Drag to look, scroll to zoom, W A S D to walk. Have a VR headset? Open this page in its browser.</span>
+  </div>
+  <p class="muted small" style="max-width:78ch">The instruments are simplified models, and times and readings are simulated. Real instruments differ: always follow the instructions of your own lab, and get trained before you use liquid nitrogen, high vacuum or high voltage.</p>
+</div>
+<footer><div class="wrap">OrgChem Instruments Explorer · virtual lab. 3D drawing by <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT).</div></footer>
+<script type="module" src="assets/vlab/lab.js"></script>
+<script src="/assets/explorer-home.js" defer></script>
+</body>
+</html>

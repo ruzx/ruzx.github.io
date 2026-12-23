@@ -20,7 +20,7 @@ You can delete all of this at any time: remove the files from your folder, or cl
 ## Data that leaves your device
 
 - **Optional name lookup (ChemEdit):** when you type a chemical *name* and you are online, that text is sent to the [OPSIN service](https://opsin.ch.cam.ac.uk/) (University of Cambridge) and/or [PubChem](https://pubchem.ncbi.nlm.nih.gov/) (US National Library of Medicine) to get the structure. Nothing else is sent. You can switch this off in ChemEdit → Settings.
-- **Paper lists (Paperflask):** the list, the abstracts and the "Search all years" words are requested from [Crossref](https://www.crossref.org/), which sees your IP address and, for a search, the words you typed. Your topics and saved papers are never sent.
+- **Paper lists (Paperflask):** the list comes from GitHub and [Crossref](https://www.crossref.org/); abstracts and the "Search all years" words also go to Crossref. Pictures load straight from the publishers' servers, and if the collected list is more than a day old, their addresses are looked up through [rss2json.com](https://rss2json.com/). As with any web page, these services see your IP address. Your topics and saved papers are never sent.
 - **Hosting:** the site is served by GitHub Pages. GitHub may log technical data such as IP addresses for security purposes; see the [GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Camera and files

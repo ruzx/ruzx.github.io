@@ -18,7 +18,7 @@
     ['index.html', 'Home', ''],
     { label: 'Spectroscopy', items: [['nmr.html', 'NMR (¹H, ¹³C, DEPT)', 'nmr'], ['ssnmr.html', 'Solid-state NMR (MAS)', 'ssnmr'], ['ir.html', 'Infrared', 'ir'], ['epr.html', 'EPR / ESR', 'epr']] },
     { label: 'Analysis', items: [['ms.html', 'Mass spectrometry', 'ms'], ['chromatography.html', 'HPLC · GC · GC-MS · LC-MS', 'chrom'], ['electrochem.html', 'Electrochemistry & CV', 'ec']] },
-    ['instruments.html', '3D lab', '3d'],
+    { label: '3D lab', items: [['virtual-lab.html', 'Virtual lab: use the instruments', 'vlab'], ['instruments.html', 'Look inside the instruments', '3d']] },
     ['synthesis.html', 'Synthesis', 'syn'],
     ['map.html', 'Map', 'map'],
     { label: 'Practice', items: [['unknowns.html', 'Unknowns', 'unk'], ['handouts.html', 'Handouts', 'ho']] }

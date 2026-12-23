@@ -1,5 +1,5 @@
 // Paperflask offline copy. Change VERSION when you change index.html, app.js, core.js or style.css.
-const VERSION = "2026-12-23";
+const VERSION = "2026-12-23c";
 const PREFIX = "paperflask-";
 const CACHE = PREFIX + VERSION;
 const SHELL = ["./", "app.js", "core.js", "style.css", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "/assets/report.js"];

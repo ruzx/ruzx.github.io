@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab tools · Ruzal Sitdikov</title>
+<meta name="description" content="Free 3D-printable racks and stands for the organic chemistry lab, and a rack generator for any vial or tube size.">
+<meta property="og:title" content="Lab tools · Ruzal Sitdikov">
+<meta property="og:description" content="Free 3D-printable racks and stands for the organic chemistry lab, and a rack generator for any vial or tube size.">
+<meta property="og:url" content="https://ruzx.github.io/lab-tools/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ruzx.github.io/assets/profile.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://ruzx.github.io/lab-tools/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Ruzal Sitdikov — blog" href="/feed.xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="logo" href="/">Ruzal Sitdikov</a>
+  <nav><a href="/">Home</a><a href="/research/">Research</a><a href="/teaching/">Teaching & tools</a><a href="/cv/">CV</a><a href="/blog/">Blog</a></nav>
+</div></header>
+<main class="wrap" id="main">
+
+<article class="post"><header><h1>Lab tools</h1><p class="muted">Last updated 23 December 2026</p></header>
+<p>Simple 3D-printable holders for the organic chemistry lab. They print flat on any FDM printer, without supports. The files are free to use, change and share (CC BY 4.0).</p>
+<h3>Make a rack for your own vials</h3>
+<p>Choose a preset or enter your own sizes, then download the STL. Make the hole about 0.6–1 mm wider than the vial: printed holes usually come out slightly smaller than designed.</p>
+<style>
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px;margin:14px 0}
+.rg label{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--muted)}
+.rg input,.rg select{font:16px var(--sans);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+.rg .wide{grid-column:1/-1}
+#rg-canvas{width:100%;max-width:560px;height:auto;display:block;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#rg-err{color:var(--accent);font-size:15px;min-height:1.4em;margin:4px 0}
+#rg-dl:disabled{opacity:.5;cursor:not-allowed}
+.post table{display:block;overflow-x:auto;margin:14px 0}
+</style>
+<form id="rackgen" class="rg">
+<label class="wide">Preset<select id="rg-preset"></select></label>
+<label>Hole diameter, mm<input id="rg-hole" type="number" step="0.1" min="2"></label>
+<label>Spacing, mm<input id="rg-pitch" type="number" step="0.5" min="4"></label>
+<label>Columns<input id="rg-cols" type="number" step="1" min="1"></label>
+<label>Rows<input id="rg-rows" type="number" step="1" min="1"></label>
+<label>Total height, mm<input id="rg-height" type="number" step="1" min="3"></label>
+<label>Hole depth, mm<input id="rg-depth" type="number" step="1" min="1"></label>
+<label>Border, mm<input id="rg-border" type="number" step="0.5" min="1" value="4"></label>
+<label>Top chamfer, mm<input id="rg-chamfer" type="number" step="0.1" min="0" value="1"></label>
+</form>
+<canvas id="rg-canvas" width="1120" height="600" role="img" aria-label="Top view of the rack"></canvas>
+<p id="rg-info" class="muted" role="status"></p>
+<p id="rg-err" role="alert"></p>
+<p><button id="rg-dl" class="btn" type="button">Download STL</button></p>
+<script src="/assets/lab-tools/rack.js"></script>
+<p>Before printing the whole rack, try the hole size on a 1 × 2 rack with a height of about 12 mm (a few minutes to print).</p>
+<h3>Ready-made files</h3>
+<table><thead><tr><th>File</th><th>Holds</th><th>Size (mm)</th></tr></thead><tbody><tr><td><a href="/assets/lab-tools/stl/vial_rack_4mL_15mm_20x.stl">Vial rack, 4 mL</a></td><td>20 vials, 15 mm OD</td><td>112 × 91 × 28</td></tr><tr><td><a href="/assets/lab-tools/stl/vial_rack_LITE_4mL_15mm_20x.stl">Vial rack, 4 mL, light</a></td><td>20 vials, 15 mm OD</td><td>95 × 77 × 20</td></tr><tr><td><a href="/assets/lab-tools/stl/vial_rack_12mL_19mm_20x.stl">Vial rack, 12 mL</a></td><td>20 vials, 19 mm OD</td><td>134 × 108 × 33</td></tr><tr><td><a href="/assets/lab-tools/stl/vial_rack_LITE_12mL_19mm_20x.stl">Vial rack, 12 mL, light</a></td><td>20 vials, 19 mm OD</td><td>115 × 93 × 22</td></tr><tr><td><a href="/assets/lab-tools/stl/nmr_tube_stand_5mm_16x.stl">NMR tube stand</a></td><td>16 standard 5 mm tubes</td><td>124 × 46 × 40</td></tr><tr><td><a href="/assets/lab-tools/stl/fit_test_4mL_15mm.stl">Fit test, 4 mL</a></td><td>2 holes, 15.8 mm</td><td>49 × 28 × 12</td></tr><tr><td><a href="/assets/lab-tools/stl/fit_test_12mL_19mm.stl">Fit test, 12 mL</a></td><td>2 holes, 19.8 mm</td><td>57 × 32 × 12</td></tr><tr><td><a href="/assets/lab-tools/stl/fit_test_nmr_5mm_holes_5.3-5.9.stl">Fit test, NMR tubes</a></td><td>holes 5.3, 5.5, 5.7, 5.9 mm (1–4 notches)</td><td>46 × 13 × 15</td></tr></tbody></table>
+<p>The &quot;light&quot; racks use thin tube walls on a flat base: they need less than half the plastic of the solid block and print much faster.</p>
+<h3>Printing notes</h3>
+<ul><li><strong>Material.</strong> PP (polypropylene) resists most solvents and acids. PLA is cheaper and easier to print, and fine for racks that only get an occasional wipe; avoid soaking it in acetone or DCM. PVA is a water-soluble support material and is not suitable.</li><li><strong>Settings.</strong> 0.2 mm layers, 10–20% infill, no supports. Use a brim for the larger racks so the corners stay flat; PP also needs PP tape or an adhesion sheet on a glass bed.</li><li><strong>Do not scale</strong> the files in the slicer: scaling changes the hole diameter.</li></ul></article>
+</main>
+<footer class="foot"><div class="wrap foot-in"><span>© 2026 Ruzal Sitdikov</span><span><a href="mailto:ruzal@kth.se">Email</a><a href="https://www.linkedin.com/in/ruzal">LinkedIn</a><a href="https://scholar.google.com/citations?user=3sHiXqAAAAAJ">Google Scholar</a><a href="https://orcid.org/0000-0002-1362-3819">ORCID</a><a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a></span></div></footer>
+<script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+</body>
+</html>

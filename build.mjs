@@ -258,6 +258,7 @@ write("teaching/index.html", page({ title: "Teaching & tools", desc: "Free, open
 ${appsBlock(P.apps, EN, fullCard)}
 <p class="muted small">${EN.appsIntro}</p>
 ${R?.teaching?.length ? `<section><h2>Teaching &amp; supervision</h2><ul class="plain">${R.teaching.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${existsSync(join(root, "content/pages/teaching-statement.md")) ? `<p><a class="btn" href="/teaching-statement/">Teaching statement →</a></p>` : ""}</section>` : ""}
+${existsSync(join(root, "content/pages/lab-tools.md")) ? `<section><h2>Lab tools</h2><p>3D-printable vial racks and an NMR tube stand for the organic chemistry lab, and a generator that makes a rack for any vial or tube size.</p><p><a class="btn" href="/lab-tools/">Lab tools →</a></p></section>` : ""}
 <section><h2>Using these in your course</h2><p>You are welcome to use the tools in teaching. Feedback, bug reports and ideas for new modules are very welcome — <a href="${esc(P.links.find((l) => l.url.startsWith("mailto:"))?.url || "/")}">write to me</a> or open an issue on <a href="https://github.com/ruzx">GitHub</a>.</p></section>` }));
 
 // blog
