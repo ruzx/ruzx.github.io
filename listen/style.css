@@ -1,0 +1,15 @@
+:root { --bg: #f5f4ef; --card: #fff; --ink: #1d2530; --muted: #5d6875; --line: #d9d6cc; --main: #23395b; --on: #fff; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14181f; --card: #1e242e; --ink: #eceff3; --muted: #a3adba; --line: #363f4c; --main: #8fb4ea; --on: #10151c; } }
+* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 16px 16px 40px; } h1 { font-size: 1.5rem; margin: 8px 0 4px; } .muted { color: var(--muted); } .small { font-size: .88rem; }
+#bar { height: 5px; width: 0; background: var(--main); }
+button, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 14px; cursor: pointer; }
+button:disabled { opacity: .35; } .main { background: var(--main); color: var(--on); border: 0; font-weight: 700; } a { color: var(--main); }
+.big { width: 100%; min-height: 68px; font-size: 1.3rem; border-radius: 18px; margin: 16px 0 8px; }
+.row { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 10px 0; } .row b { flex: 1; } .row.off b { color: var(--muted); font-weight: 400; }
+.row button { width: 48px; padding: 0; } label.line { display: flex; justify-content: space-between; align-items: center; margin: 14px 2px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; min-height: 260px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.part { color: var(--muted); font-size: .9rem; } .phase { color: var(--main); font-weight: 700; min-height: 1.5em; } .q { font-size: 1.1rem; margin: 0; } .a { font-size: 1.45rem; margin: 0; } .hide { visibility: hidden; }
+.ctl { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 18px 0 8px; } .ctl button { width: 66px; height: 66px; border-radius: 50%; padding: 0; font-size: 1.4rem; } .ctl .main { width: 88px; height: 88px; font-size: 1.9rem; }
+.mid { text-align: center; } .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; } .chips button.on { background: var(--main); color: var(--on); }
+.tap { position: fixed; inset: 0; width: 100%; border: 0; border-radius: 0; background: #23395b; color: #fff; font-size: 1.6rem; font-weight: 700; z-index: 9; } .tap span { display: block; font-size: 6rem; line-height: 1.1; }
