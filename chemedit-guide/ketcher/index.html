@@ -26,7 +26,7 @@
 
 <article class="post"><header><h1>ChemEdit (Ketcher) for Obsidian</h1><p class="muted">Last updated 28 December 2026</p></header>
 <p class="gnav"><a class="btn" href="/chemedit-guide/">Start</a> <a class="btn" href="/chemedit-guide/universal/">ChemEdit Universal</a> <a class="btn" href="/chemedit-guide/ketcher/" aria-current="page" style="border-color:var(--accent)">ChemEdit (Ketcher)</a> <a class="btn" href="/chemedit-guide/apps/">Web and desktop app</a><br><span class="muted">How to:</span> <a class="btn" href="/chemedit-guide/drawing/">Drawing and files</a> <a class="btn" href="/chemedit-guide/notebook/">Lab notebook</a> <a class="btn" href="/chemedit-guide/inventory/">Inventory</a> <a class="btn" href="/chemedit-guide/sharing/">Sharing and records</a></p>
-<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}</style>
+<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}.post figure{margin:18px 0}.post figure img{width:100%;height:auto;border:1px solid var(--line)}.post figcaption{color:var(--muted);font-size:14px;margin-top:4px}.post figure.phones{display:flex;flex-wrap:wrap;gap:12px}.post figure.phones a{flex:0 1 250px;min-width:0}.post figure.phones figcaption{flex:1 0 100%}</style>
 <p>ChemEdit is the Obsidian plugin with the Ketcher editor. It works on Windows, macOS and Linux. <a href="https://community.obsidian.md/plugins/chemedit" rel="noopener">Plugin page</a> · <a href="https://github.com/ruzx/obsidian-chemedit" rel="noopener">GitHub</a> · <a href="https://github.com/ruzx/obsidian-chemedit/blob/main/CHANGELOG.md" rel="noopener">Changes</a></p>
 <h3>Structures</h3>
 <p>Click the hexagon in the left bar to draw. Double-click a structure to edit it.</p>
@@ -58,12 +58,16 @@ products:
   mass_isolated: 1600
 ```</code></pre>
 <p>The other amounts and the yield are calculated. More in <a href="/chemedit-guide/notebook/">Lab notebook</a>.</p>
+<figure><a href="/assets/chemedit-guide/ketcher-experiment.webp"><img src="/assets/chemedit-guide/ketcher-experiment.webp" width="1280" height="800" alt="Experiment block in the ChemEdit plugin with Ketcher" loading="lazy"></a><figcaption>An experiment in a note.</figcaption></figure>
 <h3>Tables and galleries in a note</h3>
 <pre><code>```chem-db
 type: inventory
 folder: Chemicals/Inventory
 ```</code></pre>
 <p><code>type</code> can be <code>library</code>, <code>eln</code> or <code>inventory</code>. For a library, <code>layout: grid</code> shows pictures. <code>chem-gallery</code> and <code>eln-gallery</code> blocks show structures and experiments as cards. For one CSV or DataWarrior file, see <a href="/chemedit-guide/inventory/">Inventory</a>.</p>
+<h3>Synthesis plan</h3>
+<p>A <code>synthesis-plan</code> block draws a route, with the status and yield of each experiment.</p>
+<figure><a href="/assets/chemedit-guide/ketcher-plan.webp"><img src="/assets/chemedit-guide/ketcher-plan.webp" width="1280" height="800" alt="Synthesis plan with two routes" loading="lazy"></a><figcaption>A synthesis plan in a note.</figcaption></figure>
 <h3>NMR prediction</h3>
 <pre><code>```chem-nmr
 smiles: CCOC(C)=O

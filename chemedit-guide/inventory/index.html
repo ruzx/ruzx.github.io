@@ -26,15 +26,18 @@
 
 <article class="post"><header><h1>Inventory and structure search</h1><p class="muted">Last updated 28 December 2026</p></header>
 <p class="gnav"><a class="btn" href="/chemedit-guide/">Start</a> <a class="btn" href="/chemedit-guide/universal/">ChemEdit Universal</a> <a class="btn" href="/chemedit-guide/ketcher/">ChemEdit (Ketcher)</a> <a class="btn" href="/chemedit-guide/apps/">Web and desktop app</a><br><span class="muted">How to:</span> <a class="btn" href="/chemedit-guide/drawing/">Drawing and files</a> <a class="btn" href="/chemedit-guide/notebook/">Lab notebook</a> <a class="btn" href="/chemedit-guide/inventory/" aria-current="page" style="border-color:var(--accent)">Inventory</a> <a class="btn" href="/chemedit-guide/sharing/">Sharing and records</a></p>
-<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}</style>
-<p>This page is about the Obsidian plugins. One file is enough: you do not need a note for every bottle.</p>
+<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}.post figure{margin:18px 0}.post figure img{width:100%;height:auto;border:1px solid var(--line)}.post figcaption{color:var(--muted);font-size:14px;margin-top:4px}.post figure.phones{display:flex;flex-wrap:wrap;gap:12px}.post figure.phones a{flex:0 1 250px;min-width:0}.post figure.phones figcaption{flex:1 0 100%}</style>
+<p>This page is about the Obsidian plugins. The <a href="/chemedit-guide/apps/">web and desktop app</a> works the same way from version 1.15.0.</p>
+<p>One file is enough: you do not need a note for every bottle.</p>
 <h3>Use your list</h3>
-<ol><li>Export your chemicals as <code>.csv</code> or <code>.xlsx</code>, for example from KLARA. A DataWarrior <code>.dwar</code> file works too.</li><li>Put the file in the Inventory folder of your vault, or use <em>Add a list…</em> on the Inventory page.</li><li>The list appears there as its own tab.</li></ol>
+<ol><li>Export your chemicals as <code>.csv</code> or <code>.xlsx</code> from the program you use now. A DataWarrior <code>.dwar</code> file works too.</li><li>Put the file in the Inventory folder of your vault, or use <em>Add a list…</em> on the Inventory page.</li><li>The list appears there as its own tab.</li></ol>
 <p>To update it, replace the file with a new export. ChemEdit only reads it.</p>
 <h3>Which columns are needed?</h3>
 <p>The first line holds the column names. ChemEdit looks for a name, CAS number, SMILES, amount and location. <strong>Structure search needs a SMILES column</strong> (or the structure column of a <code>.dwar</code> file). Rows without a structure are still found by text.</p>
 <h3>Search by structure</h3>
 <ol><li>Run <em>Search the inventory by structure (draw a substructure)</em>.</li><li>Draw the part you look for, for example a boronic acid.</li><li>The list shows every bottle that contains it, with its place.</li></ol>
+<figure><a href="/assets/chemedit-guide/structure-search.webp"><img src="/assets/chemedit-guide/structure-search.webp" width="1400" height="933" alt="Substructure search in the inventory" loading="lazy"></a><figcaption>All bottles that contain phenylboronic acid, found in a CSV list.</figcaption></figure>
+<figure class="phones"><a href="/assets/chemedit-guide/phone-search.webp"><img src="/assets/chemedit-guide/phone-search.webp" width="640" height="1138" alt="Substructure search on a phone" loading="lazy"></a><figcaption>The same search on a phone.</figcaption></figure>
 <p>You can also type a name, a CAS number or a formula in the search box. The search runs on your device.</p>
 <h3>In experiments</h3>
 <p>While you type a reagent in an experiment, bottles from the list are suggested with their CAS number and location.</p></article>
