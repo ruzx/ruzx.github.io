@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChemEdit Universal · Ruzal Sitdikov</title>
+<meta name="description" content="Guide to ChemEdit Universal for Obsidian: note blocks, file types and keyboard shortcuts, on computers and phones.">
+<meta property="og:title" content="ChemEdit Universal · Ruzal Sitdikov">
+<meta property="og:description" content="Guide to ChemEdit Universal for Obsidian: note blocks, file types and keyboard shortcuts, on computers and phones.">
+<meta property="og:url" content="https://ruzx.github.io/chemedit-guide/universal/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ruzx.github.io/assets/profile.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://ruzx.github.io/chemedit-guide/universal/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Ruzal Sitdikov — blog" href="/feed.xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="logo" href="/">Ruzal Sitdikov</a>
+  <nav><a href="/">Home</a><a href="/research/">Research</a><a href="/teaching/">Teaching & tools</a><a href="/cv/">CV</a><a href="/blog/">Blog</a></nav>
+</div></header>
+<main class="wrap" id="main">
+
+<article class="post"><header><h1>ChemEdit Universal</h1><p class="muted">Last updated 28 December 2026</p></header>
+<p class="gnav"><a class="btn" href="/chemedit-guide/">Start</a> <a class="btn" href="/chemedit-guide/universal/" aria-current="page" style="border-color:var(--accent)">ChemEdit Universal</a> <a class="btn" href="/chemedit-guide/ketcher/">ChemEdit (Ketcher)</a> <a class="btn" href="/chemedit-guide/apps/">Web and desktop app</a><br><span class="muted">How to:</span> <a class="btn" href="/chemedit-guide/drawing/">Drawing and files</a> <a class="btn" href="/chemedit-guide/notebook/">Lab notebook</a> <a class="btn" href="/chemedit-guide/inventory/">Inventory</a> <a class="btn" href="/chemedit-guide/sharing/">Sharing and records</a></p>
+<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}</style>
+<p>ChemEdit Universal is a small Obsidian plugin with its own structure editor. It works on computers and phones. <a href="https://community.obsidian.md/plugins/chemedit-universal" rel="noopener">Plugin page</a> · <a href="https://github.com/ruzx/ChemEdit-Universal" rel="noopener">GitHub</a> · <a href="https://github.com/ruzx/ChemEdit-Universal/blob/main/CHANGELOG.md" rel="noopener">Changes</a></p>
+<p>Tap or click the hexagon in the left bar to draw a structure. <em>Open ChemEdit Lab</em> shows experiments, inventory and everything else in one place.</p>
+<h3>What goes in a note</h3>
+<table><thead><tr><th>Want</th><th>How</th></tr></thead><tbody><tr><td>Draw a new structure</td><td>Hexagon ribbon icon, or <strong>Insert chemical structure</strong> (command palette / editor right-click)</td></tr><tr><td>Edit a structure</td><td><strong>Double-click</strong> it (or the pencil button, or <strong>Edit structure at cursor</strong>)</td></tr><tr><td>SMILES block</td><td><code>smiles</code> — portable, readable; layout is regenerated</td></tr><tr><td>Exact drawing (layout, arrows, text)</td><td><code>chemedit</code> — lossless native JSON</td></tr><tr><td>Molfile block</td><td><code>mol</code> / <code>molfile</code></td></tr><tr><td>Inline structure</td><td><code>$smiles=CCO</code> in text (reading view; prefix configurable)</td></tr><tr><td>Image file</td><td><strong>Insert chemical structure as SVG file</strong>. The SVG carries the editable drawing inside <code>&lt;metadata&gt;</code>; double-click the embedded image to edit it</td></tr><tr><td><code>.mol</code> <code>.rxn</code> <code>.cdxml</code> <code>.ket</code> <code>.chemedit</code> <code>.smi</code> files</td><td>Open in a full-tab editor; <code>![[file.mol]]</code> embeds render and are editable</td></tr><tr><td><code>.cdx</code> files</td><td>Shown in a tab and in <code>![[file.cdx]]</code> embeds; <strong>Edit a copy (.cdxml)</strong> to change them</td></tr><tr><td>ChemDraw drawings in Word, PowerPoint, Excel</td><td>Command <strong>Open ChemDraw drawings from a Word, PowerPoint or Excel file</strong>, or right-click the file in the vault</td></tr><tr><td><code>.sdf</code> files</td><td>Searchable gallery of records with data fields; double-click a record to edit it (fields are kept)</td></tr><tr><td>ELN</td><td><code>eln</code> experiment blocks, <code>eln-list</code> index, <code>eln-board</code> status board</td></tr><tr><td>Galleries, inventory, route plans, NMR</td><td><code>chem-gallery</code>, <code>eln-gallery</code>, <code>chem-db</code>, <code>synthesis-plan</code>, <code>chem-nmr</code></td></tr><tr><td>Units and uncertainty</td><td><code>chem-units</code>: one quantity per line, e.g. <code>n = 125.3 ± 0.2 mg / 180.16 g/mol -&gt; µmol</code></td></tr><tr><td>Name → structure</td><td>Select “aspirin” or a SMILES string → <strong>Convert selected SMILES / name to structure</strong> (OPSIN → PubChem)</td></tr><tr><td>Canvas / Excalidraw</td><td>Draw, properties, copy SMILES, PubChem toolbars</td></tr></tbody></table>
+<p>Right-click any rendered structure to copy SMILES, Molfile, SVG or formula and MW, save as SVG, or search PubChem.</p>
+<h3>Keyboard shortcuts</h3>
+<p>Point at an atom or bond and press a key.</p>
+<table><thead><tr><th>Hover an <strong>atom</strong></th><th>Hover a <strong>bond</strong></th><th>Nothing hovered (tools)</th></tr></thead><tbody><tr><td><code>C N O S P F H I</code>, <code>L</code>=Cl, <code>B</code>=Br: set element</td><td><code>1 2 3</code>: order</td><td><code>V</code>/<code>Esc</code> select · <code>E</code> erase</td></tr><tr><td><code>1 2 3</code>: add bond (hotspot moves on, so type chains)</td><td><code>W</code> wedge · <code>H</code> hash · <code>Y</code> wavy</td><td><code>1 2 3</code> bonds · <code>W</code>/<code>H</code> wedge/hash</td></tr><tr><td><code>+</code> / <code>-</code>: charge</td><td><code>F</code>: flip wedge / double-bond side</td><td><code>C</code> chain · <code>4</code>–<code>8</code> rings · <code>A</code> benzene</td></tr><tr><td><code>4</code>–<code>8</code>, <code>A</code>: attach ring</td><td><code>4</code>–<code>8</code>, <code>A</code>: fuse ring</td><td><code>R</code> arrow · <code>T</code> text · <code>+</code>/<code>-</code> charges</td></tr><tr><td><code>X</code>: label · <code>Del</code>: delete</td><td><code>Del</code>: delete</td><td><code>?</code> help</td></tr></tbody></table>
+<p>Global: <code>Ctrl/Cmd+Z</code>, <code>Ctrl+Shift+Z</code>/<code>Ctrl+Y</code>, <code>Ctrl+A</code>, <code>Ctrl+C/X/V</code> (SMILES or Molfile text on the clipboard pastes as a structure), arrow keys nudge, wheel/pinch zoom, right/middle-drag or <code>Space</code>+drag pan, <code>Ctrl+0</code> fit, <code>Ctrl+Enter</code> save. Drag the round handle above a selection to rotate it (15° snap; hold Shift for free rotation). Double-click an atom to relabel it.</p>
+<h3>Good to know</h3>
+<ul><li>Cage molecules such as cubane are laid out with some distortion. <em>Clean</em> or moving atoms by hand helps.</li><li>Binary <code>.cdx</code> files are only read. You edit a <code>.cdxml</code> copy.</li><li>InChI, query atoms and polymer brackets are not supported yet.</li></ul></article>
+</main>
+<footer class="foot"><div class="wrap foot-in"><span>© 2026 Ruzal Sitdikov</span><span><a href="mailto:ruzal@kth.se">Email</a><a href="https://www.linkedin.com/in/ruzal">LinkedIn</a><a href="https://scholar.google.com/citations?user=3sHiXqAAAAAJ">Google Scholar</a><a href="https://orcid.org/0000-0002-1362-3819">ORCID</a><a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a></span></div></footer>
+<script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChemEdit (Ketcher) for Obsidian · Ruzal Sitdikov</title>
+<meta name="description" content="Guide to the ChemEdit plugin with the Ketcher editor: structures, experiment blocks, databases, NMR prediction and 3D view in Obsidian.">
+<meta property="og:title" content="ChemEdit (Ketcher) for Obsidian · Ruzal Sitdikov">
+<meta property="og:description" content="Guide to the ChemEdit plugin with the Ketcher editor: structures, experiment blocks, databases, NMR prediction and 3D view in Obsidian.">
+<meta property="og:url" content="https://ruzx.github.io/chemedit-guide/ketcher/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ruzx.github.io/assets/profile.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://ruzx.github.io/chemedit-guide/ketcher/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Ruzal Sitdikov — blog" href="/feed.xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="logo" href="/">Ruzal Sitdikov</a>
+  <nav><a href="/">Home</a><a href="/research/">Research</a><a href="/teaching/">Teaching & tools</a><a href="/cv/">CV</a><a href="/blog/">Blog</a></nav>
+</div></header>
+<main class="wrap" id="main">
+
+<article class="post"><header><h1>ChemEdit (Ketcher) for Obsidian</h1><p class="muted">Last updated 28 December 2026</p></header>
+<p class="gnav"><a class="btn" href="/chemedit-guide/">Start</a> <a class="btn" href="/chemedit-guide/universal/">ChemEdit Universal</a> <a class="btn" href="/chemedit-guide/ketcher/" aria-current="page" style="border-color:var(--accent)">ChemEdit (Ketcher)</a> <a class="btn" href="/chemedit-guide/apps/">Web and desktop app</a><br><span class="muted">How to:</span> <a class="btn" href="/chemedit-guide/drawing/">Drawing and files</a> <a class="btn" href="/chemedit-guide/notebook/">Lab notebook</a> <a class="btn" href="/chemedit-guide/inventory/">Inventory</a> <a class="btn" href="/chemedit-guide/sharing/">Sharing and records</a></p>
+<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}</style>
+<p>ChemEdit is the Obsidian plugin with the Ketcher editor. It works on Windows, macOS and Linux. <a href="https://community.obsidian.md/plugins/chemedit" rel="noopener">Plugin page</a> · <a href="https://github.com/ruzx/obsidian-chemedit" rel="noopener">GitHub</a> · <a href="https://github.com/ruzx/obsidian-chemedit/blob/main/CHANGELOG.md" rel="noopener">Changes</a></p>
+<h3>Structures</h3>
+<p>Click the hexagon in the left bar to draw. Double-click a structure to edit it.</p>
+<pre><code>```smiles
+CC(=O)Oc1ccccc1C(=O)O
+```</code></pre>
+<p>Inside a sentence, write <code>$smiles=c1ccccc1</code>. To show a file, write <code>![[reaction.cdxml]]</code>; double-click it to edit the file itself. An SVG made by ChemEdit is a normal picture that you can still edit: right-click it and choose <em>Edit SVG in Ketcher</em>.</p>
+<p>Ketcher does not support every ChemDraw object, so check complex <code>.cdxml</code> files after editing.</p>
+<p><strong>Sequences:</strong> <code>fasta</code>, <code>helm</code>, <code>idt</code>, <code>sequence</code> and <code>biln</code> blocks open in Ketcher&#39;s macromolecule mode.</p>
+<h3>An experiment as text</h3>
+<p>The flask in the left bar makes a new experiment. You normally fill in the table with the mouse, but it is plain text in your note and you can also type it. Masses are in mg.</p>
+<pre><code>```eln
+title: Aspirin synthesis
+duration: 20 min
+temperature: 80 °C
+reactants:
+- name: Salicylic acid
+  smiles: O=C(O)c1ccccc1O
+  eq: 1
+  mass: 1381
+- name: Acetic anhydride
+  smiles: CC(=O)OC(=O)C
+  eq: 1.5
+  density: 1.08
+products:
+- name: Aspirin
+  smiles: CC(=O)Oc1ccccc1C(=O)O
+  eq: 1
+  mass_isolated: 1600
+```</code></pre>
+<p>The other amounts and the yield are calculated. More in <a href="/chemedit-guide/notebook/">Lab notebook</a>.</p>
+<h3>Tables and galleries in a note</h3>
+<pre><code>```chem-db
+type: inventory
+folder: Chemicals/Inventory
+```</code></pre>
+<p><code>type</code> can be <code>library</code>, <code>eln</code> or <code>inventory</code>. For a library, <code>layout: grid</code> shows pictures. <code>chem-gallery</code> and <code>eln-gallery</code> blocks show structures and experiments as cards. For one CSV or DataWarrior file, see <a href="/chemedit-guide/inventory/">Inventory</a>.</p>
+<h3>NMR prediction</h3>
+<pre><code>```chem-nmr
+smiles: CCOC(C)=O
+nucleus: both
+mhz: 400
+solvent: CDCl3
+```</code></pre>
+<p>The prediction runs on your computer. Expect about ±0.2 ppm for ¹H and ±3–5 ppm for ¹³C. Drag across the spectrum to zoom, and double-click to go back. <em>Copy</em> gives a line in ACS style. You can also run <em>Insert NMR prediction</em>.</p>
+<h3>3D view and pictures</h3>
+<p>Right-click a structure for <em>View in 3D (offline)</em>, <em>Copy image as PNG</em> and <em>Copy image as SVG</em>.</p></article>
+</main>
+<footer class="foot"><div class="wrap foot-in"><span>© 2026 Ruzal Sitdikov</span><span><a href="mailto:ruzal@kth.se">Email</a><a href="https://www.linkedin.com/in/ruzal">LinkedIn</a><a href="https://scholar.google.com/citations?user=3sHiXqAAAAAJ">Google Scholar</a><a href="https://orcid.org/0000-0002-1362-3819">ORCID</a><a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a></span></div></footer>
+<script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+</body>
+</html>

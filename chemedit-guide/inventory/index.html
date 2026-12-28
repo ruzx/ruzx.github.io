@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory and structure search · Ruzal Sitdikov</title>
+<meta name="description" content="How to use one CSV, Excel or DataWarrior file as a chemical inventory in Obsidian and search it by substructure.">
+<meta property="og:title" content="Inventory and structure search · Ruzal Sitdikov">
+<meta property="og:description" content="How to use one CSV, Excel or DataWarrior file as a chemical inventory in Obsidian and search it by substructure.">
+<meta property="og:url" content="https://ruzx.github.io/chemedit-guide/inventory/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ruzx.github.io/assets/profile.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://ruzx.github.io/chemedit-guide/inventory/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Ruzal Sitdikov — blog" href="/feed.xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="logo" href="/">Ruzal Sitdikov</a>
+  <nav><a href="/">Home</a><a href="/research/">Research</a><a href="/teaching/">Teaching & tools</a><a href="/cv/">CV</a><a href="/blog/">Blog</a></nav>
+</div></header>
+<main class="wrap" id="main">
+
+<article class="post"><header><h1>Inventory and structure search</h1><p class="muted">Last updated 28 December 2026</p></header>
+<p class="gnav"><a class="btn" href="/chemedit-guide/">Start</a> <a class="btn" href="/chemedit-guide/universal/">ChemEdit Universal</a> <a class="btn" href="/chemedit-guide/ketcher/">ChemEdit (Ketcher)</a> <a class="btn" href="/chemedit-guide/apps/">Web and desktop app</a><br><span class="muted">How to:</span> <a class="btn" href="/chemedit-guide/drawing/">Drawing and files</a> <a class="btn" href="/chemedit-guide/notebook/">Lab notebook</a> <a class="btn" href="/chemedit-guide/inventory/" aria-current="page" style="border-color:var(--accent)">Inventory</a> <a class="btn" href="/chemedit-guide/sharing/">Sharing and records</a></p>
+<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}</style>
+<p>This page is about the Obsidian plugins. One file is enough: you do not need a note for every bottle.</p>
+<h3>Use your list</h3>
+<ol><li>Export your chemicals as <code>.csv</code> or <code>.xlsx</code>, for example from KLARA. A DataWarrior <code>.dwar</code> file works too.</li><li>Put the file in the Inventory folder of your vault, or use <em>Add a list…</em> on the Inventory page.</li><li>The list appears there as its own tab.</li></ol>
+<p>To update it, replace the file with a new export. ChemEdit only reads it.</p>
+<h3>Which columns are needed?</h3>
+<p>The first line holds the column names. ChemEdit looks for a name, CAS number, SMILES, amount and location. <strong>Structure search needs a SMILES column</strong> (or the structure column of a <code>.dwar</code> file). Rows without a structure are still found by text.</p>
+<h3>Search by structure</h3>
+<ol><li>Run <em>Search the inventory by structure (draw a substructure)</em>.</li><li>Draw the part you look for, for example a boronic acid.</li><li>The list shows every bottle that contains it, with its place.</li></ol>
+<p>You can also type a name, a CAS number or a formula in the search box. The search runs on your device.</p>
+<h3>In experiments</h3>
+<p>While you type a reagent in an experiment, bottles from the list are suggested with their CAS number and location.</p></article>
+</main>
+<footer class="foot"><div class="wrap foot-in"><span>© 2026 Ruzal Sitdikov</span><span><a href="mailto:ruzal@kth.se">Email</a><a href="https://www.linkedin.com/in/ruzal">LinkedIn</a><a href="https://scholar.google.com/citations?user=3sHiXqAAAAAJ">Google Scholar</a><a href="https://orcid.org/0000-0002-1362-3819">ORCID</a><a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a></span></div></footer>
+<script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+</body>
+</html>

@@ -8,6 +8,8 @@ Personal site of Ruzal Sitdikov: profile, CV, blog, plus two free educational we
 | `/cv/` | Full CV (Print / PDF button) | `content/profile.json` |
 | `/blog/` | Blog + RSS (`/feed.xml`) | `content/posts/*.md` |
 | `/chemedit/` | ChemEdit: structure editor + ELN (PWA) | built from the `chemeditnew` repo |
+| `/chemedit-guide/` | ChemEdit guide: which version, drawing, notebook, inventory, sharing | `content/pages/chemedit-guide*.md` |
+| `/elnviewer.html` | Page behind *Share link* in the ChemEdit plugins | built in `ChemEdit-Universal` with `npm run viewer -- <this folder>` |
 | `/chemgame/` | ChemGame: organic chemistry learning games (PWA) | built from the `chemeditnew` repo |
 | `/explorer/` | OrgChem Instruments Explorer | copied by `npm run explorer`; the simulator, the virtual lab and the speed fixes are in `explorer-additions/` and are put back after every copy |
 | `/mechanisms/` | Arrow by Arrow: animated reaction mechanisms (PWA) | copied by `npm run mechanisms` from `Obsidian/S_O/Common/Organic chemsitry mechanism animations/site` |
@@ -51,7 +53,7 @@ npm run mechanisms # copy the mechanism-animation site (site/ only, never the ki
   ---
   Text in **Markdown**: headings, lists, links, images (put them in assets/), code, tables, quotes.
   ```
-- Other files in this repo (for example `app.html`, `elnviewer.html`) are left untouched and stay reachable at their URLs.
+- Other files in this repo (for example `app.html`) are left untouched and stay reachable at their URLs.
 - Moved a page? Add `"/old/url/": "/new/url/"` to `content/redirects.json` and rebuild.
 - `arcade/` is the old address of ChemGame. It now only redirects to `/chemgame/`, and you can delete it whenever you like.
 

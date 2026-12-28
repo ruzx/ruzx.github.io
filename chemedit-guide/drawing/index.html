@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing and files · Ruzal Sitdikov</title>
+<meta name="description" content="How to draw, edit, paste and open chemical structures with the ChemEdit plugins for Obsidian.">
+<meta property="og:title" content="Drawing and files · Ruzal Sitdikov">
+<meta property="og:description" content="How to draw, edit, paste and open chemical structures with the ChemEdit plugins for Obsidian.">
+<meta property="og:url" content="https://ruzx.github.io/chemedit-guide/drawing/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ruzx.github.io/assets/profile.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://ruzx.github.io/chemedit-guide/drawing/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Ruzal Sitdikov — blog" href="/feed.xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="logo" href="/">Ruzal Sitdikov</a>
+  <nav><a href="/">Home</a><a href="/research/">Research</a><a href="/teaching/">Teaching & tools</a><a href="/cv/">CV</a><a href="/blog/">Blog</a></nav>
+</div></header>
+<main class="wrap" id="main">
+
+<article class="post"><header><h1>Drawing and files</h1><p class="muted">Last updated 28 December 2026</p></header>
+<p class="gnav"><a class="btn" href="/chemedit-guide/">Start</a> <a class="btn" href="/chemedit-guide/universal/">ChemEdit Universal</a> <a class="btn" href="/chemedit-guide/ketcher/">ChemEdit (Ketcher)</a> <a class="btn" href="/chemedit-guide/apps/">Web and desktop app</a><br><span class="muted">How to:</span> <a class="btn" href="/chemedit-guide/drawing/" aria-current="page" style="border-color:var(--accent)">Drawing and files</a> <a class="btn" href="/chemedit-guide/notebook/">Lab notebook</a> <a class="btn" href="/chemedit-guide/inventory/">Inventory</a> <a class="btn" href="/chemedit-guide/sharing/">Sharing and records</a></p>
+<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}</style>
+<p>This page is about the Obsidian plugins.</p>
+<h3>Draw and edit</h3>
+<ul><li><strong>New structure:</strong> click the hexagon in the left bar, or run <em>Insert chemical structure</em>.</li><li><strong>Change a structure:</strong> double-click it.</li><li><strong>From a name:</strong> select a word such as &quot;aspirin&quot; and run <em>Convert selected SMILES / name to structure</em>. The name is looked up online; you can turn this off.</li><li><strong>Check a note:</strong> <em>Check structures in this note</em> finds too many bonds, forgotten wedges and similar slips.</li></ul>
+<h3>Structures as text</h3>
+<p>A structure in a note is a short text block, so it stays readable without the plugin:</p>
+<pre><code class="lang-smiles">CC(=O)Oc1ccccc1C(=O)O</code></pre>
+<h3>Paste from ChemDraw</h3>
+<p>Copy in ChemDraw and press Ctrl+V (Cmd+V) in a note. A molecule becomes SMILES, and a scheme becomes a CDXML file. You can choose another format in <em>Settings → Paste from ChemDraw</em>. This works on computers only.</p>
+<h3>Files</h3>
+<table><thead><tr><th>File</th><th>What you can do</th></tr></thead><tbody><tr><td><code>.mol</code> <code>.rxn</code> <code>.cdxml</code> <code>.ket</code></td><td>Open, edit, and show in a note with <code>![[file.cdxml]]</code></td></tr><tr><td><code>.cdx</code> and drawings inside Word, PowerPoint, Excel</td><td>View; edit a <code>.cdxml</code> copy</td></tr><tr><td><code>.sdf</code></td><td>ChemEdit Universal: a list of records that you can search and edit</td></tr><tr><td><code>.dwar</code> (DataWarrior), and <code>.csv</code> or <code>.xlsx</code> with structures</td><td>Search by structure, see <a href="/chemedit-guide/inventory/">Inventory</a></td></tr><tr><td><code>.jdx</code> <code>.dx</code> <code>.spc</code> <code>.mnova</code></td><td>View spectra</td></tr></tbody></table>
+<p><strong>ChemDraw and Mnova files:</strong> correct reading and editing is not guaranteed. Keep the original and check the result. <a href="/chemedit-guide/#file-formats-and-trademarks">More about file formats</a>.</p></article>
+</main>
+<footer class="foot"><div class="wrap foot-in"><span>© 2026 Ruzal Sitdikov</span><span><a href="mailto:ruzal@kth.se">Email</a><a href="https://www.linkedin.com/in/ruzal">LinkedIn</a><a href="https://scholar.google.com/citations?user=3sHiXqAAAAAJ">Google Scholar</a><a href="https://orcid.org/0000-0002-1362-3819">ORCID</a><a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a></span></div></footer>
+<script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+</body>
+</html>
