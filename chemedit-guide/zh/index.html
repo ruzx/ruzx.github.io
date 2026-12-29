@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChemEdit 使用指南 · Ruzal Sitdikov</title>
+<meta name="description" content="ChemEdit 中文指南：在 Obsidian 中绘制化学结构和反应，使用电子实验记录本 (ELN)、库存和子结构搜索。">
+<meta property="og:title" content="ChemEdit 使用指南 · Ruzal Sitdikov">
+<meta property="og:description" content="ChemEdit 中文指南：在 Obsidian 中绘制化学结构和反应，使用电子实验记录本 (ELN)、库存和子结构搜索。">
+<meta property="og:url" content="https://ruzx.github.io/chemedit-guide/zh/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ruzx.github.io/assets/profile.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://ruzx.github.io/chemedit-guide/zh/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Ruzal Sitdikov — blog" href="/feed.xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="logo" href="/">Ruzal Sitdikov</a>
+  <nav><a href="/">Home</a><a href="/research/">Research</a><a href="/teaching/">Teaching & tools</a><a href="/cv/">CV</a><a href="/blog/">Blog</a></nav>
+</div></header>
+<main class="wrap" id="main">
+
+<article class="post"><header><h1>ChemEdit 使用指南</h1><p class="muted">2026-12-29</p></header>
+<p class="gnav"><a class="btn" href="/chemedit-guide/" lang="en" hreflang="en">English</a> <a class="btn" href="/chemedit-guide/zh/" lang="zh" hreflang="zh" aria-current="page" style="border-color:var(--accent)">中文</a> <a class="btn" href="/chemedit-guide/es/" lang="es" hreflang="es">Español</a> <a class="btn" href="/chemedit-guide/ja/" lang="ja" hreflang="ja">日本語</a> <a class="btn" href="/chemedit-guide/hi/" lang="hi" hreflang="hi">हिन्दी</a></p>
+<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}.post figure{margin:18px 0}.post figure img{width:100%;height:auto;border:1px solid var(--line)}.post figcaption{color:var(--muted);font-size:14px;margin-top:4px}.post figure.phones a{display:block;max-width:250px}</style>
+<p>ChemEdit 用来绘制化学结构和反应，并在 Obsidian 中管理电子实验记录本。它是免费的，您的文件保存在自己的设备上。</p>
+<figure><a href="/assets/chemedit-guide/zh-experiment.webp"><img src="/assets/chemedit-guide/zh-experiment.webp" width="1200" height="800" alt="一个实验：反应式、用量和产率，以及随表格更新的实验过程。图中均为示例数据。" loading="lazy"></a><figcaption>一个实验：反应式、用量和产率，以及随表格更新的实验过程。图中均为示例数据。</figcaption></figure>
+<h3>选择哪个版本？</h3>
+<table><thead><tr><th>版本</th><th>适用于</th><th>界面语言</th></tr></thead><tbody><tr><td><a href="https://community.obsidian.md/plugins/chemedit-universal" rel="noopener">ChemEdit Universal</a>（Obsidian 插件）</td><td>Windows、macOS、Linux、Android、iOS</td><td>全部为中文</td></tr><tr><td><a href="https://community.obsidian.md/plugins/chemedit" rel="noopener">ChemEdit</a>（Obsidian 插件，Ketcher 编辑器）</td><td>Windows、macOS、Linux</td><td>中文，包括绘图窗口</td></tr><tr><td><a href="/chemedit/">网页版</a>和<a href="https://github.com/ruzx/chemedit/releases" rel="noopener">桌面版</a></td><td>浏览器；Windows、macOS、Linux</td><td>英文</td></tr></tbody></table>
+<p>不确定时，请选择 <strong>ChemEdit Universal</strong>。</p>
+<h3>安装和语言</h3>
+<ol><li>在 Obsidian 中打开<em>设置 → 第三方插件 → 浏览</em>。</li><li>用英文搜索 <code>ChemEdit</code>。用中文搜索找不到它。</li><li>安装并启用。两个插件请只启用一个。</li></ol>
+<p>界面语言跟随 Obsidian。也可以在 ChemEdit 的设置中通过<em>语言</em>更改。需要 ChemEdit Universal 1.4.0 或 ChemEdit 1.7.0 及以上版本。写入笔记的标题和数据不会被翻译。</p>
+<h3>绘制结构</h3>
+<ol><li>点击左侧栏的六边形图标，绘制结构并保存。结构会出现在笔记中。</li><li>双击结构即可修改。</li><li>也可以在 ChemDraw 中复制，然后在笔记中按 <code>Ctrl/Cmd+V</code>（电脑版）。</li></ol>
+<figure><a href="/assets/chemedit-guide/zh-editor.webp"><img src="/assets/chemedit-guide/zh-editor.webp" width="1200" height="800" alt="结构编辑器。底部显示分子式和质量。" loading="lazy"></a><figcaption>结构编辑器。底部显示分子式和质量。</figcaption></figure>
+<h3>记录实验</h3>
+<ol><li>运行命令<em>新实验 (ELN)</em>，或在 ChemEdit Lab 中点击<em>新实验</em>。</li><li>在表格最后一行输入名称、CAS 号或 SMILES。匹配项来自您的库存和以前的实验。</li><li>对于溶剂，请在该行选择<em>溶剂</em>，然后输入例如 <code>THF, 5 mL</code>。</li><li>双击数字即可修改，可以带单位：<code>2.5 g</code>、<code>250 µL</code>。其他用量会自动计算。</li><li>填写产物的分离质量，产率会自动计算。</li></ol>
+<p>表格下方是 ACS 风格的实验过程（英文），其中的数值随表格更新。点击<em>编辑文字</em>可以修改。状态设为<em>已完成</em>后，实验会被锁定。</p>
+<h3>照片</h3>
+<p>把实验编号（例如 RS253）写在纸上，放在烧瓶或 TLC 板旁边，然后运行<em>实验照片</em>或 <em>TLC 照片</em>。编号在您的设备上识别，由您确认，照片会保存到该实验的文件夹。</p>
+<figure class="phones"><a href="/assets/chemedit-guide/zh-phone.webp"><img src="/assets/chemedit-guide/zh-phone.webp" width="450" height="800" alt="手机上的实验。" loading="lazy"></a><figcaption>手机上的实验。</figcaption></figure>
+<h3>库存和子结构搜索</h3>
+<p>把 <code>.csv</code>、<code>.xlsx</code> 或 <code>.dwar</code> 文件放入库存文件夹，或点击<em>添加列表…</em>。然后可以按名称、CAS 号、分子式或<strong>子结构</strong>搜索。</p>
+<figure><a href="/assets/chemedit-guide/zh-search.webp"><img src="/assets/chemedit-guide/zh-search.webp" width="1200" height="800" alt="按子结构搜索库存。" loading="lazy"></a><figcaption>按子结构搜索库存。</figcaption></figure>
+<h3>Canvas</h3>
+<p>打开 Canvas，点击左上方的六边形并绘制。新结构会出现在您当前看到的区域中央。</p>
+<h3>分享和最终记录</h3>
+<p><em>分享链接</em>把整个实验放进一个链接。得到链接的人都可以读取，请勿用于机密内容。<em>最终记录…</em>生成一个 PDF，包含原始文件和 SHA-256 校验和。它不是经过认证的 (GLP, 21 CFR Part 11) 记录。</p>
+<h3>请注意</h3>
+<ul><li>ChemDraw 和 Mnova 的文件格式没有完整的公开说明，因此<strong>不保证能正确读取、编辑或保存这些文件</strong>。请保留原始文件并检查结果。</li><li>ChemEdit 是独立项目，与 ChemDraw 和 Mnova 的开发者无关，不提供任何担保。</li><li>本页由 AI 协助翻译。发现错误时，请使用插件中的<em>报告问题</em>。更详细的说明见<a href="/chemedit-guide/">英文指南</a>。</li></ul></article>
+</main>
+<footer class="foot"><div class="wrap foot-in"><span>© 2026 Ruzal Sitdikov</span><span><a href="mailto:ruzal@kth.se">Email</a><a href="https://www.linkedin.com/in/ruzal">LinkedIn</a><a href="https://scholar.google.com/citations?user=3sHiXqAAAAAJ">Google Scholar</a><a href="https://orcid.org/0000-0002-1362-3819">ORCID</a><a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a></span></div></footer>
+<script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+</body>
+</html>

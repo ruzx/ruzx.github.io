@@ -9,6 +9,7 @@ Personal site of Ruzal Sitdikov: profile, CV, blog, plus two free educational we
 | `/blog/` | Blog + RSS (`/feed.xml`) | `content/posts/*.md` |
 | `/chemedit/` | ChemEdit: structure editor + ELN (PWA) | built from the `chemeditnew` repo |
 | `/chemedit-guide/` | ChemEdit guide: which version, drawing, notebook, inventory, sharing | `content/pages/chemedit-guide*.md` |
+| `/chemedit-guide/zh/`, `es`, `ja`, `hi` | the guide on one page in Chinese, Spanish, Japanese, Hindi (`lang:` in the page header sets the language) | `content/pages/chemedit-guide-<language>.md` |
 | `/elnviewer.html` | Page behind *Share link* in the ChemEdit plugins | built in `ChemEdit-Universal` with `npm run viewer -- <this folder>` |
 | `/chemgame/` | ChemGame: organic chemistry learning games (PWA) | built from the `chemeditnew` repo |
 | `/explorer/` | OrgChem Instruments Explorer | copied by `npm run explorer`; the simulator, the virtual lab and the speed fixes are in `explorer-additions/` and are put back after every copy |

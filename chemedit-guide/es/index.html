@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de ChemEdit · Ruzal Sitdikov</title>
+<meta name="description" content="Guía de ChemEdit en español: dibujar estructuras y reacciones químicas en Obsidian, cuaderno de laboratorio electrónico (ELN), inventario y búsqueda por subestructura.">
+<meta property="og:title" content="Guía de ChemEdit · Ruzal Sitdikov">
+<meta property="og:description" content="Guía de ChemEdit en español: dibujar estructuras y reacciones químicas en Obsidian, cuaderno de laboratorio electrónico (ELN), inventario y búsqueda por subestructura.">
+<meta property="og:url" content="https://ruzx.github.io/chemedit-guide/es/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ruzx.github.io/assets/profile.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://ruzx.github.io/chemedit-guide/es/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Ruzal Sitdikov — blog" href="/feed.xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="logo" href="/">Ruzal Sitdikov</a>
+  <nav><a href="/">Home</a><a href="/research/">Research</a><a href="/teaching/">Teaching & tools</a><a href="/cv/">CV</a><a href="/blog/">Blog</a></nav>
+</div></header>
+<main class="wrap" id="main">
+
+<article class="post"><header><h1>Guía de ChemEdit</h1><p class="muted">2026-12-29</p></header>
+<p class="gnav"><a class="btn" href="/chemedit-guide/" lang="en" hreflang="en">English</a> <a class="btn" href="/chemedit-guide/zh/" lang="zh" hreflang="zh">中文</a> <a class="btn" href="/chemedit-guide/es/" lang="es" hreflang="es" aria-current="page" style="border-color:var(--accent)">Español</a> <a class="btn" href="/chemedit-guide/ja/" lang="ja" hreflang="ja">日本語</a> <a class="btn" href="/chemedit-guide/hi/" lang="hi" hreflang="hi">हिन्दी</a></p>
+<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}.post figure{margin:18px 0}.post figure img{width:100%;height:auto;border:1px solid var(--line)}.post figcaption{color:var(--muted);font-size:14px;margin-top:4px}.post figure.phones a{display:block;max-width:250px}</style>
+<p>ChemEdit dibuja estructuras y reacciones químicas y lleva tu cuaderno de laboratorio electrónico en Obsidian. Es gratis y tus archivos se quedan en tu dispositivo.</p>
+<figure><a href="/assets/chemedit-guide/es-experiment.webp"><img src="/assets/chemedit-guide/es-experiment.webp" width="1200" height="800" alt="Un experimento: esquema, cantidades y rendimiento, y el procedimiento que sigue a la tabla. Todas las imágenes muestran datos de ejemplo." loading="lazy"></a><figcaption>Un experimento: esquema, cantidades y rendimiento, y el procedimiento que sigue a la tabla. Todas las imágenes muestran datos de ejemplo.</figcaption></figure>
+<h3>¿Qué versión?</h3>
+<table><thead><tr><th>Versión</th><th>Funciona en</th><th>Idioma</th></tr></thead><tbody><tr><td><a href="https://community.obsidian.md/plugins/chemedit-universal" rel="noopener">ChemEdit Universal</a> (plugin de Obsidian)</td><td>Windows, macOS, Linux, Android, iOS</td><td>Todo en español</td></tr><tr><td><a href="https://community.obsidian.md/plugins/chemedit" rel="noopener">ChemEdit</a> (plugin de Obsidian con el editor Ketcher)</td><td>Windows, macOS, Linux</td><td>Español; la ventana de dibujo está en inglés</td></tr><tr><td><a href="/chemedit/">Aplicación web</a> y <a href="https://github.com/ruzx/chemedit/releases" rel="noopener">de escritorio</a></td><td>Navegador; Windows, macOS, Linux</td><td>Inglés</td></tr></tbody></table>
+<p>Si no lo tienes claro, elige <strong>ChemEdit Universal</strong>.</p>
+<h3>Instalación e idioma</h3>
+<ol><li>En Obsidian abre <em>Ajustes → Plugins de la comunidad → Explorar</em>.</li><li>Busca <code>ChemEdit</code>. Las palabras en español, como «química», no lo encuentran.</li><li>Instálalo y actívalo. Activa solo uno de los dos plugins.</li></ol>
+<p>El idioma es el de Obsidian. Puedes cambiarlo en los ajustes de ChemEdit, en <em>Idioma</em>. Necesitas ChemEdit Universal 1.4.0 o ChemEdit 1.7.0, o una versión posterior. Los títulos y los datos que se escriben en las notas no se traducen.</p>
+<h3>Dibujar una estructura</h3>
+<ol><li>Haz clic en el hexágono de la barra izquierda, dibuja y guarda. La estructura aparece en tu nota.</li><li>Haz doble clic en la estructura para cambiarla.</li><li>También puedes copiar en ChemDraw y pulsar <code>Ctrl/Cmd+V</code> en una nota (en el ordenador).</li></ol>
+<figure><a href="/assets/chemedit-guide/es-editor.webp"><img src="/assets/chemedit-guide/es-editor.webp" width="1200" height="800" alt="El editor de estructuras. Abajo se ven la fórmula y la masa." loading="lazy"></a><figcaption>El editor de estructuras. Abajo se ven la fórmula y la masa.</figcaption></figure>
+<h3>Anotar un experimento</h3>
+<ol><li>Ejecuta el comando <em>Nuevo experimento (ELN)</em> o haz clic en <em>Nuevo experimento</em> en ChemEdit Lab.</li><li>En la última fila de la tabla escribe un nombre, un número CAS o un SMILES. Las sugerencias vienen de tu inventario y de experimentos anteriores.</li><li>Para un disolvente, elige <em>Disolvente</em> en esa fila y escribe, por ejemplo, <code>THF, 5 mL</code>.</li><li>Haz doble clic en un número para cambiarlo. Puedes escribir unidades: <code>2.5 g</code>, <code>250 µL</code>. Las demás cantidades se calculan solas.</li><li>Escribe la masa aislada del producto y se calcula el rendimiento.</li></ol>
+<p>Debajo de la tabla hay un procedimiento en estilo ACS (en inglés) cuyos valores siguen a la tabla. Con <em>Editar texto</em> lo puedes cambiar. Con el estado <em>Completado</em> el experimento queda bloqueado.</p>
+<h3>Fotos</h3>
+<p>Escribe el código del experimento, por ejemplo RS253, en un papel junto al matraz o la placa de CCF y ejecuta <em>Foto de laboratorio</em> o <em>Foto de CCF</em>. El código se lee en tu dispositivo, tú lo compruebas y la foto va a la carpeta de ese experimento.</p>
+<figure class="phones"><a href="/assets/chemedit-guide/es-phone.webp"><img src="/assets/chemedit-guide/es-phone.webp" width="450" height="800" alt="Un experimento en el teléfono." loading="lazy"></a><figcaption>Un experimento en el teléfono.</figcaption></figure>
+<h3>Inventario y búsqueda por subestructura</h3>
+<p>Pon un archivo <code>.csv</code>, <code>.xlsx</code> o <code>.dwar</code> en la carpeta del inventario o haz clic en <em>Añadir una lista…</em>. Después puedes buscar por nombre, número CAS, fórmula o <strong>subestructura</strong>.</p>
+<figure><a href="/assets/chemedit-guide/es-search.webp"><img src="/assets/chemedit-guide/es-search.webp" width="1200" height="800" alt="Búsqueda por subestructura en el inventario." loading="lazy"></a><figcaption>Búsqueda por subestructura en el inventario.</figcaption></figure>
+<h3>Canvas</h3>
+<p>Abre un Canvas, haz clic en el hexágono de arriba a la izquierda y dibuja. La estructura nueva aparece en el centro de lo que estás viendo.</p>
+<h3>Compartir y registro final</h3>
+<p><em>Compartir enlace</em> pone todo el experimento en un enlace. Quien tenga el enlace puede leerlo, así que no lo uses para trabajo confidencial. <em>Registro final…</em> crea un PDF con los archivos originales y una suma de comprobación SHA-256. No es un registro certificado (GLP, 21 CFR Part 11).</p>
+<h3>Ten en cuenta</h3>
+<ul><li>No hay una descripción pública completa de los formatos de ChemDraw y Mnova. Por eso <strong>no se garantiza que estos archivos se lean, editen o guarden correctamente</strong>. Conserva el original y comprueba el resultado.</li><li>ChemEdit es un proyecto independiente, sin relación con los fabricantes de ChemDraw o Mnova, y se ofrece sin garantía.</li><li>Esta página se tradujo con ayuda de IA. Si ves un error, usa <em>Informar de un problema</em> en el plugin. Hay más detalles en la <a href="/chemedit-guide/">guía en inglés</a>.</li></ul></article>
+</main>
+<footer class="foot"><div class="wrap foot-in"><span>© 2026 Ruzal Sitdikov</span><span><a href="mailto:ruzal@kth.se">Email</a><a href="https://www.linkedin.com/in/ruzal">LinkedIn</a><a href="https://scholar.google.com/citations?user=3sHiXqAAAAAJ">Google Scholar</a><a href="https://orcid.org/0000-0002-1362-3819">ORCID</a><a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a></span></div></footer>
+<script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+</body>
+</html>

@@ -281,8 +281,8 @@ const pageDir = join(root, "content/pages");
 const pages = (existsSync(pageDir) ? readdirSync(pageDir) : []).filter((f) => f.endsWith(".md")).map((f) => {
   const { meta, body } = frontMatter(readFileSync(join(pageDir, f), "utf8"));
   const slugName = meta.slug || f.replace(/\.md$/, "");
-  write(`${slugName}/index.html`, page({ title: meta.title || slugName, desc: meta.summary || meta.title || slugName, path: `/${slugName}/`, body: `
-<article class="post"><header><h1>${esc(meta.title || slugName)}</h1>${meta.updated ? `<p class="muted">Last updated ${fmtDate(meta.updated)}</p>` : ""}</header>
+  write(`${slugName}/index.html`, page({ lang: meta.lang || "en", title: meta.title || slugName, desc: meta.summary || meta.title || slugName, path: `/${slugName}/`, body: `
+<article class="post"><header><h1>${esc(meta.title || slugName)}</h1>${meta.updated ? `<p class="muted">${meta.lang ? meta.updated : `Last updated ${fmtDate(meta.updated)}`}</p>` : ""}</header>
 ${markdown(body)}${slugName === "privacy" && GC ? markdown(`## Visitor statistics on the rest of this site\n\nThe personal pages of this site (home, research, teaching, CV, blog — not the ChemEdit and ChemGame apps) count visits with [GoatCounter](https://www.goatcounter.com/), a privacy-friendly service. It uses no cookies and stores no personal data or IP addresses; it only counts page views, referring sites, browser type, screen size and country.`) : ""}</article>` }));
   return slugName;
 });

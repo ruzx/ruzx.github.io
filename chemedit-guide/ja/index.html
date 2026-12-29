@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChemEdit ガイド · Ruzal Sitdikov</title>
+<meta name="description" content="ChemEdit 日本語ガイド：Obsidian で化学構造式や反応式を描き、電子実験ノート (ELN)、在庫、部分構造検索を使う方法。">
+<meta property="og:title" content="ChemEdit ガイド · Ruzal Sitdikov">
+<meta property="og:description" content="ChemEdit 日本語ガイド：Obsidian で化学構造式や反応式を描き、電子実験ノート (ELN)、在庫、部分構造検索を使う方法。">
+<meta property="og:url" content="https://ruzx.github.io/chemedit-guide/ja/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ruzx.github.io/assets/profile.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://ruzx.github.io/chemedit-guide/ja/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Ruzal Sitdikov — blog" href="/feed.xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="logo" href="/">Ruzal Sitdikov</a>
+  <nav><a href="/">Home</a><a href="/research/">Research</a><a href="/teaching/">Teaching & tools</a><a href="/cv/">CV</a><a href="/blog/">Blog</a></nav>
+</div></header>
+<main class="wrap" id="main">
+
+<article class="post"><header><h1>ChemEdit ガイド</h1><p class="muted">2026-12-29</p></header>
+<p class="gnav"><a class="btn" href="/chemedit-guide/" lang="en" hreflang="en">English</a> <a class="btn" href="/chemedit-guide/zh/" lang="zh" hreflang="zh">中文</a> <a class="btn" href="/chemedit-guide/es/" lang="es" hreflang="es">Español</a> <a class="btn" href="/chemedit-guide/ja/" lang="ja" hreflang="ja" aria-current="page" style="border-color:var(--accent)">日本語</a> <a class="btn" href="/chemedit-guide/hi/" lang="hi" hreflang="hi">हिन्दी</a></p>
+<style>.gnav{line-height:2.9}.gnav .btn{padding:4px 11px}.post table{display:block;overflow-x:auto}.post figure{margin:18px 0}.post figure img{width:100%;height:auto;border:1px solid var(--line)}.post figcaption{color:var(--muted);font-size:14px;margin-top:4px}.post figure.phones a{display:block;max-width:250px}</style>
+<p>ChemEdit は、Obsidian で化学構造式や反応式を描き、電子実験ノートを管理するためのツールです。無料で、ファイルはお使いの端末に保存されます。</p>
+<figure><a href="/assets/chemedit-guide/ja-experiment.webp"><img src="/assets/chemedit-guide/ja-experiment.webp" width="1200" height="800" alt="実験の例：スキーム、使用量と収率、表に連動する手順。画像はすべてサンプルデータです。" loading="lazy"></a><figcaption>実験の例：スキーム、使用量と収率、表に連動する手順。画像はすべてサンプルデータです。</figcaption></figure>
+<h3>どのバージョンを選ぶ？</h3>
+<table><thead><tr><th>バージョン</th><th>対応環境</th><th>表示言語</th></tr></thead><tbody><tr><td><a href="https://community.obsidian.md/plugins/chemedit-universal" rel="noopener">ChemEdit Universal</a>（Obsidian プラグイン）</td><td>Windows、macOS、Linux、Android、iOS</td><td>すべて日本語</td></tr><tr><td><a href="https://community.obsidian.md/plugins/chemedit" rel="noopener">ChemEdit</a>（Obsidian プラグイン、Ketcher エディター）</td><td>Windows、macOS、Linux</td><td>日本語（描画ウィンドウは英語）</td></tr><tr><td><a href="/chemedit/">ウェブ版</a>と<a href="https://github.com/ruzx/chemedit/releases" rel="noopener">デスクトップ版</a></td><td>ブラウザー、Windows、macOS、Linux</td><td>英語</td></tr></tbody></table>
+<p>迷ったら <strong>ChemEdit Universal</strong> を選んでください。</p>
+<h3>インストールと言語</h3>
+<ol><li>Obsidian で<em>設定 → コミュニティプラグイン → 閲覧</em>を開きます。</li><li><code>ChemEdit</code> と英字で検索します。「化学」では見つかりません。</li><li>インストールして有効にします。2つのプラグインはどちらか一方だけを有効にしてください。</li></ol>
+<p>表示言語は Obsidian に従います。ChemEdit の設定の<em>言語</em>でも変更できます。ChemEdit Universal 1.4.0 以降、または ChemEdit 1.7.0 以降が必要です。ノートに書き込まれる見出しやデータは翻訳されません。</p>
+<h3>構造を描く</h3>
+<ol><li>左のバーの六角形をクリックし、描いて保存します。構造がノートに入ります。</li><li>構造をダブルクリックすると編集できます。</li><li>ChemDraw でコピーし、ノートで <code>Ctrl/Cmd+V</code> を押して貼り付けることもできます（パソコンのみ）。</li></ol>
+<figure><a href="/assets/chemedit-guide/ja-editor.webp"><img src="/assets/chemedit-guide/ja-editor.webp" width="1200" height="800" alt="構造エディター。下に分子式と質量が表示されます。" loading="lazy"></a><figcaption>構造エディター。下に分子式と質量が表示されます。</figcaption></figure>
+<h3>実験を記録する</h3>
+<ol><li>コマンド<em>新規実験 (ELN)</em> を実行するか、ChemEdit Lab で<em>新規実験</em>をクリックします。</li><li>表の最後の行に名称、CAS番号、または SMILES を入力します。候補は在庫と以前の実験から表示されます。</li><li>溶媒の場合は、その行で<em>溶媒</em>を選び、<code>THF, 5 mL</code> のように入力します。</li><li>数値はダブルクリックで変更できます。<code>2.5 g</code> や <code>250 µL</code> のように単位も入力できます。ほかの量は自動で計算されます。</li><li>生成物の単離質量を入力すると、収率が計算されます。</li></ol>
+<p>表の下には ACS 形式の手順（英語）があり、数値は表に連動します。<em>本文を編集</em>で変更できます。状態を<em>完了</em>にすると実験はロックされます。</p>
+<h3>写真</h3>
+<p>実験コード（例：RS253）を紙に書いてフラスコや TLC プレートの横に置き、<em>実験写真</em>または <em>TLC写真</em>を実行します。コードは端末内で読み取られ、確認後、写真はその実験のフォルダーに保存されます。</p>
+<figure class="phones"><a href="/assets/chemedit-guide/ja-phone.webp"><img src="/assets/chemedit-guide/ja-phone.webp" width="450" height="800" alt="スマートフォンでの実験画面。" loading="lazy"></a><figcaption>スマートフォンでの実験画面。</figcaption></figure>
+<h3>在庫と部分構造検索</h3>
+<p><code>.csv</code>、<code>.xlsx</code>、<code>.dwar</code> ファイルを在庫フォルダーに置くか、<em>リストを追加…</em>をクリックします。名称、CAS番号、分子式、<strong>部分構造</strong>で検索できます。</p>
+<figure><a href="/assets/chemedit-guide/ja-search.webp"><img src="/assets/chemedit-guide/ja-search.webp" width="1200" height="800" alt="在庫を部分構造で検索。" loading="lazy"></a><figcaption>在庫を部分構造で検索。</figcaption></figure>
+<h3>Canvas</h3>
+<p>Canvas を開き、左上の六角形をクリックして描きます。新しい構造は、いま見えている範囲の中央に入ります。</p>
+<h3>共有と最終記録</h3>
+<p><em>共有リンク</em>は実験全体を1つのリンクに入れます。リンクを知っている人は誰でも読めるため、機密の内容には使わないでください。<em>最終記録…</em>は、元のファイルと SHA-256 チェックサムを含む PDF を作成します。認証された記録（GLP、21 CFR Part 11）ではありません。</p>
+<h3>ご注意</h3>
+<ul><li>ChemDraw と Mnova のファイル形式には完全な公開資料がないため、<strong>正しい読み込み、編集、保存は保証されません</strong>。元のファイルを残し、結果を確認してください。</li><li>ChemEdit は独立したプロジェクトで、ChemDraw や Mnova の開発元とは関係がなく、無保証です。</li><li>このページは AI の助けを借りて翻訳しました。誤りがあれば、プラグインの<em>不具合を報告</em>からお知らせください。詳しくは<a href="/chemedit-guide/">英語版ガイド</a>をご覧ください。</li></ul></article>
+</main>
+<footer class="foot"><div class="wrap foot-in"><span>© 2026 Ruzal Sitdikov</span><span><a href="mailto:ruzal@kth.se">Email</a><a href="https://www.linkedin.com/in/ruzal">LinkedIn</a><a href="https://scholar.google.com/citations?user=3sHiXqAAAAAJ">Google Scholar</a><a href="https://orcid.org/0000-0002-1362-3819">ORCID</a><a href="/feed.xml">RSS</a><a href="/privacy/">Privacy</a></span></div></footer>
+<script src="/assets/report.js" data-to="ruzal@kth.se" data-repo="ruzx/ruzx.github.io" defer></script>
+</body>
+</html>
