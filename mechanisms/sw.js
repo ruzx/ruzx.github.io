@@ -1,7 +1,7 @@
 /* Service worker (written by build_site.py; do not edit site/sw.js by hand).
    Pages, styles, scripts, cards and card pictures are pre-cached per version; videos go to a separate
    cache when first played or via "Save all videos offline", and are served with byte ranges. */
-const VERSION = 'e30bdab670';
+const VERSION = 'e30bdab670-gc';
 const CORE_CACHE = 'aba-core-' + VERSION, MEDIA = 'aba-media';
 const CORE = [
 "./",

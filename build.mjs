@@ -283,7 +283,7 @@ const pages = (existsSync(pageDir) ? readdirSync(pageDir) : []).filter((f) => f.
   const slugName = meta.slug || f.replace(/\.md$/, "");
   write(`${slugName}/index.html`, page({ lang: meta.lang || "en", title: meta.title || slugName, desc: meta.summary || meta.title || slugName, path: `/${slugName}/`, body: `
 <article class="post"><header><h1>${esc(meta.title || slugName)}</h1>${meta.updated ? `<p class="muted">${meta.lang ? meta.updated : `Last updated ${fmtDate(meta.updated)}`}</p>` : ""}</header>
-${markdown(body)}${slugName === "privacy" && GC ? markdown(`## Visitor statistics on the rest of this site\n\nThe ordinary pages of this site (home, research, teaching, CV, blog, lab tools and the ChemEdit guide — not the ChemEdit, ChemGame and Paperflask apps) count visits with [GoatCounter](https://www.goatcounter.com/), a privacy-friendly service. It uses no cookies and stores no personal data or IP addresses; it only counts page views, referring sites, browser type, screen size and country.`) : ""}</article>` }));
+${markdown(body)}${slugName === "privacy" && GC ? markdown(`## Visitor statistics on the rest of this site\n\nThe ordinary pages of this site (home, research, teaching, CV, blog, lab tools, the ChemEdit guide, the Instruments Explorer and the reaction mechanisms — not the ChemEdit, ChemGame and Paperflask apps) count visits with [GoatCounter](https://www.goatcounter.com/), a privacy-friendly service. It uses no cookies and stores no personal data or IP addresses; it only counts page views, referring sites, browser type, screen size and country.`) : ""}</article>` }));
   return slugName;
 });
 for (const d of pages) generated.add(d);
@@ -310,6 +310,22 @@ for (const [from, to] of Object.entries(redirects)) {
   const rel = from.replace(/^\/|\/$/g, "");
   if (!rel || existsSync(join(OUT, rel, "index.html")) && !readFileSync(join(OUT, rel, "index.html"), "utf8").includes('http-equiv="refresh"')) continue; // never overwrite a real page
   write(`${rel}/index.html`, `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><meta http-equiv="refresh" content="0; url=${esc(to)}"><link rel="canonical" href="${esc(to)}"><script>location.replace(${JSON.stringify(to)})</script></head><body><p>This page has moved to <a href="${esc(to)}">${esc(to)}</a>.</p></body></html>`);
+}
+
+// the Explorer and the mechanism animations are copied in from other folders, so their pages get the visitor counter here (printable sheets are not counted)
+const counterTag = /[ \t]*<script data-goatcounter=[^>]*><\/script>\r?\n?/g;
+const counterPages = (d) => !existsSync(d) ? [] : readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (["assets", "handouts"].includes(e.name) ? [] : counterPages(join(d, e.name))) : e.name.endsWith(".html") && e.name !== "worksheet.html" ? [join(d, e.name)] : []);
+for (const f of [...counterPages(join(root, "explorer")), ...counterPages(join(root, "mechanisms"))]) {
+  const old = readFileSync(f, "utf8"), clean = old.replace(counterTag, ""), i = clean.toLowerCase().lastIndexOf("</body>");
+  const now = GC && i >= 0 ? `${clean.slice(0, i)}<script data-goatcounter="https://${esc(GC)}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n${clean.slice(i)}` : clean;
+  if (now !== old) writeFileSync(f, now);
+}
+{ // the mechanism site keeps its pages in the browser; a new version name makes returning visitors get the pages with (or without) the counter
+  const f = join(root, "mechanisms/sw.js");
+  if (existsSync(f)) {
+    const old = readFileSync(f, "utf8"), now = old.replace(/(const VERSION = '[^'-]*)(?:-gc)?'/, (_, v) => `${v}${GC ? "-gc" : ""}'`);
+    if (now !== old) writeFileSync(f, now);
+  }
 }
 
 if (CI) {
