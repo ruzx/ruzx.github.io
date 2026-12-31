@@ -283,7 +283,7 @@ const pages = (existsSync(pageDir) ? readdirSync(pageDir) : []).filter((f) => f.
   const slugName = meta.slug || f.replace(/\.md$/, "");
   write(`${slugName}/index.html`, page({ lang: meta.lang || "en", title: meta.title || slugName, desc: meta.summary || meta.title || slugName, path: `/${slugName}/`, body: `
 <article class="post"><header><h1>${esc(meta.title || slugName)}</h1>${meta.updated ? `<p class="muted">${meta.lang ? meta.updated : `Last updated ${fmtDate(meta.updated)}`}</p>` : ""}</header>
-${markdown(body)}${slugName === "privacy" && GC ? markdown(`## Visitor statistics on the rest of this site\n\nThe personal pages of this site (home, research, teaching, CV, blog — not the ChemEdit and ChemGame apps) count visits with [GoatCounter](https://www.goatcounter.com/), a privacy-friendly service. It uses no cookies and stores no personal data or IP addresses; it only counts page views, referring sites, browser type, screen size and country.`) : ""}</article>` }));
+${markdown(body)}${slugName === "privacy" && GC ? markdown(`## Visitor statistics on the rest of this site\n\nThe ordinary pages of this site (home, research, teaching, CV, blog, lab tools and the ChemEdit guide — not the ChemEdit, ChemGame and Paperflask apps) count visits with [GoatCounter](https://www.goatcounter.com/), a privacy-friendly service. It uses no cookies and stores no personal data or IP addresses; it only counts page views, referring sites, browser type, screen size and country.`) : ""}</article>` }));
   return slugName;
 });
 for (const d of pages) generated.add(d);

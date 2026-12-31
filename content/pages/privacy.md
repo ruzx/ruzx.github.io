@@ -1,6 +1,6 @@
 ---
 title: Privacy policy — ChemEdit, ChemGame and Paperflask
-updated: 2026-12-23
+updated: 2026-12-31
 ---
 
 This policy covers the web apps **ChemEdit** (`/chemedit/`) and **ChemGame** (`/chemgame/`) on ruzx.github.io. It also covers **Paperflask** (`/papers/`), and the ChemEdit and ChemGame versions in app stores (Google Play, Microsoft Store), which show exactly the same web apps.
